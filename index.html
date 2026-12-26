@@ -38,8 +38,8 @@
   <nav class="menu-tabs" aria-label="Main">
     <a class="tab" href="#overview">Overview</a>
     <a class="tab" href="#calendar">Calendar</a>
-    <a class="tab" href="#events">Events</a>
     <a class="tab" href="#you">Passport</a>
+    <a class="tab" href="#events">Events</a>
     <a class="tab" href="#coach">Coach</a>
   </nav>
   <button class="account" type="button" aria-haspopup="menu">
@@ -2380,7 +2380,7 @@ btn.setAttribute('aria-checked', String(btn.getAttribute('aria-checked') !== 'tr
       <section class="ds-section" aria-labelledby="ds-tab-try">
         <h2 class="section-title" id="ds-tab-try">Try it</h2>
         <div class="ds-stage ds-stage--grid">
-          <figure class="ds-specimen ds-specimen--wide ds-specimen--full"><nav class="flex flex-wrap gap-4" aria-label="Example: top menu" data-ds-tabs><a class="tab" href="#ds-tabs">Overview</a><a class="tab" href="#ds-tabs">Calendar</a><a class="tab" href="#ds-tabs">Events</a><a class="tab" href="#ds-tabs" aria-current="page">Passport</a><a class="tab" href="#ds-tabs" aria-label="Coach, 2 new chats">Coach<span class="nav-count" aria-hidden="true">2</span></a></nav><figcaption><b>Row</b><span>Top menu: <code>tab</code>, 16px apart.</span></figcaption></figure>
+          <figure class="ds-specimen ds-specimen--wide ds-specimen--full"><nav class="flex flex-wrap gap-4" aria-label="Example: top menu" data-ds-tabs><a class="tab" href="#ds-tabs">Overview</a><a class="tab" href="#ds-tabs">Calendar</a><a class="tab" href="#ds-tabs" aria-current="page">Passport</a><a class="tab" href="#ds-tabs">Events</a><a class="tab" href="#ds-tabs" aria-label="Coach, 2 new chats">Coach<span class="nav-count" aria-hidden="true">2</span></a></nav><figcaption><b>Row</b><span>Top menu: <code>tab</code>, 16px apart.</span></figcaption></figure>
           <figure class="ds-specimen"><nav class="sidebar-list" style="width: 208px" aria-label="Example: sidebar" data-ds-tabs><a class="tab" href="#ds-tabs" aria-current="page">You</a><a class="tab" href="#ds-tabs">Power profile</a><a class="tab" href="#ds-tabs">Bike fits</a></nav><figcaption><b>Column</b><span>In the Sidebar: 4px apart and as wide as it.</span></figcaption></figure>
         </div>
       </section>
@@ -3178,8 +3178,8 @@ el.innerHTML = CD_COACH_CLIPBOARD + '&lt;p&gt;…&lt;/p&gt;'; // outside the cha
         <div class="ds-icon-grid">
           <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="overview"></span><figcaption><b>Overview</b><span><code>overview</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Tab bar and before its page’s title.</span></figcaption></figure>
           <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="calendar"></span><figcaption><b>Calendar</b><span><code>calendar</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Tab bar and before its page’s title. The missed-session notification and date fields.</span></figcaption></figure>
-          <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="events"></span><figcaption><b>Events</b><span><code>events</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Tab bar and before its page’s title.</span></figcaption></figure>
           <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="passport"></span><figcaption><b>Passport</b><span><code>passport</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Tab bar.</span></figcaption></figure>
+          <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="events"></span><figcaption><b>Events</b><span><code>events</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Tab bar and before its page’s title.</span></figcaption></figure>
           <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="coach"></span><figcaption><b>Coach</b><span><code>coach</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Tab bar. A comment of Coach’s in a ride’s window (Similar).</span></figcaption></figure>
         </div>
       </section>
@@ -3359,11 +3359,11 @@ CD_ICON('close', 'text-body-subtle')        // returns the SVG below
         <h1 class="page-title">Tab bar</h1>
         <div class="hdivider" role="presentation"></div>
       </div>
-      <p class="ds-lead">The app's sections on phones and tablets: Overview, Calendar, Events, Passport and Coach, always at the bottom of the screen and in reach of the thumb. Below 1024px it replaces the tabs of the top menu.</p>
+      <p class="ds-lead">The app's sections on phones and tablets: Overview, Calendar, Passport, Events and Coach, always at the bottom of the screen and in reach of the thumb. Below 1024px it replaces the tabs of the top menu.</p>
 
       <section class="ds-section" aria-labelledby="ds-tb-try">
         <h2 class="section-title" id="ds-tb-try">Try it</h2>
-        <div class="ds-stage ds-stage--center"><nav class="tab-bar ds-tab-bar-demo" aria-label="Example: sections" data-ds-tabs><a class="tab-bar-item" href="#ds-tab-bar"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2ZM15 4h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2ZM6 13h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2ZM15 13h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Overview</span></a><a class="tab-bar-item" href="#ds-tab-bar"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5.5h10a3 3 0 0 1 3 3v8.5a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-8.5a3 3 0 0 1 3 -3ZM4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Calendar</span></a><a class="tab-bar-item" href="#ds-tab-bar"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 20.5V4M6 4.5h12l-2.5 4 2.5 4H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Events</span></a><a class="tab-bar-item" href="#ds-tab-bar" aria-current="page"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 5h11a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-11a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3ZM7 10.75a2 2 0 1 1 4 0a2 2 0 1 1 -4 0ZM5.75 16.25c.6-1.5 1.8-2.25 3.25-2.25s2.65.75 3.25 2.25M14.75 10h3M14.75 13.5h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Passport</span></a><a class="tab-bar-item" aria-label="Coach, 2 new chats" href="#ds-tab-bar"><span class="nav-coach"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19V7.5A2.5 2.5 0 0 1 7.5 5h9A2.5 2.5 0 0 1 19 7.5v6a2.5 2.5 0 0 1-2.5 2.5H9.5L5 19ZM9 9.5h6M9 12.5h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-count" aria-hidden="true">2</span></span><span>Coach</span></a></nav></div>
+        <div class="ds-stage ds-stage--center"><nav class="tab-bar ds-tab-bar-demo" aria-label="Example: sections" data-ds-tabs><a class="tab-bar-item" href="#ds-tab-bar"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2ZM15 4h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2ZM6 13h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2ZM15 13h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Overview</span></a><a class="tab-bar-item" href="#ds-tab-bar"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5.5h10a3 3 0 0 1 3 3v8.5a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-8.5a3 3 0 0 1 3 -3ZM4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Calendar</span></a><a class="tab-bar-item" href="#ds-tab-bar" aria-current="page"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 5h11a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-11a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3ZM7 10.75a2 2 0 1 1 4 0a2 2 0 1 1 -4 0ZM5.75 16.25c.6-1.5 1.8-2.25 3.25-2.25s2.65.75 3.25 2.25M14.75 10h3M14.75 13.5h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Passport</span></a><a class="tab-bar-item" href="#ds-tab-bar"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 20.5V4M6 4.5h12l-2.5 4 2.5 4H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Events</span></a><a class="tab-bar-item" aria-label="Coach, 2 new chats" href="#ds-tab-bar"><span class="nav-coach"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19V7.5A2.5 2.5 0 0 1 7.5 5h9A2.5 2.5 0 0 1 19 7.5v6a2.5 2.5 0 0 1-2.5 2.5H9.5L5 19ZM9 9.5h6M9 12.5h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-count" aria-hidden="true">2</span></span><span>Coach</span></a></nav></div>
         <p>Overview and Calendar are empty pages for now. Inside the Passport, its pages stay in the scrolling tabs under the header.</p>
       </section>
 
@@ -3375,7 +3375,7 @@ CD_ICON('close', 'text-body-subtle')        // returns the SVG below
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Item</b></span><span class="ds-usage" role="cell"><code>tab-bar-item</code></span><span class="ds-usage" role="cell">24px icon over Caption/M · Text/Muted · gap 4</span><span class="ds-usage" role="cell">Five items share the width equally. Below 360px each is as wide as its name needs.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Current</b></span><span class="ds-usage" role="cell"><code>aria-current="page"</code></span><span class="ds-usage" role="cell">Text/Purple · Caption/M/Semi Bold</span><span class="ds-usage" role="cell">Read from the attribute, like the tabs.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Count</b></span><span class="ds-usage" role="cell"><code>nav-coach</code>, <code>nav-count</code></span><span class="ds-usage" role="cell">The same 18px count on the icon’s top right corner · its ring in Background/Surface</span><span class="ds-usage" role="cell">Coach’s new chats. See Count.</span></div>
-          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Icons</b></span><span class="ds-usage" role="cell"><code>CD_ICON('overview')</code>…</span><span class="ds-usage" role="cell">Overview, Calendar, Events, Passport, Coach (Icons, 24px)</span><span class="ds-usage" role="cell">Drawn for the prototype; to be checked against the Figma icon set.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Icons</b></span><span class="ds-usage" role="cell"><code>CD_ICON('overview')</code>…</span><span class="ds-usage" role="cell">Overview, Calendar, Passport, Events, Coach (Icons, 24px)</span><span class="ds-usage" role="cell">Drawn for the prototype; to be checked against the Figma icon set.</span></div>
         </div>
         <p class="ds-note">The theme has no recipe for this yet: <code>tab-bar</code> is ours (see DEVELOPER-NOTES.md).</p>
       </section>
@@ -6763,13 +6763,13 @@ window.CD_LOCALES = {"stamp":1798308391979,"source":"copy","en":{"coachName":"CD
       location.hash = h;
     });
   }
-  // Sections of the app: Overview, Calendar, Events, Passport, Coach. Calendar is an empty page
+  // Sections of the app: Overview, Calendar, Passport, Events, Coach. Calendar is an empty page
   // for now. Desktop: the tabs in the top menu. Phones and tablets: a tab bar at the bottom (Design System > Tab bar), with
   // the account in the header avatar. The single-page artifact moves aria-current itself (router).
   var SECTIONS = [
     { key: 'overview', label: 'Overview', href: window.__cdRouter ? '#overview' : 'index.html' }, { key: 'calendar', label: 'Calendar', href: window.__cdRouter ? '#calendar' : '' },
-    { key: 'events', label: 'Events', href: window.__cdRouter ? '#events' : 'events.html' },
     { key: 'passport', label: 'Passport', href: window.__cdRouter ? '#you' : 'you.html' },
+    { key: 'events', label: 'Events', href: window.__cdRouter ? '#events' : 'events.html' },
     { key: 'coach', label: 'Coach', href: window.__cdRouter ? '#coach' : 'coach.html' }
   ];
   var SECTION = document.documentElement.dataset.app === 'coach' || (window.__cdRouter && location.hash.indexOf('#coach') === 0) ? 'coach'
