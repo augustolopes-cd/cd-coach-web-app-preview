@@ -138,7 +138,7 @@
 
     <main class="flex min-w-0 flex-1 flex-col gap-6 px-4 pt-4 lg:pl-6 lg:py-6" data-view="overview">
       <div class="page-top">
-        <h1 data-title-icon="overview">Overview</h1>
+        <h1>Overview</h1>
       </div>
 
       <!-- Get started (app.js): the first steps, until they are done or the card is hidden -->
@@ -148,7 +148,7 @@
     <!-- Calendar: an empty page for now -->
     <main class="flex min-w-0 flex-1 flex-col gap-6 px-4 pt-4 lg:pl-6 lg:py-6" data-view="calendar" hidden>
       <div class="page-top">
-        <h1 data-title-icon="calendar">Calendar</h1>
+        <h1>Calendar</h1>
       </div>
     </main>
 
@@ -2625,7 +2625,8 @@ distance.value(); // a number, or null</code></pre>
       <section class="ds-section" aria-labelledby="ds-tt-kinds">
         <h2 class="section-title" id="ds-tt-kinds">Kinds</h2>
         <div class="ds-stage ds-stage--grid">
-          <figure class="ds-specimen ds-specimen--wide ds-specimen--full"><div class="ds-frame"><div class="page-top"><h1 data-title-icon="you" aria-level="3">You</h1></div><div class="ds-modal-slot">The page</div></div><figcaption><b>Section</b><span>The section’s icon, the same as in the sidebar, and its name. In Events it is over the list only, and the map starts at the top.</span></figcaption></figure>
+          <figure class="ds-specimen ds-specimen--wide ds-specimen--full"><div class="ds-frame"><div class="page-top"><h1 aria-level="3">Overview</h1></div><div class="ds-modal-slot">The page</div></div><figcaption><b>Section</b><span>Its name alone: Overview, Calendar and Events. In Events it is over the list only, and the map starts at the top.</span></figcaption></figure>
+          <figure class="ds-specimen ds-specimen--wide ds-specimen--full"><div class="ds-frame"><div class="page-top"><h1 data-title-icon="you" aria-level="3">You</h1></div><div class="ds-modal-slot">The page</div></div><figcaption><b>Passport page</b><span>The page’s icon, the same as in the sidebar, and its name.</span></figcaption></figure>
           <figure class="ds-specimen ds-specimen--wide ds-specimen--full"><div class="ds-frame"><div class="page-top"><h1 data-title-icon="lab-tests" aria-level="3">Lab tests</h1><button class="btn btn-lg btn-primary btn-icon-end max-lg:hidden" type="button">Upload test <svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn btn-lg btn-primary btn-icon-only lg:hidden" type="button" aria-label="Upload test"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="ds-modal-slot">The page</div></div><figcaption><b>With an action</b><span>One button at the end. On phones and tablets, only its icon.</span></figcaption></figure>
           <figure class="ds-specimen ds-specimen--wide ds-specimen--full"><div class="ds-frame"><div class="page-top"><a class="icon-btn icon-btn-accent" href="#ds-title-bar" aria-label="Go back"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 7L9 12L14 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><h1 aria-level="3">Lactate test</h1></div><div class="ds-modal-slot">The page</div></div><figcaption><b>Detail page</b><span>Go back takes the icon’s place.</span></figcaption></figure>
         </div>
@@ -3176,17 +3177,17 @@ el.innerHTML = CD_COACH_CLIPBOARD + '&lt;p&gt;…&lt;/p&gt;'; // outside the cha
       <section class="ds-section" aria-labelledby="ds-ic-app">
         <h2 class="section-title" id="ds-ic-app">Parts of the app</h2>
         <div class="ds-icon-grid">
-          <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="overview"></span><figcaption><b>Overview</b><span><code>overview</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Tab bar and before its page’s title.</span></figcaption></figure>
-          <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="calendar"></span><figcaption><b>Calendar</b><span><code>calendar</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Tab bar and before its page’s title. The missed-session notification and date fields.</span></figcaption></figure>
+          <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="overview"></span><figcaption><b>Overview</b><span><code>overview</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Tab bar.</span></figcaption></figure>
+          <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="calendar"></span><figcaption><b>Calendar</b><span><code>calendar</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Tab bar. The missed-session notification and date fields.</span></figcaption></figure>
           <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="passport"></span><figcaption><b>Passport</b><span><code>passport</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Tab bar.</span></figcaption></figure>
-          <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="events"></span><figcaption><b>Events</b><span><code>events</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Tab bar and before its page’s title.</span></figcaption></figure>
+          <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="events"></span><figcaption><b>Events</b><span><code>events</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Tab bar.</span></figcaption></figure>
           <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="coach"></span><figcaption><b>Coach</b><span><code>coach</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Tab bar. A comment of Coach’s in a ride’s window (Similar).</span></figcaption></figure>
         </div>
       </section>
 
       <section class="ds-section" aria-labelledby="ds-ic-pass">
         <h2 class="section-title" id="ds-ic-pass">Passport’s pages</h2>
-        <p>In the sidebar at 20px, and before each page’s title on desktop.</p>
+        <p>In the sidebar at 20px, and before each Passport page’s title on desktop.</p>
         <div class="ds-icon-grid">
           <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="person"></span><figcaption><b>Person</b><span><code>person</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">You.</span></figcaption></figure>
           <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="bolt"></span><figcaption><b>Bolt</b><span><code>bolt</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Power profile. The new-FTP notification.</span></figcaption></figure>
@@ -6642,7 +6643,7 @@ window.CD_LOCALES = {"stamp":1798308391979,"source":"copy","en":{"coachName":"CD
   window.cdMetricCard = function (key) { return card(key, 3); }; // Coach answers embed the same metric cards
 
   // Passport sidebar (desktop): an icon before each name, so a section is found by its shape. Phones keep the names alone.
-  var SIDE_ICONS = { you: 'person', 'power-profile': 'bolt', ftp: 'trend', overview: 'overview', calendar: 'calendar', events: 'events', 'body-composition': 'scale', energy: 'sleep', 'bike-fit': 'bike', 'lab-tests': 'flask', documents: 'document' };
+  var SIDE_ICONS = { you: 'person', 'power-profile': 'bolt', ftp: 'trend', 'body-composition': 'scale', energy: 'sleep', 'bike-fit': 'bike', 'lab-tests': 'flask', documents: 'document' };
   document.querySelectorAll('[data-sidebar] li > .tab').forEach(function (a) {
     var icon = SIDE_ICONS[(a.getAttribute('href') || '').replace(/^#|\.html.*$/g, '')];
     if (icon) a.insertAdjacentHTML('afterbegin', CD_ICON(icon, 'side-tab-icon'));
@@ -11103,7 +11104,7 @@ window.CAMISOLA_MAP = { GEO: { 'Porto': [41.150, -8.611], 'Albufeira': [37.089, 
     drawers.forEach(r => r.disconnect()); drawers = [];
     view.dataset.tab = F.tab;
     view.innerHTML = '<div class="races-apptabs" role="group" aria-label="Events" data-tabs="app"></div><div class="races-board">' +
-      '<div class="races-pane"><div class="page-top"><h1 data-title-icon="events">' + ICON('events', 'title-icon') + 'Events</h1></div>' +
+      '<div class="races-pane"><div class="page-top"><h1>Events</h1></div>' +
         '<div class="races-tabs" role="group" aria-label="Events" data-tabs="pane"></div>' +
         '<div class="races-filters"><div class="races-search">' + ICON('search', 'text-body-subtle') + '<input class="races-q" type="search" autocomplete="off" placeholder="Search by name or place" aria-label="Search races" data-q>' +
           '<button class="icon-btn races-q-x" type="button" data-unset="q" aria-label="Clear search" title="Clear search" hidden>' + ICON('close') + '</button></div><div class="races-menu" data-menu="type"></div><div class="races-menu" data-menu="dist"></div></div>' +
