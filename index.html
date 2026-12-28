@@ -9651,8 +9651,7 @@ window.CD_LOCALES = {"stamp":1798476332043,"source":"copy","en":{"coachName":"CD
     vo2Date.set(entry ? toDate(entry.date) : realToday());
     vo2Source.set(entry ? entry.source : 'Lab test');
     vo2D.cdErr(false);
-    window.cdOpenDialog(vo2D, opener);
-    val2.focus(); // a form: straight to its first field
+    window.cdOpenDialog(vo2D, opener); // the focus stays on the window: on a phone the keyboard would cover half of it
   }
 
   // ---------- Events ----------
