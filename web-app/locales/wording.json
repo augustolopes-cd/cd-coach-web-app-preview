@@ -1,0 +1,212 @@
+{
+  "about": "Wording the prototype changes in the app's texts (not Title Case: that is sentence-case.json), each with the reason: {lang: {key: [the app's text now, ours, why]}}. locales.py shows ours in the prototype in place of the app's text, as long as the app's text is still the one here. When the app changes a text, the check says so: delete it here. The iOS app can read this file too.",
+  "en": {
+    "passport.score.subtitle": [
+      "Score 0-100 against reference rider levels",
+      "How your best power at each duration rates, from Untrained to Excellent.",
+      "The card rates each duration from Untrained to Excellent; it shows no 0–100 score."
+    ],
+    "passport.bodyScan.dzSub": [
+      "A PDF, a screenshot or a photo of the printout from InBody, Tanita, DEXA or your scale's app. We read the values from it automatically, and it is also saved to Scans & Documents.",
+      "A PDF, screenshot or photo from InBody, Tanita, DEXA or your scale’s app. We read the values for you and keep the file in Scans & documents.",
+      "Shorter, in two plain sentences; Scans & documents in sentence case (it replaces that fix in sentence-case.json)."
+    ],
+    "goalStep.options.custom.label": [
+      "Something else - describe your personal goal",
+      "Something else",
+      "A title and a description, like the other goals."
+    ],
+    "goalStep.options.custom.desc": [
+      "",
+      "Describe your personal goal.",
+      "The same: the second half of the old title."
+    ],
+    "billing.paywall.billedOnWebBody": [
+      "Your subscription was set up on the website, so it is managed there. Everything you have paid for already works in this app - there is nothing to buy here.",
+      "Your subscription was set up on the website, so it is managed there. Everything you have paid for already works in this app. There is nothing to buy here.",
+      "No hyphen as a dash: two sentences."
+    ],
+    "notifications.blurb": [
+      "Choose how the coach reaches you for each event. You can change these any time.",
+      "Choose how Coach reaches you for each event. You can change these any time.",
+      "Coach is a name, as everywhere else in the app (the Portuguese already says “o Coach”)."
+    ],
+    "profile.security.ios.linkedAccountsFooter": [
+      "Link Google or Apple to add another way to sign in. You can't unlink your last sign-in method.",
+      "Link Google or Apple to add another way to sign in. You can’t unlink your last sign-in method.",
+      "A typographic apostrophe, like the rest of the screen (“won’t”)."
+    ]
+  },
+  "pt": {
+    "passport.bikeFit.download": [
+      "Visualizar",
+      "Descarregar",
+      "The button downloads the PDF (Download), it doesn't show it."
+    ],
+    "passport.documents.downloadAria": [
+      "Visualizar {{name}}",
+      "Descarregar {{name}}",
+      "The screen reader label of the same button."
+    ],
+    "passport.score.subtitle": [
+      "Pontuação de 0 a 100 face a níveis de referência",
+      "Como se classifica a tua melhor potência em cada duração, de Sem treino a Excelente.",
+      "The same, in Portuguese."
+    ],
+    "passport.bikeFit.on.mtb": [
+      "Na BTT",
+      "Na bicicleta de BTT",
+      "The same as the other bikes: \"Na bicicleta de estrada\", \"de gravel\", \"de contrarrelógio\"."
+    ],
+    "passport.bikeFit.bikeType.mtb": [
+      "BTT",
+      "Bicicleta de BTT",
+      "The same as the other bikes: \"Bicicleta de estrada\", \"de gravel\", \"de contrarrelógio\"."
+    ],
+    "passport.bodyScan.dzSub": [
+      "Um PDF, uma captura de ecrã ou uma fotografia da folha impressa da InBody, Tanita, DEXA ou da app da tua balança. Lemos os valores automaticamente e o ficheiro também fica guardado em Exames e documentos.",
+      "Um PDF, captura de ecrã ou fotografia da InBody, Tanita, DEXA ou da app da tua balança. Lemos os valores por ti e guardamos o ficheiro em Exames e documentos.",
+      "The same, in Portuguese."
+    ],
+    "goalStep.options.event_prep.label": [
+      "Preparar para um evento ou prova",
+      "Preparar-me para um evento ou prova",
+      "The verb is reflexive: the rider prepares themselves."
+    ],
+    "goalStep.options.custom.label": [
+      "Outro - descreve o teu objetivo pessoal",
+      "Outro objetivo",
+      "The same, in Portuguese."
+    ],
+    "goalStep.options.custom.desc": [
+      "",
+      "Descreve o teu objetivo pessoal.",
+      "The same, in Portuguese."
+    ],
+    "baselineStep.hours.lt_2": [
+      "Menos de 2h",
+      "Menos de 2 h",
+      "A space before the unit, as in English and the other values (250 w, 10 h): the Coach card shows it beside “12 h”."
+    ],
+    "baselineStep.hours.2_5": [
+      "2h a 5h",
+      "2 h a 5 h",
+      "A space before the unit, as in English and the other values (250 w, 10 h): the Coach card shows it beside “12 h”."
+    ],
+    "baselineStep.hours.5_10": [
+      "5h a 10h",
+      "5 h a 10 h",
+      "A space before the unit, as in English and the other values (250 w, 10 h): the Coach card shows it beside “12 h”."
+    ],
+    "baselineStep.hours.gt_10": [
+      "10h a 14h",
+      "10 h a 14 h",
+      "A space before the unit, as in English and the other values (250 w, 10 h): the Coach card shows it beside “12 h”."
+    ],
+    "baselineStep.hours.16": [
+      "16h",
+      "16 h",
+      "A space before the unit, as in English and the other values (250 w, 10 h): the Coach card shows it beside “12 h”."
+    ],
+    "baselineStep.hours.20": [
+      "20h",
+      "20 h",
+      "A space before the unit, as in English and the other values (250 w, 10 h): the Coach card shows it beside “12 h”."
+    ],
+    "profile.security.link": [
+      "Ligar",
+      "Associar",
+      "Linking a sign-in account: “Associar” (Ligar/Desligar read like a switch; Ligar stays for connected apps)."
+    ],
+    "profile.security.unlink": [
+      "Desligar",
+      "Desassociar",
+      "Linking a sign-in account: “Associar” (Ligar/Desligar read like a switch; Ligar stays for connected apps)."
+    ],
+    "profile.security.linkedAccounts": [
+      "Contas ligadas",
+      "Contas associadas",
+      "Linking a sign-in account: “Associar” (Ligar/Desligar read like a switch; Ligar stays for connected apps)."
+    ],
+    "settings.passwordAndLinkedAccounts": [
+      "Palavra-passe e contas ligadas",
+      "Palavra-passe e contas associadas",
+      "Linking a sign-in account: “Associar” (Ligar/Desligar read like a switch; Ligar stays for connected apps)."
+    ],
+    "profile.security.cannotUnlinkTooltip": [
+      "Não podes desligar. Define primeiro uma palavra-passe para manteres uma forma de iniciar sessão.",
+      "Não podes desassociar. Define primeiro uma palavra-passe para manteres uma forma de iniciar sessão.",
+      "Linking a sign-in account: “Associar” (Ligar/Desligar read like a switch; Ligar stays for connected apps)."
+    ],
+    "profile.security.ios.passwordSetFooter": [
+      "Podes iniciar sessão com a tua palavra-passe ou com um fornecedor ligado.",
+      "Podes iniciar sessão com a tua palavra-passe ou com uma conta associada.",
+      "Linking a sign-in account: “Associar” (Ligar/Desligar read like a switch; Ligar stays for connected apps)."
+    ],
+    "profile.security.ios.noPasswordFooter": [
+      "A tua conta ainda não tem palavra-passe. Inicias sessão com o fornecedor ligado abaixo. Define uma palavra-passe para teres uma alternativa.",
+      "A tua conta ainda não tem palavra-passe. Inicias sessão com a conta associada abaixo. Define uma palavra-passe para teres uma alternativa.",
+      "Linking a sign-in account: “Associar” (Ligar/Desligar read like a switch; Ligar stays for connected apps)."
+    ],
+    "profile.security.ios.linkedAccountsFooter": [
+      "Liga o Google ou a Apple para teres outra forma de iniciar sessão. Não podes desligar o teu último método de início de sessão.",
+      "Associa o Google ou a Apple para teres outra forma de iniciar sessão. Não podes desassociar o teu último método de início de sessão.",
+      "Linking a sign-in account: “Associar” (Ligar/Desligar read like a switch; Ligar stays for connected apps)."
+    ],
+    "profile.apps.calendar.notFetchedYet": [
+      "Calendários ainda sem atualizações.",
+      "Ainda nenhuma app de calendário usou esta ligação.",
+      "Says what the English says (no calendar has fetched the link yet)."
+    ],
+    "profile.apps.calendar.privateNote": [
+      "Qualquer pessoa com esta ligação pode ver o teu plano de treino. Se a partilhaste por engano, repõe-na.",
+      "Qualquer pessoa com esta ligação pode ver o teu plano de treino. Se a partilhaste por engano, repõe a ligação.",
+      "“repõe-na” broke as “repõe-” / “na.” on the iPhone."
+    ],
+    "profile.apps.calendar.bullet": [
+      "Vê os teus treinos e provas no calendário da Google, Apple ou no Outlook",
+      "Vê os teus treinos e corridas no teu calendário Google, Apple ou Outlook",
+      "“corridas”, as in the rest of the app; the calendars named the same way."
+    ],
+    "landing.pricing.features.f2": [
+      "Fala com o teu Coach sem limites",
+      "Conversas ilimitadas com o Coach",
+      "A feature, like the others in the list, not an order (“Fala com…”)."
+    ],
+    "billing.paywall.billedOnWebBody": [
+      "A tua subscrição foi criada no site, por isso é gerida aí. Tudo o que já pagaste funciona nesta aplicação - não há nada para comprar aqui.",
+      "A tua subscrição foi criada no site, por isso é gerida aí. Tudo o que já pagaste funciona nesta app. Não há nada para comprar aqui.",
+      "No hyphen as a dash; “app”, not “aplicação”."
+    ],
+    "billing.profile.inDays_one": [
+      "em {{count}} dia",
+      "daqui a {{count}} dia",
+      "“em 30 dias” can read as “within 30 days”."
+    ],
+    "billing.profile.inDays_other": [
+      "em {{count}} dias",
+      "daqui a {{count}} dias",
+      "The same."
+    ],
+    "settings.rateApp": [
+      "Avalia o CD Coach",
+      "Avaliar o CD Coach",
+      "An infinitive, like the other actions in Settings."
+    ],
+    "settings.about": [
+      "Acerca",
+      "Sobre",
+      "Plainer than “Acerca”."
+    ],
+    "profile.apps.calendar.confirmReset": [
+      "Repor a ligação? Os calendários subscritos com a ligação antiga deixam de atualizar e vais ter de adicionar a nova.",
+      "Repor a ligação? Os calendários subscritos com a ligação antiga deixam de ser atualizados e vais ter de adicionar a nova.",
+      "“deixam de ser atualizados”: calendars don’t update, they are updated (as in the iOS confirmations)."
+    ],
+    "profile.apps.calendar.confirmDisable": [
+      "Desativar a subscrição de calendário? Os calendários subscritos deixam de atualizar.",
+      "Desativar a subscrição de calendário? Os calendários subscritos deixam de ser atualizados.",
+      "“deixam de ser atualizados”: calendars don’t update, they are updated (as in the iOS confirmations)."
+    ]
+  }
+}

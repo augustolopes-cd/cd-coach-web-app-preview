@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Only the tool that makes the prototype's CSS (python3 web-app/build.py)",
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

@@ -1,0 +1,1566 @@
+/* cd-theme.css - CD Coach web tokens and recipes for Tailwind v4.
+ * Exported from the app (frontend/src/index.css, generated from TrainerCd/design/*.json). Do not edit by hand: ask for a new export. */
+@import "tailwindcss";
+
+/* Make Tailwind's `dark:` variant track `data-theme` - the SAME signal the
+ * surface tokens below use - instead of Tailwind's default `prefers-color-scheme`
+ * only. Without this, a user whose OS is dark but who picks "light" in the
+ * in-app theme toggle (data-theme="light") gets light surfaces while every
+ * `dark:` utility still fires off the OS preference, painting dark-mode
+ * colours over light surfaces. Mirror the exact dark conditions:
+ *   - explicit `[data-theme="dark"]`, OR
+ *   - system dark (`prefers-color-scheme: dark`) when no explicit theme is set. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
+/* `static`: Tailwind normally drops a theme variable that no utility class
+ * uses, and charts, maps and canvases read tokens from JS (`cssVar()` in
+ * `shared/cssVar.ts`) or from `var(--color-...)` in a style. A pruned token
+ * reads back as '' there, so every variable in this block is always emitted. */
+@theme static {
+  /* Surface + semantic colours - GENERATED from TrainerCd/design/colors.json.
+   * Light theme here; dark overrides live in the two blocks below (also
+   * generated). Run `php TrainerCd/bin/console design:generate` to update.
+   * Consumers use the utility name (`bg-surface`, `text-body`) and get the
+   * right value per theme automatically. */
+  /* @generated:colors-light:start */
+  --color-surface: #f9f8f7;
+  --color-surface-elevated: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-muted: #0000000f;
+  --color-line: #00000014;
+  --color-line-default: #0000001f;
+  --color-line-strong: #00000029;
+  --color-card-inner: #00000014;
+  --color-body: #000000;
+  --color-body-muted: #000000a3;
+  --color-body-subtle: #0000007a;
+  --color-body-disabled: #00000052;
+  --color-accent: #593ae5;
+  --color-accent-hover: #4b30be;
+  --color-accent-pressed: #3c2799;
+  --color-accent-ink: #593ae5;
+  --color-accent-ink-hover: #4b30be;
+  --color-accent-soft-ink: #593ae5;
+  --color-disabled: #00000014;
+  --color-disabled-ink: #0000007a;
+  --color-focus: #593ae5;
+  --color-good: #009d67;
+  --color-bad: #d91b32;
+  --color-warn: #ff9900;
+  --color-cold: #0369a1;
+  --color-info: #1084fe;
+  --color-teal: #2ec4b6;
+  --color-dark-purple: #3c2799;
+  --color-cd-lime: #92d018;
+  --color-priority-1: #ff6800;
+  --color-priority-2: #1084fe;
+  --color-priority-3: #9aa3b0;
+  --color-strava: #fc4c02;
+  --color-strava-hover: #e04500;
+  --color-intervals: #e31937;
+  --color-pix: #32bcad;
+  --color-cycle-menstrual: #e3726a;
+  --color-cycle-follicular: #7a7ab4;
+  --color-cycle-ovulatory: #1b7692;
+  --color-cycle-luteal: #8842b4;
+  --color-card-top: #f9f8f7;
+  --color-card-bottom: #ffffff;
+  --color-cd-logo: #0b1c22;
+  --color-brand-purple: #593ae5;
+  --color-brand-purple-soft: #eae6ff;
+  --color-cd-lime-soft: #ebf2d5;
+  --color-share-dark: #0f0d1a;
+  --color-share-teal: #78fff1;
+  --color-chart-energy: #158625;
+  --color-chart-power: #593ae5;
+  --color-chart-primary: #593ae5;
+  --color-chart-heart-rate: #d91b32;
+  --color-chart-cadence: #08766e;
+  --color-chart-sleep: #0b52ac;
+  --color-chart-record: #995200;
+  --color-avatar-ring-from: #7456fb;
+  --color-avatar-ring-to: #b5f23d;
+  --color-zone-gray: #a1a1ad;
+  --color-zone-blue: #1084fe;
+  --color-zone-emerald: #00bc7c;
+  --color-zone-amber: #ff9900;
+  --color-zone-orange: #ff6800;
+  --color-zone-red: #ff2b3e;
+  --color-grade-1: #7d9cc0;
+  --color-grade-2: #3fa65a;
+  --color-grade-3: #9bc53d;
+  --color-grade-4: #f2c230;
+  --color-grade-5: #f08a24;
+  --color-grade-6: #e0482b;
+  --color-grade-7: #b0202e;
+  --color-grade-8: #5e1430;
+  --color-grade-ink: #141414;
+  --color-grade-ink-light: #ffffff;
+  --color-terrain-1: #4f7f4c;
+  --color-terrain-2: #7f9a68;
+  --color-terrain-3: #a6957a;
+  --color-terrain-4: #c4b8a4;
+  --color-terrain-5: #efebe3;
+  --color-terrain-outline: #1f1d24;
+  --color-terrain-fog: #dcdbda;
+  --color-road-paved: #475569;
+  --color-road-cobbles: #7c3aed;
+  --color-road-compacted: #ca8a04;
+  --color-road-gravel: #ea580c;
+  --color-road-dirt: #92400e;
+  --color-road-unknown: #9ca3af;
+  --color-section-even: #a793ff;
+  --color-section-free: #7d9cc0;
+  --color-accent-soft: color-mix(in oklch, #593ae5 8%, transparent);
+  --color-good-soft: color-mix(in oklch, #009d67 16%, transparent);
+  --color-warn-soft: #fffaeb;
+  --color-bad-soft: #fff0f2;
+  --color-info-soft: #eff7ff;
+  --color-rim-soft: color-mix(in oklch, #000000 12%, transparent);
+  --color-race-soft: color-mix(in oklch, #593ae5 8%, transparent);
+  --color-strava-soft: color-mix(in oklch, #fc4c02 8%, transparent);
+  --color-good-fill: #009d67;
+  --color-warn-fill: #ff9900;
+  --color-bad-fill: #d91b32;
+  /* @generated:colors-light:end */
+
+  /* Headings - Barlow (brand display face), self-hosted via
+   * @fontsource/barlow. We bundle weights 400/600/700, so `font-bold`
+   * headings get a real (non-synthesised) bold face. */
+  --font-display: 'Barlow', system-ui, sans-serif;
+  /* Landing hero only - Barlow Condensed Black (900), self-hosted via
+   * @fontsource/barlow-condensed. Web-only: the apps have no marketing
+   * page, so no TTF is bundled for iOS/Android (see typography.json's
+   * `webOnly` flag). */
+  --font-condensed: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+  /* Body - Inter, self-hosted via @fontsource-variable/inter. */
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  /* No mono webfont is bundled - numeric tables fall back to the system
+   * monospace so columns still align. */
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+
+  /* One extra breakpoint below Tailwind's `sm`: 380px, the width under which
+   * the densest rows restack (`max-xs:`). In rem like Tailwind's own
+   * breakpoints, so the variants keep sorting by width. */
+  --breakpoint-xs: 23.75rem;
+
+  /* Page widths, named by what they hold (`max-w-page`, `max-w-landing`,
+   * `max-w-narrow`):
+   *   page     the admin page shell
+   *   landing  the landing page's content column, and the footer under it
+   *            (Figma: 1264 inside the 1512 desktop frame)
+   *   narrow   a single reading column: landing section headings and leads,
+   *            the What's New panel */
+  --container-page: 1400px;
+  --container-landing: 1264px;
+  --container-narrow: 600px;
+
+  /* Named spacing: fixed layout offsets that Figma puts off the 4px scale,
+   * named by what they are for. Tailwind turns `--spacing-<name>` into a step
+   * of every spacing and size utility (`px-gutter-landing`, `h-header`,
+   * `scroll-mt-header`), and the lint rule (eslint-rules/
+   * no-off-token-classes.js) reads this list, so a new offset is added here
+   * and never as an arbitrary `px-[124px]` in TSX.
+   *   gutter-landing    the landing page's desktop side gutter (1512 frame,
+   *                     1264 column), and the landing footer's
+   *   gutter-footer     the full-width footer's side gutter from `xl` up
+   *   header            the landing's fixed header height from `md` up
+   *   app-header        the signed-in app's top bar height from `md` up
+   *                     (Figma Layout/Header Height)
+   *   hero-top / -md    the hero's top padding, which clears the floating nav
+   *                     (mobile / desktop)
+   *   download-reserve  the room a document card keeps free on its right, from
+   *                     `sm` up, for the Download button pinned to its corner */
+  --spacing-gutter-landing: 124px;
+  --spacing-gutter-footer: 148px;
+  --spacing-header: 72px;
+  --spacing-app-header: 88px;
+  --spacing-hero-top: 136px;
+  --spacing-hero-top-md: 164px;
+  --spacing-download-reserve: 10rem;
+
+  /* Radius scale - GENERATED from TrainerCd/design/layout.json (District DS
+   * 1.5, Layout collection). `--radius-*: initial` clears Tailwind's default
+   * radius theme, so the token classes are `rounded-4 / -8 / -12 / -16 / -24 /
+   * -full`. Spacing is NOT generated for web: it stays on Tailwind's 0.25rem
+   * multiplier. Run `php TrainerCd/bin/console design:generate` to update. */
+  /* @generated:layout:start */
+  --radius-*: initial;
+  --radius-4: 4px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-24: 24px;
+  --radius-full: 9999px;
+  /* @generated:layout:end */
+
+  /* Elevation shadows - GENERATED from TrainerCd/design/shadows.json.
+   * Theme-independent (identical in light + dark). Consumers use the
+   * utility name (`shadow-card`) instead of a hand-written box-shadow or
+   * a `border`. Run `php TrainerCd/bin/console design:generate` to update. */
+  /* @generated:shadows:start */
+  --shadow-card: inset 0px 0px 2px 0px var(--color-card-inner), 0px 0px 1px 0px rgb(0 0 0 / 0.16), 0px 2px 8px 0px rgb(0 0 0 / 0.06);
+  /* @generated:shadows:end */
+}
+
+/* System dark mode - applies only when the user hasn't picked a theme.
+ * The override block below (:root[data-theme="dark"]) wins when the user
+ * has explicitly chosen dark via the in-app toggle. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    /* @generated:colors-dark:start */
+    --color-surface: #10131b;
+    --color-surface-elevated: #181b26;
+    --color-surface-raised: #20232f;
+    --color-surface-muted: #ffffff0a;
+    --color-line: #ffffff14;
+    --color-line-default: #ffffff1f;
+    --color-line-strong: #ffffff29;
+    --color-card-inner: #ffffff14;
+    --color-body: #ffffff;
+    --color-body-muted: #ffffffa3;
+    --color-body-subtle: #ffffff7a;
+    --color-body-disabled: #ffffff52;
+    --color-accent: #6247e8;
+    --color-accent-hover: #593ae5;
+    --color-accent-pressed: #4b30be;
+    --color-accent-ink: #8269fc;
+    --color-accent-ink-hover: #cbc9ff;
+    --color-accent-soft-ink: #8269fc;
+    --color-disabled: #ffffff14;
+    --color-disabled-ink: #ffffff7a;
+    --color-focus: #7456fb;
+    --color-good: #4bcb91;
+    --color-bad: #ff637d;
+    --color-warn: #ffb51f;
+    --color-cold: #38bdf8;
+    --color-info: #55aeff;
+    --color-teal: #2ec4b6;
+    --color-dark-purple: #3c2799;
+    --color-cd-lime: #92d018;
+    --color-priority-1: #ff6800;
+    --color-priority-2: #1084fe;
+    --color-priority-3: #9aa3b0;
+    --color-strava: #fc4c02;
+    --color-strava-hover: #e04500;
+    --color-intervals: #e31937;
+    --color-pix: #32bcad;
+    --color-cycle-menstrual: #e3726a;
+    --color-cycle-follicular: #7a7ab4;
+    --color-cycle-ovulatory: #1b7692;
+    --color-cycle-luteal: #8842b4;
+    --color-card-top: #10131b;
+    --color-card-bottom: #181b26;
+    --color-cd-logo: #c5f144;
+    --color-brand-purple: #593ae5;
+    --color-brand-purple-soft: #eae6ff;
+    --color-cd-lime-soft: #ebf2d5;
+    --color-share-dark: #0f0d1a;
+    --color-share-teal: #78fff1;
+    --color-chart-energy: #b5f23d;
+    --color-chart-power: #7456fb;
+    --color-chart-primary: #92d018;
+    --color-chart-heart-rate: #ff637d;
+    --color-chart-cadence: #78fff1;
+    --color-chart-sleep: #55aeff;
+    --color-chart-record: #ffb51f;
+    --color-avatar-ring-from: #7456fb;
+    --color-avatar-ring-to: #b5f23d;
+    --color-zone-gray: #8a90a6;
+    --color-zone-blue: #55aeff;
+    --color-zone-emerald: #4bcb91;
+    --color-zone-amber: #ffb51f;
+    --color-zone-orange: #ff8438;
+    --color-zone-red: #ff637d;
+    --color-grade-1: #7d9cc0;
+    --color-grade-2: #3fa65a;
+    --color-grade-3: #9bc53d;
+    --color-grade-4: #f2c230;
+    --color-grade-5: #f08a24;
+    --color-grade-6: #e0482b;
+    --color-grade-7: #b0202e;
+    --color-grade-8: #5e1430;
+    --color-grade-ink: #141414;
+    --color-grade-ink-light: #ffffff;
+    --color-terrain-1: #4f7f4c;
+    --color-terrain-2: #7f9a68;
+    --color-terrain-3: #a6957a;
+    --color-terrain-4: #c4b8a4;
+    --color-terrain-5: #efebe3;
+    --color-terrain-outline: #1f1d24;
+    --color-terrain-fog: #23262d;
+    --color-road-paved: #475569;
+    --color-road-cobbles: #7c3aed;
+    --color-road-compacted: #ca8a04;
+    --color-road-gravel: #ea580c;
+    --color-road-dirt: #92400e;
+    --color-road-unknown: #9ca3af;
+    --color-section-even: #a793ff;
+    --color-section-free: #7d9cc0;
+    --color-accent-soft: color-mix(in oklch, #593ae5 24%, transparent);
+    --color-good-soft: color-mix(in oklch, #009d67 16%, transparent);
+    --color-warn-soft: #3c1d04;
+    --color-bad-soft: #460714;
+    --color-info-soft: #0b2346;
+    --color-rim-soft: color-mix(in oklch, #ffffff 12%, transparent);
+    --color-race-soft: color-mix(in oklch, #593ae5 24%, transparent);
+    --color-strava-soft: color-mix(in oklch, #fc4c02 8%, transparent);
+    --color-good-fill: #009d67;
+    --color-warn-fill: #ff9900;
+    --color-bad-fill: #d91b32;
+    /* @generated:colors-dark:end */
+  }
+}
+
+/* Explicit user override - wins over OS preference. */
+:root[data-theme="dark"] {
+  /* @generated:colors-dark:start */
+  --color-surface: #10131b;
+  --color-surface-elevated: #181b26;
+  --color-surface-raised: #20232f;
+  --color-surface-muted: #ffffff0a;
+  --color-line: #ffffff14;
+  --color-line-default: #ffffff1f;
+  --color-line-strong: #ffffff29;
+  --color-card-inner: #ffffff14;
+  --color-body: #ffffff;
+  --color-body-muted: #ffffffa3;
+  --color-body-subtle: #ffffff7a;
+  --color-body-disabled: #ffffff52;
+  --color-accent: #6247e8;
+  --color-accent-hover: #593ae5;
+  --color-accent-pressed: #4b30be;
+  --color-accent-ink: #8269fc;
+  --color-accent-ink-hover: #cbc9ff;
+  --color-accent-soft-ink: #8269fc;
+  --color-disabled: #ffffff14;
+  --color-disabled-ink: #ffffff7a;
+  --color-focus: #7456fb;
+  --color-good: #4bcb91;
+  --color-bad: #ff637d;
+  --color-warn: #ffb51f;
+  --color-cold: #38bdf8;
+  --color-info: #55aeff;
+  --color-teal: #2ec4b6;
+  --color-dark-purple: #3c2799;
+  --color-cd-lime: #92d018;
+  --color-priority-1: #ff6800;
+  --color-priority-2: #1084fe;
+  --color-priority-3: #9aa3b0;
+  --color-strava: #fc4c02;
+  --color-strava-hover: #e04500;
+  --color-intervals: #e31937;
+  --color-pix: #32bcad;
+  --color-cycle-menstrual: #e3726a;
+  --color-cycle-follicular: #7a7ab4;
+  --color-cycle-ovulatory: #1b7692;
+  --color-cycle-luteal: #8842b4;
+  --color-card-top: #10131b;
+  --color-card-bottom: #181b26;
+  --color-cd-logo: #c5f144;
+  --color-brand-purple: #593ae5;
+  --color-brand-purple-soft: #eae6ff;
+  --color-cd-lime-soft: #ebf2d5;
+  --color-share-dark: #0f0d1a;
+  --color-share-teal: #78fff1;
+  --color-chart-energy: #b5f23d;
+  --color-chart-power: #7456fb;
+  --color-chart-primary: #92d018;
+  --color-chart-heart-rate: #ff637d;
+  --color-chart-cadence: #78fff1;
+  --color-chart-sleep: #55aeff;
+  --color-chart-record: #ffb51f;
+  --color-avatar-ring-from: #7456fb;
+  --color-avatar-ring-to: #b5f23d;
+  --color-zone-gray: #8a90a6;
+  --color-zone-blue: #55aeff;
+  --color-zone-emerald: #4bcb91;
+  --color-zone-amber: #ffb51f;
+  --color-zone-orange: #ff8438;
+  --color-zone-red: #ff637d;
+  --color-grade-1: #7d9cc0;
+  --color-grade-2: #3fa65a;
+  --color-grade-3: #9bc53d;
+  --color-grade-4: #f2c230;
+  --color-grade-5: #f08a24;
+  --color-grade-6: #e0482b;
+  --color-grade-7: #b0202e;
+  --color-grade-8: #5e1430;
+  --color-grade-ink: #141414;
+  --color-grade-ink-light: #ffffff;
+  --color-terrain-1: #4f7f4c;
+  --color-terrain-2: #7f9a68;
+  --color-terrain-3: #a6957a;
+  --color-terrain-4: #c4b8a4;
+  --color-terrain-5: #efebe3;
+  --color-terrain-outline: #1f1d24;
+  --color-terrain-fog: #23262d;
+  --color-road-paved: #475569;
+  --color-road-cobbles: #7c3aed;
+  --color-road-compacted: #ca8a04;
+  --color-road-gravel: #ea580c;
+  --color-road-dirt: #92400e;
+  --color-road-unknown: #9ca3af;
+  --color-section-even: #a793ff;
+  --color-section-free: #7d9cc0;
+  --color-accent-soft: color-mix(in oklch, #593ae5 24%, transparent);
+  --color-good-soft: color-mix(in oklch, #009d67 16%, transparent);
+  --color-warn-soft: #3c1d04;
+  --color-bad-soft: #460714;
+  --color-info-soft: #0b2346;
+  --color-rim-soft: color-mix(in oklch, #ffffff 12%, transparent);
+  --color-race-soft: color-mix(in oklch, #593ae5 24%, transparent);
+  --color-strava-soft: color-mix(in oklch, #fc4c02 8%, transparent);
+  --color-good-fill: #009d67;
+  --color-warn-fill: #ff9900;
+  --color-bad-fill: #d91b32;
+  /* @generated:colors-dark:end */
+}
+
+/* @generated:typography:start */
+/* hero-title - 92px / 900 condensed */
+@utility font-hero-title {
+  font-family: var(--font-condensed);
+  font-size: 92px;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0em;
+}
+
+/* hero-title-sm - 48px / 900 condensed */
+@utility font-hero-title-sm {
+  font-family: var(--font-condensed);
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0em;
+}
+
+/* landing-section-title - 48px / 700 display */
+@utility font-landing-section-title {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.167;
+  letter-spacing: -0.02em;
+}
+
+/* landing-section-title-sm - 36px / 700 display */
+@utility font-landing-section-title-sm {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.111;
+  letter-spacing: -0.02em;
+}
+
+/* landing-wordmark - 36px / 700 display */
+@utility font-landing-wordmark {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.333;
+  letter-spacing: 0em;
+}
+
+/* landing-wordmark-sm - 24px / 700 display */
+@utility font-landing-wordmark-sm {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.333;
+  letter-spacing: 0em;
+}
+
+/* landing-card-title - 24px / 700 display */
+@utility font-landing-card-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.333;
+  letter-spacing: -0.02em;
+}
+
+/* landing-card-title-sm - 20px / 700 display */
+@utility font-landing-card-title-sm {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* landing-banner-title - 32px / 700 display */
+@utility font-landing-banner-title {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+/* landing-step-number - 16px / 700 display */
+@utility font-landing-step-number {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0em;
+}
+
+/* landing-price - 32px / 700 display */
+@utility font-landing-price {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+/* landing-note - 13px / 600 sans */
+@utility font-landing-note {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.538;
+  letter-spacing: 0em;
+}
+
+/* landing-tag - 13px / 600 sans */
+@utility font-landing-tag {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.538;
+  text-transform: uppercase;
+  letter-spacing: 0em;
+}
+
+/* landing-lead - 18px / 500 sans */
+@utility font-landing-lead {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.333;
+  letter-spacing: 0em;
+}
+
+/* landing-lead-semibold - 18px / 600 sans */
+@utility font-landing-lead-semibold {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.333;
+  letter-spacing: 0em;
+}
+
+/* landing-lead-sm - 16px / 500 sans */
+@utility font-landing-lead-sm {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0em;
+}
+
+/* landing-body - 14px / 500 sans */
+@utility font-landing-body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.714;
+  letter-spacing: 0em;
+}
+
+/* landing-body-semibold - 14px / 600 sans */
+@utility font-landing-body-semibold {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.714;
+  letter-spacing: 0em;
+}
+
+/* landing-nav-item - 24px / 500 sans */
+@utility font-landing-nav-item {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.333;
+  letter-spacing: 0em;
+}
+
+/* landing-button-large - 16px / 600 sans */
+@utility font-landing-button-large {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0em;
+}
+
+/* error-code-sm - 120px / 700 display */
+@utility font-error-code-sm {
+  font-family: var(--font-display);
+  font-size: 120px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0em;
+}
+
+/* error-code - 200px / 700 display */
+@utility font-error-code {
+  font-family: var(--font-display);
+  font-size: 200px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0em;
+}
+
+/* title-1 - 40px / 700 display */
+@utility font-title-1 {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* title-1-mobile - 28px / 700 display */
+@utility font-title-1-mobile {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1429;
+  letter-spacing: -0.01em;
+}
+
+/* display-m - 32px / 700 display */
+@utility font-display-m {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.125;
+  letter-spacing: -0.01em;
+}
+
+/* display-m-mobile - 24px / 700 display */
+@utility font-display-m-mobile {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3333;
+  letter-spacing: -0.01em;
+}
+
+/* display-s - 24px / 700 display */
+@utility font-display-s {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3333;
+  letter-spacing: -0.01em;
+}
+
+/* display-s-mobile - 20px / 700 display */
+@utility font-display-s-mobile {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+/* title-2 - 36px / 700 sans */
+@utility font-title-2 {
+  font-family: var(--font-sans);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* title-3 - 24px / 600 sans */
+@utility font-title-3 {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3333;
+  letter-spacing: -0.005em;
+}
+
+/* title-3-mobile - 20px / 600 sans */
+@utility font-title-3-mobile {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+
+/* title-4 - 18px / 600 sans */
+@utility font-title-4 {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3333;
+  letter-spacing: 0em;
+}
+
+/* title-4-mobile - 16px / 600 sans */
+@utility font-title-4-mobile {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0em;
+}
+
+/* wordmark - 24px / 700 display */
+@utility font-wordmark {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* text-default - 14px / 500 sans */
+@utility font-text-default {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.7143;
+  letter-spacing: 0em;
+}
+
+/* text-default-semibold - 14px / 600 sans */
+@utility font-text-default-semibold {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.7143;
+  letter-spacing: 0em;
+}
+
+/* text-large-semibold - 16px / 600 sans */
+@utility font-text-large-semibold {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0em;
+}
+
+/* text-small - 13px / 500 sans */
+@utility font-text-small {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5385;
+  letter-spacing: 0em;
+}
+
+/* text-small-semibold - 13px / 600 sans */
+@utility font-text-small-semibold {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5385;
+  letter-spacing: 0em;
+}
+
+/* avatar-initials - 28px / 500 sans */
+@utility font-avatar-initials {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0em;
+}
+
+/* all-caps-default - 14px / 500 sans */
+@utility font-all-caps-default {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4286;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* all-caps-default-bold - 14px / 700 sans */
+@utility font-all-caps-default-bold {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4286;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* all-caps-default-mobile - 13px / 500 sans */
+@utility font-all-caps-default-mobile {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5385;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* all-caps-default-bold-mobile - 13px / 700 sans */
+@utility font-all-caps-default-bold-mobile {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5385;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* all-caps-small - 13px / 500 sans */
+@utility font-all-caps-small {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5385;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* all-caps-small-bold - 13px / 700 sans */
+@utility font-all-caps-small-bold {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5385;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* caption-default - 12px / 500 sans */
+@utility font-caption-default {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3333;
+  letter-spacing: 0em;
+}
+
+/* caption-default-semibold - 12px / 600 sans */
+@utility font-caption-default-semibold {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3333;
+  letter-spacing: 0em;
+}
+
+/* caption-small - 11px / 500 sans */
+@utility font-caption-small {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2727;
+  letter-spacing: 0em;
+}
+
+/* caption-small-semibold - 11px / 600 sans */
+@utility font-caption-small-semibold {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2727;
+  letter-spacing: 0em;
+}
+/* @generated:typography:end */
+
+/* ── Component recipes ──────────────────────────────────────────────
+ * The web's single source for buttons, inputs, cards and modals, read off
+ * Figma District DS 1.5 (`Button` 1:4, `Input` 202:66, Spacing & Radius
+ * 2026:269). Hand-written, token-only. `shared/styles.ts` exports thin names
+ * for the common combinations; server-rendered Markdown (`.page-body`) takes
+ * the same utilities through `@apply`.
+ *
+ * A button is `btn` + one size + one variant:
+ *
+ *   btn btn-lg btn-primary            the in-app default (40px)
+ *   btn btn-md btn-secondary          32px text button
+ *   btn btn-sm btn-tertiary           24px soft chip-button
+ *   btn btn-lg btn-primary btn-icon-end   label + trailing icon
+ *
+ * Sizes and variants talk to `btn` through `--btn-*` custom properties rather
+ * than restating its declarations, so the result does not depend on the order
+ * the utilities are emitted in. `btn` and the sizes sort ahead of Tailwind's
+ * single-purpose utilities (`w-full`, `px-*`), so a call site can still
+ * override layout; padding, radius and type are the recipe's call and should
+ * not be restated next to it. Colours are a variant's job (see `btn-danger`).
+ * The `--btn-*` properties are registered non-inheriting (below), so a button
+ * nested inside another never picks up its parent's fill or padding.
+ *
+ * Off-scale values that Figma puts inside a component (the input's 10px
+ * vertical padding) live here and nowhere else. */
+/* Recipe plumbing stays on the element that set it (see `btn`). */
+@property --btn-bg { syntax: '*'; inherits: false; }
+@property --btn-bg-hover { syntax: '*'; inherits: false; }
+@property --btn-bg-active { syntax: '*'; inherits: false; }
+@property --btn-fg { syntax: '*'; inherits: false; }
+@property --btn-shadow { syntax: '*'; inherits: false; }
+@property --btn-pad-end { syntax: '*'; inherits: false; }
+@property --btn-pad-icon { syntax: '*'; inherits: false; }
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 1);
+  border-radius: var(--radius-full);
+  background-color: var(--btn-bg, transparent);
+  color: var(--btn-fg, var(--color-body));
+  box-shadow: var(--btn-shadow, none);
+  text-align: center;
+  cursor: pointer;
+  @apply transition;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--btn-bg-hover, var(--btn-bg, transparent));
+    }
+  }
+  &:active {
+    background-color: var(--btn-bg-active, var(--btn-bg-hover, var(--btn-bg, transparent)));
+  }
+  /* Figma draws one Disabled look for every variant. After hover/active on
+   * purpose: same specificity, so the later rule holds while disabled. */
+  &:disabled,
+  &[aria-disabled="true"] {
+    background-color: var(--color-disabled);
+    color: var(--color-disabled-ink);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+}
+
+/* Size Default: 32px = 4 + 24 (line) + 4. */
+@utility btn-md {
+  @apply font-text-default-semibold;
+  min-height: calc(var(--spacing) * 8);
+  padding-block: calc(var(--spacing) * 1);
+  padding-inline: calc(var(--spacing) * 4) var(--btn-pad-end, calc(var(--spacing) * 4));
+  --btn-pad-icon: calc(var(--spacing) * 2);
+}
+
+/* Size Large: 40px = 8 + 24 + 8. */
+@utility btn-lg {
+  @apply font-text-default-semibold;
+  min-height: calc(var(--spacing) * 10);
+  padding-block: calc(var(--spacing) * 2);
+  padding-inline: calc(var(--spacing) * 4) var(--btn-pad-end, calc(var(--spacing) * 4));
+  --btn-pad-icon: calc(var(--spacing) * 2);
+}
+
+/* The Tertiary size: 24px = 2 + 20 (line) + 2, Body/S/Medium. */
+@utility btn-sm {
+  @apply font-text-small;
+  min-height: calc(var(--spacing) * 6);
+  padding-block: calc(var(--spacing) * 0.5);
+  padding-inline: calc(var(--spacing) * 3) var(--btn-pad-end, calc(var(--spacing) * 3));
+  --btn-pad-icon: calc(var(--spacing) * 1);
+}
+
+/* Trailing icon: the end padding tightens (8px, or 4px on `btn-sm`) because
+ * the icon carries its own optical margin. */
+@utility btn-icon-end {
+  --btn-pad-end: var(--btn-pad-icon);
+}
+
+@utility btn-primary {
+  --btn-bg: var(--color-accent);
+  --btn-bg-hover: var(--color-accent-hover);
+  --btn-bg-active: var(--color-accent-pressed);
+  --btn-fg: var(--color-white);
+  --btn-shadow: var(--shadow-card);
+}
+
+/* Text-only action (Cancel, Skip, Back): no fill, no border, no shadow. */
+@utility btn-secondary {
+  --btn-fg: var(--color-accent-ink);
+  --btn-bg-hover: var(--color-surface-muted);
+}
+
+@utility btn-tertiary {
+  --btn-bg: var(--color-accent-soft);
+  --btn-fg: var(--color-accent-ink);
+}
+
+/* Destructive chip-button (delete, remove): the tertiary shape on the
+ * Status/Danger wash. A colour change on a recipe goes through `--btn-*`, never
+ * a plain `bg-*` at the call site: that only holds at rest, because the
+ * recipe's `:hover` / `:active` rules out-rank it. */
+@utility btn-danger {
+  --btn-bg: var(--color-bad-soft);
+  --btn-fg: var(--color-bad);
+}
+
+/* Solid Strava orange: "Connect Strava" and nothing else. Strava's brand
+ * guidelines want their own orange on a button that starts their OAuth, so it
+ * is the one primary action that is not `accent`. Mirrors iOS `.appStrava`
+ * and Android `AppStravaButton`. */
+@utility btn-strava {
+  --btn-bg: var(--color-strava);
+  --btn-bg-hover: var(--color-strava-hover);
+  --btn-fg: var(--color-white);
+  --btn-shadow: var(--shadow-card);
+}
+
+/* Solid warn orange: the fix for something blocking the athlete ("Reconnect"
+ * when a provider grant is missing scopes). On the theme-fixed `warn-fill`,
+ * since the lifted dark `warn` is unreadable under white text. Mirrors iOS
+ * `.appWarn` and Android `AppWarnButton`. */
+@utility btn-warn {
+  --btn-bg: var(--color-warn-fill);
+  --btn-fg: var(--color-white);
+  --btn-shadow: var(--shadow-card);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      opacity: 0.9;
+    }
+  }
+}
+
+/* Solid status fills: the confirming action of a success banner ("Update
+ * FTP") and the retry of a failure banner. On the theme-fixed `good-fill` /
+ * `bad-fill` for the same reason as `btn-warn`: the semantic tokens lift in
+ * dark and white text on them fails contrast. `btn-danger` above is the soft
+ * destructive chip; `btn-bad` is the solid one. */
+@utility btn-good {
+  --btn-bg: var(--color-good-fill);
+  --btn-fg: var(--color-white);
+  --btn-shadow: var(--shadow-card);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      opacity: 0.9;
+    }
+  }
+}
+
+@utility btn-bad {
+  --btn-bg: var(--color-bad-fill);
+  --btn-fg: var(--color-white);
+  --btn-shadow: var(--shadow-card);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      opacity: 0.9;
+    }
+  }
+}
+
+/* Solid Intervals.icu red: the button that starts their OAuth, in their brand
+ * colour like `btn-strava`. Theme-fixed (a third-party mark). */
+@utility btn-intervals {
+  --btn-bg: var(--color-intervals);
+  --btn-fg: var(--color-white);
+  --btn-shadow: var(--shadow-card);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      opacity: 0.9;
+    }
+  }
+}
+
+/* Text field: 44px = 10 + 24 (line) + 10. For `<input>`, `<textarea>` and
+ * `<select>`; sets no width (add `w-full` or use `inputClass`).
+ *
+ * A single-row `<select>` also gets our chevron: the UA arrow sits flush
+ * against the right border and padding cannot move it, so it is suppressed
+ * and a grey chevron (neutral enough for both themes) is drawn 16px in. */
+@utility input {
+  @apply font-text-default;
+  min-height: calc(var(--spacing) * 11);
+  padding-block: 10px;
+  padding-inline: calc(var(--spacing) * 4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-16);
+  background-color: var(--color-surface-elevated);
+  color: var(--color-body);
+
+  &::placeholder {
+    color: var(--color-body-muted);
+  }
+  /* Figma draws focus as the Border/Focus colour; a keyboard user also gets
+   * an outline, since a 1px colour swap alone is faint in dark mode. */
+  &:focus {
+    outline: none;
+    border-color: var(--color-focus);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+  &:disabled {
+    background-color: var(--color-surface);
+    color: var(--color-body-disabled);
+    cursor: not-allowed;
+  }
+  &:is(select):not([multiple], [size]) {
+    appearance: none;
+    padding-inline-end: calc(var(--spacing) * 10);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8a90' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right calc(var(--spacing) * 4) center;
+    background-size: 14px;
+  }
+}
+
+/* The raised card surface with no padding of its own (day cards and dense
+ * panels set theirs). `card-pad` adds the panel padding: Figma "cards =
+ * padding 24 / radius 16". */
+@utility card {
+  border-radius: var(--radius-16);
+  background-color: var(--color-surface-elevated);
+  box-shadow: var(--shadow-card);
+}
+
+@utility card-pad {
+  padding: calc(var(--spacing) * 6);
+}
+
+/* The Rider Passport avatar (`AvatarFrame`): a 64px photo inside a gradient
+ * ring that stands 3.862px off it. Photo radius = ring radius - offset, so
+ * the corners stay concentric: 19.31px for the photo, 23.172px for the ring.
+ * `avatar-frame` goes on the parent of both and holds the two numbers; the
+ * ring's gradient paint stays with the component (it depends on the surface
+ * the frame sits on). */
+@utility avatar-frame {
+  --avatar-r: 19.31px;
+  --avatar-ring-offset: 3.862px;
+}
+
+@utility avatar-photo {
+  overflow: hidden;
+  border-radius: var(--avatar-r, 19.31px);
+}
+
+@utility avatar-ring {
+  inset: calc(var(--avatar-ring-offset, 3.862px) * -1);
+  border: 1.655px solid transparent;
+  border-radius: calc(var(--avatar-r, 19.31px) + var(--avatar-ring-offset, 3.862px));
+}
+
+/* One pill of a `PillGroup` (`pillGroupItemClass`), 40px tall: 1 (border) +
+ * 7 + 24 (line) + 7 + 1. The padding is the 8 / 16 scale step less the 1px
+ * border, so the box lands on the scale with the border drawn inside it. The
+ * border colour, fill and type are the pressed / unpressed state's and stay
+ * with the caller. */
+@utility pill {
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--radius-full);
+  padding-block: calc(var(--spacing) * 2 - 1px);
+  padding-inline: calc(var(--spacing) * 4 - 1px);
+  white-space: nowrap;
+  cursor: pointer;
+  @apply transition;
+}
+
+/* Modal panel. `modal-wide` is the same panel for dense workout / activity
+ * views; only the max width differs. */
+@utility modal {
+  width: 100%;
+  max-width: var(--container-2xl);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: calc(var(--spacing) * 6);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-16);
+  background-color: var(--color-surface);
+}
+
+@utility modal-wide {
+  @apply modal;
+  max-width: var(--container-4xl);
+}
+
+/* ── Recipes shared with the design prototype ──
+ * Components the design prototype (cd-coach-web-app-design-prototype,
+ * issue #1) asked to have as theme recipes, so its static HTML and our React
+ * render the same box from the same class. Each one holds the look (colour,
+ * padding, radius, type, state); the React component keeps the behaviour and
+ * the call site keeps layout (position, width, margin). A state the markup
+ * already carries (`aria-checked`, `data-dragging`) is styled from that
+ * attribute, so the prototype needs no extra class to show it. A `*-wide` /
+ * `*-sm` / `*-panel` variant is used on its own, not next to its base (it
+ * `@apply`s the base, like `modal-wide`), so the two never fight over order. */
+
+/* On/off toggle (`Switch`): a 44x24 track with a 20px knob, the knob being
+ * the button's only child. `switch-sm` is the 32x20 calendar-toolbar size. */
+@utility switch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: calc(var(--spacing) * 6);
+  width: calc(var(--spacing) * 11);
+  border-radius: var(--radius-full);
+  background-color: var(--color-line);
+  cursor: pointer;
+  @apply transition;
+
+  &[aria-checked="true"] {
+    background-color: var(--color-accent);
+  }
+  & > span {
+    display: inline-block;
+    height: calc(var(--spacing) * 5);
+    width: calc(var(--spacing) * 5);
+    border-radius: var(--radius-full);
+    background-color: var(--color-white);
+    transform: translateX(calc(var(--spacing) * 0.5));
+    @apply shadow transition;
+  }
+  &[aria-checked="true"] > span {
+    transform: translateX(22px);
+  }
+}
+
+@utility switch-sm {
+  @apply switch;
+  height: calc(var(--spacing) * 5);
+  width: calc(var(--spacing) * 8);
+
+  & > span {
+    height: calc(var(--spacing) * 4);
+    width: calc(var(--spacing) * 4);
+  }
+  &[aria-checked="true"] > span {
+    transform: translateX(14px);
+  }
+}
+
+/* Navigation tab (the top bar, the Passport and Profile sidebars): a 40px
+ * capsule, Body M, with the hover wash. The current one is raised on the
+ * surface in the accent ink, read from `aria-current="page"`, which
+ * react-router's `NavLink` sets by itself. `tab-lg` is the mobile menu's
+ * Heading S size. */
+@utility tab {
+  @apply font-text-default transition;
+  display: inline-flex;
+  align-items: center;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  border-radius: var(--radius-full);
+  color: var(--color-body);
+  white-space: nowrap;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--color-surface-muted);
+    }
+  }
+  /* After the hover on purpose: same specificity, so the current tab keeps
+   * its raised fill under the pointer. */
+  &[aria-current="page"] {
+    background-color: var(--color-surface-raised);
+    box-shadow: var(--shadow-card);
+    color: var(--color-accent-ink);
+    font-weight: 600;
+  }
+}
+
+@utility tab-lg {
+  @apply tab font-title-4-mobile lg:font-title-4;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+}
+
+/* Dropdown panel and its rows (the account, admin and avatar menus, and the
+ * pickers' option lists). Position, z-index and scrolling are the caller's;
+ * the 172px width is the DS menu's, a list that has to be wider overrides it.
+ *
+ *   dropdown-item           one row: Body M, hover / focus / open-submenu wash
+ *   dropdown-item-danger    a destructive row, in the bad colour
+ *   dropdown-check          the check after the selected option's label
+ *   dropdown-divider        a 1px rule between groups of rows */
+@utility dropdown {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+  width: 172px;
+  padding: calc(var(--spacing) * 2);
+  border-radius: var(--radius-16);
+  background-color: var(--color-surface-elevated);
+  box-shadow: var(--shadow-card);
+}
+
+@utility dropdown-item {
+  @apply font-text-default;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  width: 100%;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  border-radius: var(--radius-8);
+  color: var(--dropdown-item-fg, var(--color-body));
+  text-align: left;
+  cursor: pointer;
+
+  /* A list that moves a highlight with the keyboard (a combobox) marks every
+   * row with `data-active` and gets no pointer wash, so only one row is ever
+   * lit: the one Enter would pick. */
+  @media (hover: hover) {
+    &:hover:not([data-active], :disabled) {
+      background-color: var(--color-surface-muted);
+    }
+  }
+  &[aria-expanded="true"],
+  &[data-active="true"] {
+    background-color: var(--color-surface-muted);
+  }
+  &:focus-visible {
+    background-color: var(--color-surface-muted);
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+@utility dropdown-item-danger {
+  --dropdown-item-fg: var(--color-bad);
+}
+
+@utility dropdown-check {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--color-body-subtle);
+}
+
+@utility dropdown-divider {
+  flex: none;
+  height: 1px;
+  background-color: var(--color-line);
+}
+
+/* Raised 40px round button around a 24px icon (`IconButtonRound40`): the
+ * Passport's modal close, info, back and card arrow. No border, the card
+ * shadow separates it. `icon-btn-accent` draws the icon in the accent ink,
+ * for an action rather than chrome (a document card's download on phones). */
+@utility icon-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--spacing) * 2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-card);
+  color: var(--icon-btn-fg, var(--color-body));
+  cursor: pointer;
+}
+
+@utility icon-btn-accent {
+  --icon-btn-fg: var(--color-accent-ink);
+}
+
+/* Tooltip bubble (`Tooltip`). `tooltip` is the one-line label, `tooltip-wide`
+ * the explanatory one that wraps at 240px. Positioning stays with the caller. */
+@utility tooltip {
+  @apply font-caption-small shadow-lg;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  border-radius: var(--radius-8);
+  background-color: var(--color-body);
+  color: var(--color-surface);
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+/* `--tooltip-wrap` is never set: an unset custom property makes the
+ * declaration compute as `unset`, so the wide tooltip inherits white-space
+ * from where it sits, as it did before it was a recipe. */
+@utility tooltip-wide {
+  @apply tooltip;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  max-width: 240px;
+  line-height: 1.375;
+  white-space: var(--tooltip-wrap);
+}
+
+/* Bottom sheet (`BottomSheet`): the panel, its grab handle, one action row
+ * and the Cancel capsule under the list. The slide in / out animation is the
+ * component's, it depends on the closing state. */
+@utility sheet {
+  width: min(480px, 100%);
+  border-radius: var(--radius-24) var(--radius-24) 0 0;
+  background-color: var(--color-surface-elevated);
+  box-shadow: var(--shadow-card);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4) calc(var(--spacing) * 4 + env(safe-area-inset-bottom));
+}
+
+@utility sheet-handle {
+  display: block;
+  margin-inline: auto;
+  height: calc(var(--spacing) * 1);
+  width: calc(var(--spacing) * 9);
+  border-radius: var(--radius-4);
+  background-color: var(--color-line-strong);
+}
+
+@utility sheet-item {
+  @apply font-text-large-semibold transition;
+  width: 100%;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 2);
+  border-radius: var(--radius-12);
+  color: var(--sheet-item-fg, var(--color-body));
+  text-align: center;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--color-surface-muted);
+    }
+  }
+}
+
+/* A destructive action row: drawn in the bad colour. */
+@utility sheet-item-danger {
+  --sheet-item-fg: var(--color-bad);
+}
+
+@utility sheet-cancel {
+  @apply font-text-large-semibold;
+  padding-block: calc(var(--spacing) * 3);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-muted);
+  color: var(--color-body);
+  text-align: center;
+  cursor: pointer;
+}
+
+/* File drop target (`Dropzone`): a dashed box that takes the accent wash
+ * while a file is dragged over it (`data-dragging="true"`). Its height is the
+ * caller's. */
+@utility dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 4);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-12);
+  text-align: center;
+  @apply transition;
+
+  &[data-dragging="true"] {
+    border-color: var(--color-accent-ink);
+    background-color: var(--color-accent-soft);
+  }
+}
+
+/* What a section shows while it has nothing to show (passport `EmptyState`):
+ * a centred column of sketch, title, text and one action. `empty-state` sits
+ * inside a panel that keeps its label; `empty-state-panel` is the whole
+ * section on its own card. */
+@utility empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  text-align: center;
+}
+
+@utility empty-state-panel {
+  @apply empty-state card;
+  padding: calc(var(--spacing) * 10) calc(var(--spacing) * 6);
+}
+
+/* Non-interactive status / metadata capsule: `tag` + one variant.
+ *
+ *   tag tag-outline   bordered neutral tag (route status, section kind);
+ *                     add `tag-good` / `tag-bad` / `tag-accent` to recolour
+ *                     its border and text together
+ *   tag tag-success   the good wash ("96% match")
+ *   tag tag-race      the race card's heading capsule (Figma Tag / Race)
+ *
+ * The colour goes through `--tag-*`, never a plain `border-*` / `text-*` at
+ * the call site: the recipe's border sorts after those utilities and wins. */
+@utility tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+}
+
+@utility tag-outline {
+  @apply font-caption-default;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  border: 1px solid var(--tag-border, var(--color-line));
+  color: var(--tag-fg, var(--color-body));
+}
+
+@utility tag-good {
+  --tag-border: var(--color-good);
+  --tag-fg: var(--color-good);
+}
+
+@utility tag-bad {
+  --tag-border: var(--color-bad);
+  --tag-fg: var(--color-bad);
+}
+
+@utility tag-accent {
+  --tag-border: var(--color-accent-ink);
+  --tag-fg: var(--color-accent-ink);
+}
+
+@utility tag-success {
+  @apply font-caption-default-semibold;
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2);
+  background-color: var(--color-good-soft);
+  color: var(--color-good);
+}
+
+@utility tag-race {
+  @apply font-caption-default-semibold;
+  justify-content: center;
+  gap: calc(var(--spacing) * 1);
+  height: calc(var(--spacing) * 6);
+  padding-inline: calc(var(--spacing) * 2);
+  background-color: var(--color-race-soft);
+  color: var(--color-accent-ink);
+}
+
+@layer components {
+  .font-caption-default,
+  .font-caption-default-semibold,
+  .font-caption-small,
+  .font-muted {
+    color: var(--color-body-muted);
+  }
+
+  .font-faint {
+    color: var(--color-body-subtle);
+  }
+}

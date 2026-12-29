@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en" data-app="app">
+<!-- Made by pages.py from artifact.html. Don't edit it here: change artifact.html and run python3 build.py. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passport · Details - CD Coach</title>
+<meta name="theme-color" id="theme-color">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/app-icon/favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/app-icon/icon-192.png">
+<link rel="apple-touch-icon" href="assets/app-icon/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="CD Coach">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<script>
+  // Theme before first paint: ?theme=light|dark wins, otherwise follow the OS.
+  (function () {
+    var param = new URLSearchParams(location.search).get('theme'), saved = null;
+    try { saved = localStorage.getItem('cd-theme'); } catch (e) {}
+    var pick = param === 'light' || param === 'dark' ? param : saved;
+    var theme = pick === 'light' || pick === 'dark'
+      ? pick
+      : (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
+<link rel="stylesheet" href="assets/tw.css">
+</head>
+<body>
+
+<header class="menu">
+  <a class="logo" href="index.html" aria-label="CD Coach home">
+    <img src="assets/logo-mark.svg" width="42" height="32" alt="">
+    <span class="logo-word">Coach</span>
+  </a>
+  <nav class="menu-tabs" aria-label="Main">
+    <a class="tab" href="index.html">Overview</a>
+    <a class="tab" href="calendar.html">Calendar</a>
+    <a class="tab" href="you.html" aria-current="page">Passport</a>
+    <a class="tab" href="events.html">Events</a>
+    <a class="tab" href="coach.html">Coach</a>
+  </nav>
+  <button class="account" type="button" aria-haspopup="menu">
+    <span class="account-name">
+      <span class="cd-avatar account-avatar"><img data-avatar="header" src="assets/avatar.png" width="40" height="40" alt=""></span>
+      <span class="account-text"><span class="name">Augusto Lopes</span><span class="ftp">FTP: 250 w</span></span>
+    </span>
+    <svg class="block shrink-0 text-body-subtle" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+
+<div class="page">
+  <div class="main">
+    <aside class="flex flex-none flex-row gap-2 overflow-x-auto border-b border-line bg-surface p-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-lg:sticky max-lg:top-[calc(64px+env(safe-area-inset-top,0px))] max-lg:z-9 lg:w-[224px] lg:flex-col lg:gap-4 lg:self-stretch lg:overflow-visible lg:border-r lg:border-b-0 lg:bg-transparent" data-sidebar>
+      <div class="contents lg:sticky lg:top-[104px] lg:flex lg:flex-col lg:gap-4">
+      <div class="sidebar app-only">
+        <div class="sidebar-head"><p class="sidebar-title" aria-hidden="true">Passport</p></div>
+        <div class="scroll-edge">
+          <nav class="scroll-edge-area" aria-label="Passport">
+            <ul class="sidebar-list">
+              <li><a class="tab" href="you.html">You</a></li>
+              <li><a class="tab" href="ftp.html">Fitness</a></li>
+              <li><a class="tab" href="power-profile.html">Power</a></li>
+              <li><a class="tab" href="body-composition.html">Body composition</a></li>
+              <li hidden><a class="tab" href="energy.html">Energy &amp; sleep</a></li>
+              <li class="sidebar-sep" aria-hidden="true"></li>
+              <li><a class="tab" href="bike-fit.html">Bike fit</a></li>
+              <li><a class="tab" href="lab-tests.html">Lab tests <span class="tag tag-accent-soft whitespace-nowrap">Beta</span></a></li>
+              <li><a class="tab" href="documents.html">Scans &amp; documents</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+      </div>
+    </aside>
+
+    <main class="flex min-w-0 flex-1 flex-col gap-6 px-4 pt-4 lg:px-0 lg:py-6 dt" data-view="detail">
+      <div class="page-top">
+        <a class="icon-btn icon-btn-accent" href="ftp.html" data-dt="back" aria-label="Go back"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 7L9 12L14 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <h1 data-dt="title">FTP</h1>
+        <div class="flex flex-none" data-dt-actions></div>
+      </div>
+
+      <section class="flex flex-col gap-4" aria-label="Details">
+        <div data-dt="coach" data-coach-note></div><!-- detail.js: what Coach makes of it -->
+        <div data-dt="empty" hidden></div><!-- detail.js: VO2 max with no value at all, in place of everything under it -->
+        <div class="card relative flex flex-col gap-4 p-4 pb-6 max-sm:pb-4" data-panel data-dt-full>
+          <div class="card-head">
+            <h2 class="font-label text-body-muted">Progression</h2>
+            <div class="line-tabs" role="group" aria-label="Time period" data-dt-range>
+              <button class="line-tab" type="button" data-value="90d" aria-pressed="true">90 days</button>
+              <button class="line-tab" type="button" data-value="1y" aria-pressed="false">1 year</button>
+              <button class="line-tab" type="button" data-value="all" aria-pressed="false">All-time</button>
+            </div>
+          </div>
+          <div class="dt-now" data-dt="now"></div>
+          <div class="relative h-[260px] w-full touch-pan-y focus-visible:rounded-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus" tabindex="0" role="img" data-dt-chart></div>
+          <div class="ask" data-dt-ask hidden></div>
+        </div>
+      </section>
+
+      <div class="hdivider" role="presentation" data-dt-full></div>
+
+      <section class="card relative flex flex-col gap-2 p-4" data-panel data-dt-full aria-labelledby="dt-history-title">
+        <h2 class="font-label text-body-muted" id="dt-history-title" data-dt="history">History (0)</h2>
+        <div data-dt-rows></div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-top">
+      <button class="quick-links" type="button" aria-expanded="false" aria-controls="footer-cols">
+        Quick links
+        <svg class="block shrink-0 text-body-subtle" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="footer-cols" id="footer-cols">
+        <div class="footer-col">
+          <h2>Product</h2>
+          <a href="#">Download for Android</a>
+          <a href="#">Download for iOS</a>
+          <a href="#">Training Plans</a>
+          <a href="#">How to Talk to Your Coach</a>
+          <a href="#">CD Coach vs Others</a>
+          <a href="#">CD Coach &amp; MyWhooshInfo Collab</a>
+        </div>
+        <div class="footer-col">
+          <h2>Help</h2>
+          <a href="#">Cycling Terms Explained</a>
+          <a href="#">Apps &amp; Devices</a>
+          <a href="#">Knowledge Base</a>
+          <a href="#">FAQ</a>
+        </div>
+        <div class="footer-col">
+          <h2>Company</h2>
+          <a href="#">Our Community</a>
+          <a href="#">About Cycling District</a>
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+        </div>
+        <div class="footer-col">
+          <h2>Contact</h2>
+          <a href="mailto:platform@cyclingdistrict.com">platform@cyclingdistrict.com</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="hdivider" role="presentation"></div>
+      <div class="footer-meta">
+        <div class="prefs" hidden>
+          <select data-label="Theme" tabindex="-1" id="theme-select"><option value="system">Match system</option><option value="light">Light</option><option value="dark">Dark</option></select>
+          <select data-label="Language" tabindex="-1" id="language-select"><option value="en">English</option><option value="pt">Portuguese</option></select>
+          <select data-label="Profile" tabindex="-1" id="profile-select"><option value="augusto">Augusto Lopes</option><option value="lucia">Lucia Caminos</option><option value="new">Jason Duval (new user)</option></select>
+        </div>
+        <p class="copyright">© 2026 Cycling District Coach</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<dialog class="modal" id="upload-modal" aria-labelledby="upload-modal-title">
+  <div class="modal-header">
+    <h2 class="heading-l" id="upload-modal-title">Upload document</h2>
+    <button class="icon-btn modal-close" type="button" data-close aria-label="Close">
+      <svg class="block shrink-0 text-body-subtle" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 7l10 10M7 17L17 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div class="dropzone h-[402px]" data-dropzone>
+    <div class="dropzone-text">
+      <p class="dz-title" data-doc-title>Attach your InBody scan or bike fit report</p>
+      <p class="dz-sub" data-dz-status aria-live="polite">PDF only. It is also saved to Scans &amp; documents.</p>
+    </div>
+    <button class="dz-browse btn btn-md btn-ghost" type="button">Browse files</button>
+    <input type="file" accept="application/pdf,.pdf" tabindex="-1" aria-hidden="true" hidden>
+  </div>
+</dialog>
+
+<script src="assets/icons.js"></script>
+<script src="assets/profiles.js"></script>
+<script src="assets/locales.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/delete.js"></script>
+<script src="assets/lab-data.js"></script>
+<script src="assets/number-field.js"></script>
+<script src="assets/calendar.js"></script>
+<script src="assets/select.js"></script>
+<script src="assets/vo2.js"></script>
+<script src="assets/vo2-scenarios.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/detail.js"></script>
+<script src="assets/lab-check.js"></script>
+</body>
+</html>

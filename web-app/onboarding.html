@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en" data-app="onboarding">
+<!-- Made by pages.py from artifact.html. Don't edit it here: change artifact.html and run python3 build.py. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Onboarding - CD Coach</title>
+<meta name="theme-color" id="theme-color">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/app-icon/favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/app-icon/icon-192.png">
+<link rel="apple-touch-icon" href="assets/app-icon/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="CD Coach">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<script>
+  // Theme before first paint: ?theme=light|dark wins, otherwise follow the OS.
+  (function () {
+    var param = new URLSearchParams(location.search).get('theme'), saved = null;
+    try { saved = localStorage.getItem('cd-theme'); } catch (e) {}
+    var pick = param === 'light' || param === 'dark' ? param : saved;
+    var theme = pick === 'light' || pick === 'dark'
+      ? pick
+      : (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
+<link rel="stylesheet" href="assets/tw.css">
+</head>
+<body>
+
+<header class="menu">
+  <a class="logo" href="index.html" aria-label="CD Coach home">
+    <img src="assets/logo-mark.svg" width="42" height="32" alt="">
+    <span class="logo-word">Coach</span>
+  </a>
+  <nav class="menu-tabs" aria-label="Main">
+    <a class="tab" href="index.html">Overview</a>
+    <a class="tab" href="calendar.html">Calendar</a>
+    <a class="tab" href="you.html">Passport</a>
+    <a class="tab" href="events.html">Events</a>
+    <a class="tab" href="coach.html">Coach</a>
+  </nav>
+  <button class="account" type="button" aria-haspopup="menu">
+    <span class="account-name">
+      <span class="cd-avatar account-avatar"><img data-avatar="header" src="assets/avatar.png" width="40" height="40" alt=""></span>
+      <span class="account-text"><span class="name">Augusto Lopes</span><span class="ftp">FTP: 250 w</span></span>
+    </span>
+    <svg class="block shrink-0 text-body-subtle" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+
+<div class="page">
+  <div class="main">
+    <main class="onb flex min-w-0 flex-1 flex-col items-center px-4 pt-6 sm:pt-10" data-view="onboarding">
+      <form class="flex w-full flex-col items-center" id="onb-form" novalidate>
+        <section class="flex w-full max-w-[700px] flex-col gap-6 sm:card sm:p-6 sm:pt-10" data-step="1" aria-labelledby="onb-title-1" hidden>
+          <div class="flex flex-col items-center gap-4 text-center">
+            <span class="onb-icon"><svg class="block shrink-0" width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.059 7.403L14.474 5.988A3 3 0 0 1 18.716 10.231L15.888 13.059A4 4 0 0 1 10.231 13.06L10.029 12.858M13.969 11.14L13.767 10.938A4 4 0 0 0 8.11 10.938L5.281 13.767A3 3 0 0 0 9.524 18.009L10.938 16.595" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div class="flex flex-col gap-2">
+              <p class="sr-only"><span>Step 1 of 8</span> - <span>Connect</span></p>
+              <h1 class="font-title-1-mobile outline-none lg:font-display-m" id="onb-title-1" tabindex="-1">Connect your rides, Augusto.</h1>
+              <p class="font-text-default text-balance text-body">Let's set up your Coach. One tap links your training history.</p>
+            </div>
+          </div>
+          <div class="hdivider" role="presentation"></div>
+          <div class="flex flex-col gap-6 sm:gap-8">
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <h2 class="font-title-4-mobile lg:font-title-4" id="onb-connect-title">Connect one of them, or both, to move forward.</h2>
+                <p class="field-error" id="onb-connect-error" hidden>Connect at least one to continue</p>
+              </div>
+              <div class="onb-box flex flex-col gap-4 p-6" data-provider="intervals" role="group" aria-labelledby="onb-intervals-name">
+                <div class="flex flex-col gap-2">
+                  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                    <p class="flex items-center gap-2"><span class="font-title-4-mobile lg:font-title-4" id="onb-intervals-name" translate="no">Intervals.icu</span> <span class="tag tag-neutral" data-connected hidden>Connected</span></p>
+                    <button class="btn btn-md btn-intervals" type="button" data-connect>Connect Intervals.icu</button>
+                  </div>
+                  <ul class="m-0 flex list-none flex-col gap-1 p-0 font-text-default"><li class="flex gap-2"><svg class="block shrink-0 mt-1 text-accent-ink" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pull wellness and sleep data</span></li><li class="flex gap-2"><svg class="block shrink-0 mt-1 text-accent-ink" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Send your workouts to any training platform (MyWhoosh, Zwift, Garmin)</span></li><li class="flex gap-2"><svg class="block shrink-0 mt-1 text-accent-ink" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sync rides and activities from almost any device</span></li></ul>
+                </div>
+                <div class="flex flex-col gap-4" data-none>
+                  <div class="hdivider" role="presentation"></div>
+                  <p class="text-center text-balance font-text-small text-body-muted">Don’t have <a class="underline underline-offset-2" href="https://intervals.icu" target="_blank" rel="noopener">Intervals.icu</a>? Create an account and pair your training and health data with it.</p>
+                </div>
+              </div>
+              <div class="onb-box flex flex-col gap-4 p-6" data-provider="strava" role="group" aria-labelledby="onb-strava-name">
+                <div class="flex flex-col gap-2">
+                  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                    <p class="flex items-center gap-2"><span class="font-title-4-mobile lg:font-title-4" id="onb-strava-name" translate="no">Strava</span> <span class="tag tag-neutral" data-connected hidden>Connected</span></p>
+                    <button class="btn btn-md btn-strava" type="button" data-connect>Connect Strava</button>
+                  </div>
+                  <ul class="m-0 flex list-none flex-col gap-1 p-0 font-text-default"><li class="flex gap-2"><svg class="block shrink-0 mt-1 text-accent-ink" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Your rides and activities</span></li></ul>
+                </div>
+                <div class="flex flex-col gap-4" data-none>
+                  <div class="hdivider" role="presentation"></div>
+                  <p class="text-center text-balance font-text-small text-body-muted">Don’t have <a class="underline underline-offset-2" href="https://www.strava.com" target="_blank" rel="noopener">Strava</a>? Create an account and start riding.</p>
+                </div>
+              </div>
+              <p class="sr-only" id="onb-connect-status" role="status"></p>
+            </div>
+          </div>
+        </section>
+        <section class="flex w-full max-w-[700px] flex-col gap-6 sm:card sm:p-6 sm:pt-10" data-step="2" aria-labelledby="onb-title-2" hidden>
+          <div class="flex flex-col items-center gap-4 text-center">
+            <span class="onb-icon"><svg class="block shrink-0" width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3L17 3A4 4 0 0 1 21 7L21 17A4 4 0 0 1 17 21L7 21A4 4 0 0 1 3 17L3 7A4 4 0 0 1 7 3ZM8 8L8 9M16 8L16 9M11 10L10.22 12.34C10.11 12.67 10.35 13 10.69 13L13 13M8 16S9.6 17 12 17S16 16 16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div class="flex flex-col gap-2">
+              <p class="sr-only"><span>Step 2 of 8</span> - <span>Your profile</span></p>
+              <h1 class="font-title-1-mobile outline-none lg:font-display-m" id="onb-title-2" tabindex="-1">Your profile</h1>
+              <p class="font-text-default text-balance text-body">Your Coach uses these metrics to tailor every ride. Keep it updated. Train with purpose.</p>
+            </div>
+          </div>
+          <div class="hdivider" role="presentation"></div>
+          <div class="flex flex-col gap-6 sm:gap-8">
+            <div class="onb-note onb-note-accent flex gap-2" id="onb-from">
+              <svg class="block shrink-0 text-accent-ink" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8a7 7 0 1 1 14 0a7 7 0 1 1 -14 0ZM8 8v3M7.75 5a.25.25 0 1 1 .5 0a.25.25 0 1 1-.5 0ZM8 5h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div class="flex flex-col gap-1">
+                <p class="font-text-default-semibold" data-from-title>Details retrieved from Strava</p>
+                <p class="font-text-small" data-from-body>We got these details from your Strava account, have a look and edit anything that might not be up to date.</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-4">
+              <h2 class="font-title-4-mobile lg:font-title-4" id="onb-personal-title">Personal details</h2>
+              <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2" role="group" aria-labelledby="onb-personal-title">
+                <div class="field">
+                  <label class="field-label" for="onb-first">First name</label>
+                  <input class="input" id="onb-first" type="text" autocomplete="off" maxlength="60" required>
+                  <p class="field-error" id="onb-first-error" hidden>Enter your first name</p>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="onb-last">Last name</label>
+                  <input class="input" id="onb-last" type="text" autocomplete="off" maxlength="60" required>
+                  <p class="field-error" id="onb-last-error" hidden>Enter your last name</p>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="onb-dob">Date of birth</label>
+                  <input class="input" id="onb-dob" type="text" autocomplete="off" inputmode="numeric" maxlength="10" required placeholder="DD/MM/YYYY">
+                  <p class="field-error" id="onb-dob-error" hidden>Enter your date of birth</p>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="onb-gender">Gender</label>
+                  <select class="input" id="onb-gender"><option value="">Select</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other / prefer not to say</option></select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="onb-height">Height</label>
+                  <span class="field-unit"><input class="input" id="onb-height" type="text" autocomplete="off" aria-describedby="onb-height-unit"><span id="onb-height-unit" translate="no">cm</span></span>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="onb-weight">Weight</label>
+                  <span class="field-unit"><input class="input" id="onb-weight" type="text" autocomplete="off" aria-describedby="onb-weight-unit"><span id="onb-weight-unit" translate="no">kg</span></span>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="onb-country">Country</label>
+                  <select class="input" id="onb-country" translate="no"></select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="onb-city">City</label>
+                  <select class="input" id="onb-city" translate="no"></select>
+                </div>
+              </div>
+            </div>
+            <div class="hdivider" role="presentation"></div>
+            <div class="flex flex-col gap-4">
+              <h2 class="font-title-4-mobile lg:font-title-4" id="onb-training-title">Training details</h2>
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" role="group" aria-labelledby="onb-training-title">
+                <div class="field">
+                  <label class="field-label" for="onb-ftp">FTP</label>
+                  <span class="field-unit"><input class="input" id="onb-ftp" type="text" autocomplete="off" required aria-describedby="onb-ftp-unit"><span id="onb-ftp-unit" translate="no">w</span></span>
+                  <p class="field-error" id="onb-ftp-error" hidden>FTP is required for cycling - needed to compute your power zones.</p>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="onb-maxhr">Max HR</label>
+                  <span class="field-unit"><input class="input" id="onb-maxhr" type="text" autocomplete="off" aria-describedby="onb-maxhr-unit"><span id="onb-maxhr-unit" translate="no">bpm</span></span>
+                </div>
+                <div class="contents max-sm:hidden">
+                <div class="onb-note flex flex-col gap-1"><p class="font-text-default-semibold">What is FTP?</p><p class="font-text-small">FTP (Functional Threshold Power). It is the highest average power output (measured in watts) that you can sustain for approximately one hour.</p></div>
+                <div class="onb-note flex flex-col gap-1"><p class="font-text-default-semibold">What is Max HR?</p><p class="font-text-small">Max HR (Maximum Heart Rate). It is the highest number of beats your heart can pump per minute under maximum physical stress. It is a vital, highly individual baseline used to define your heart rate training zones.</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="flex w-full max-w-[700px] flex-col gap-6 sm:card sm:p-6 sm:pt-10" data-step="3" aria-labelledby="onb-title-3" hidden>
+          <div class="flex flex-col items-center gap-4 text-center">
+            <span class="onb-icon"><svg class="block shrink-0" width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 3C8.13 3 7.81 4.56 7.84 5.73C7.86 6.38 7.37 7 6.72 7L4 7C3.45 7 3 7.45 3 8L3 10.72C3 11.37 3.62 11.86 4.27 11.84C5.44 11.81 7 12.13 7 14C7 15.87 5.44 16.19 4.27 16.16C3.62 16.14 3 16.63 3 17.28L3 20C3 20.55 3.45 21 4 21L6.72 21C7.37 21 7.86 20.38 7.84 19.73C7.81 18.56 8.13 17 10 17C11.87 17 12.19 18.56 12.16 19.73C12.14 20.38 12.63 21 13.28 21L16 21C16.55 21 17 20.55 17 20L17 17.28C17 16.63 17.62 16.14 18.27 16.16C19.44 16.19 21 15.87 21 14C21 12.13 19.44 11.81 18.27 11.84C17.62 11.86 17 11.37 17 10.72L17 8C17 7.45 16.55 7 16 7L13.28 7C12.63 7 12.14 6.38 12.16 5.73C12.19 4.56 11.87 3 10 3Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div class="flex flex-col gap-2">
+              <p class="sr-only"><span>Step 3 of 8</span> - <span>Your baseline</span></p>
+              <h1 class="font-title-1-mobile outline-none lg:font-display-m" id="onb-title-3" tabindex="-1">Your baseline</h1>
+              <p class="font-text-default text-balance text-body">The Coach adapts to your life. Select what applies to build your baseline.</p>
+            </div>
+          </div>
+          <div class="hdivider" role="presentation"></div>
+          <div class="flex flex-col gap-6 sm:gap-8">
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <h2 class="font-title-4-mobile lg:font-title-4" id="onb-tenure-title">How long have you been cycling?</h2>
+                <p class="field-error" id="onb-tenure-error" hidden>Pick an option</p>
+              </div>
+              <div class="flex flex-col gap-3" role="radiogroup" aria-labelledby="onb-tenure-title" data-question="tenure">
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-tenure" value="lt_6m"><span class="font-text-default">Less than 6 months</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-tenure" value="6m_2y"><span class="font-text-default">6 months to 2 years</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-tenure" value="2y_5y"><span class="font-text-default">2 to 5 years</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-tenure" value="gt_5y"><span class="font-text-default">More than 5 years</span></label></div>
+              </div>
+            </div>
+            <div class="hdivider" role="presentation"></div>
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <h2 class="font-title-4-mobile lg:font-title-4" id="onb-level-title">How would you describe your current cycling level?</h2>
+                <p class="field-error" id="onb-level-error" hidden>Pick an option</p>
+              </div>
+              <div class="flex flex-col gap-3" role="radiogroup" aria-labelledby="onb-level-title" data-question="level">
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-level" value="just_getting_started"><span class="font-text-default">Just getting started</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-level" value="getting_back"><span class="font-text-default">Getting back into it</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-level" value="fairly_fit_inconsistent"><span class="font-text-default">Fairly fit but inconsistent</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-level" value="consistently_training"><span class="font-text-default">Consistently training</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-level" value="competitive"><span class="font-text-default">Competitive level</span></label></div>
+              </div>
+            </div>
+            <div class="hdivider" role="presentation"></div>
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <h2 class="font-title-4-mobile lg:font-title-4" id="onb-hours-title">How many hours per week do you currently train?</h2>
+                <p class="field-error" id="onb-hours-error" hidden>Pick an option</p>
+              </div>
+              <div class="flex flex-col gap-3" role="radiogroup" aria-labelledby="onb-hours-title" data-question="hours">
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-hours" value="lt_2"><span class="font-text-default">Less than 2 h</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-hours" value="2_5"><span class="font-text-default">2 h to 5 h</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-hours" value="5_10"><span class="font-text-default">5 h to 10 h</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-hours" value="gt_10"><span class="font-text-default">More than 10 h</span></label></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="flex w-full max-w-[700px] flex-col gap-6 sm:card sm:p-6 sm:pt-10" data-step="4" aria-labelledby="onb-title-4" hidden>
+          <div class="flex flex-col items-center gap-4 text-center">
+            <span class="onb-icon"><svg class="block shrink-0" width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.6 10.6A8 8 0 1 1 13.4 4.4M16 12a4 4 0 1 1-4-4M12 12l4.5-4.5M16.5 7.5V4.7L19 2.2l.6 2.2 2.2.6-2.5 2.5h-2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div class="flex flex-col gap-2">
+              <p class="sr-only"><span>Step 4 of 8</span> - <span>Your target</span></p>
+              <h1 class="font-title-1-mobile outline-none lg:font-display-m" id="onb-title-4" tabindex="-1">Your target</h1>
+              <p class="font-text-default text-balance text-body">Align your goal with the Coach to lock in the right strategy from day one.</p>
+            </div>
+          </div>
+          <div class="hdivider" role="presentation"></div>
+          <div class="flex flex-col gap-6 sm:gap-8">
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <h2 class="font-title-4-mobile lg:font-title-4" id="onb-goal-title">Select your goal</h2>
+                <p class="field-error" id="onb-goal-error" hidden>Pick a goal</p>
+              </div>
+              <div class="flex flex-col gap-3" role="radiogroup" aria-labelledby="onb-goal-title">
+            <div class="goal">
+              <label class="goal-row">
+                <input class="radio" type="radio" name="onb-goal" value="race" aria-labelledby="onb-race-label" aria-describedby="onb-race-desc">
+                <span class="flex min-w-0 flex-col">
+                  <span class="font-text-default-semibold" id="onb-race-label">Preparing for an important race</span>
+                  <span class="font-text-small text-body-muted" id="onb-race-desc">Build the specific endurance and power needed for a race, granfondo, or personal milestone.</span>
+                </span>
+              </label>
+              <div class="goal-more">
+                <div>
+                  <div class="flex flex-col gap-4 p-4 pt-0" role="group" aria-labelledby="onb-race-label">
+                    <div class="hdivider" role="presentation"></div>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="field">
+                      <label class="field-label" for="onb-name">Race name</label>
+                      <input class="input" id="onb-name" type="text" maxlength="80" autocomplete="off" required placeholder="e.g. Granfondo Serra da Estrela">
+                      <p class="field-error" id="onb-name-error" hidden>Enter the race name</p>
+                    </div>
+                    <div class="field">
+                      <span class="field-label" id="onb-date-label">Race date</span>
+                      <button class="input field-date" id="onb-date" type="button" aria-haspopup="dialog" aria-labelledby="onb-date-label onb-date-value">
+                        <span id="onb-date-value" data-date-value data-empty>Select a date</span>
+                        <svg class="block shrink-0 text-body-subtle" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5.5h10a3 3 0 0 1 3 3v8.5a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-8.5a3 3 0 0 1 3 -3ZM4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                      <p class="font-caption-default text-body-muted" id="onb-date-hint" role="status"></p>
+                      <p class="field-error" id="onb-date-error" hidden>Select the race date</p>
+                    </div>
+                    </div>
+                    <div class="field">
+                      <label class="field-label" for="onb-race-notes">Extra notes (optional)</label>
+                      <textarea class="input" id="onb-race-notes" rows="3" maxlength="500" placeholder="e.g. 120&nbsp;km and 1,800&nbsp;m of climbing. I’d like to finish in under 5 hours."></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="goal">
+              <label class="goal-row">
+                <input class="radio" type="radio" name="onb-goal" value="ftp" aria-labelledby="onb-ftp-label" aria-describedby="onb-ftp-desc">
+                <span class="flex min-w-0 flex-col">
+                  <span class="font-text-default-semibold" id="onb-ftp-label">Increasing FTP</span>
+                  <span class="font-text-small text-body-muted" id="onb-ftp-desc">Raise your sustainable power (threshold) so you can hold higher speeds and climb faster.</span>
+                </span>
+              </label>
+              <div class="goal-more">
+                <div>
+                  <div class="flex flex-col gap-4 p-4 pt-0">
+                    <div class="hdivider" role="presentation"></div>
+                    <div class="field">
+                      <label class="field-label" for="onb-ftp-notes">Extra notes (optional)</label>
+                      <textarea class="input" id="onb-ftp-notes" rows="3" maxlength="500" placeholder="e.g. reach 280 w by summer, with two indoor sessions a week"></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="goal">
+              <label class="goal-row">
+                <input class="radio" type="radio" name="onb-goal" value="weight" aria-labelledby="onb-weight-label" aria-describedby="onb-weight-desc">
+                <span class="flex min-w-0 flex-col">
+                  <span class="font-text-default-semibold" id="onb-weight-label">Weight loss</span>
+                  <span class="font-text-small text-body-muted" id="onb-weight-desc">Improve metabolic health, increase aerobic efficiency, and stay lean.</span>
+                </span>
+              </label>
+              <div class="goal-more">
+                <div>
+                  <div class="flex flex-col gap-4 p-4 pt-0">
+                    <div class="hdivider" role="presentation"></div>
+                    <div class="field">
+                      <label class="field-label" for="onb-weight-notes">Extra notes (optional)</label>
+                      <textarea class="input" id="onb-weight-notes" rows="3" maxlength="500" placeholder="e.g. lose 4 kg by spring without losing power on the climbs"></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="goal">
+              <label class="goal-row">
+                <input class="radio" type="radio" name="onb-goal" value="fitter" aria-labelledby="onb-fitter-label" aria-describedby="onb-fitter-desc">
+                <span class="flex min-w-0 flex-col">
+                  <span class="font-text-default-semibold" id="onb-fitter-label">I just want to get fitter</span>
+                  <span class="font-text-small text-body-muted" id="onb-fitter-desc">Establish a training routine that fits your schedule without mental burnout.</span>
+                </span>
+              </label>
+              <div class="goal-more">
+                <div>
+                  <div class="flex flex-col gap-4 p-4 pt-0">
+                    <div class="hdivider" role="presentation"></div>
+                    <div class="field">
+                      <label class="field-label" for="onb-fitter-notes">Extra notes (optional)</label>
+                      <textarea class="input" id="onb-fitter-notes" rows="3" maxlength="500" placeholder="e.g. ride three times a week, with a long ride on Sundays"></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="goal">
+              <label class="goal-row">
+                <input class="radio" type="radio" name="onb-goal" value="custom" aria-labelledby="onb-custom-label" aria-describedby="onb-custom-desc">
+                <span class="flex min-w-0 flex-col">
+                  <span class="font-text-default-semibold" id="onb-custom-label">Something else</span>
+                  <span class="font-text-small text-body-muted" id="onb-custom-desc">Describe your personal goal.</span>
+                </span>
+              </label>
+              <div class="goal-more">
+                <div>
+                  <div class="flex flex-col gap-4 p-4 pt-0">
+                    <div class="hdivider" role="presentation"></div>
+                    <div class="field">
+                      <label class="sr-only" for="onb-custom">Describe your personal goal</label>
+                      <textarea class="input" id="onb-custom" rows="3" maxlength="500" required placeholder="e.g. ride 200 km for the first time, or get back in shape after an injury"></textarea>
+                      <p class="field-error" id="onb-custom-error" hidden>Describe your personal goal</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="flex w-full max-w-[700px] flex-col gap-6 sm:card sm:p-6 sm:pt-10" data-step="5" aria-labelledby="onb-title-5" hidden>
+          <div class="flex flex-col items-center gap-4 text-center">
+            <span class="onb-icon"><svg class="block shrink-0" width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 15L3.82 12.04C3.09 11.62 3.17 10.54 3.95 10.24L20 4L13.76 20.05C13.46 20.83 12.38 20.91 11.96 20.18L9 15ZM20 4L9 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div class="flex flex-col gap-2">
+              <p class="sr-only"><span>Step 5 of 8</span> - <span>Your riding style</span></p>
+              <h1 class="font-title-1-mobile outline-none lg:font-display-m" id="onb-title-5" tabindex="-1">Your riding style</h1>
+              <p class="font-text-default text-balance text-body">Give the Coach a sense of your mindset to calibrate your plan.</p>
+            </div>
+          </div>
+          <div class="hdivider" role="presentation"></div>
+          <div class="flex flex-col gap-6 sm:gap-8">
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <h2 class="font-title-4-mobile lg:font-title-4" id="onb-motivation-title">What drives your training?</h2>
+                <p class="field-error" id="onb-motivation-error" hidden>Pick an option</p>
+              </div>
+              <div class="flex flex-col gap-3" role="radiogroup" aria-labelledby="onb-motivation-title" data-question="motivation">
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-motivation" value="joy_health"><span class="font-text-default">I ride for the joy of it (health and balance)</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-motivation" value="sustainable_challenge"><span class="font-text-default">I like a challenge, but keep it sustainable</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-motivation" value="competitive_limits"><span class="font-text-default">I'm competitive and like to test my limits</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-motivation" value="specific_goals"><span class="font-text-default">I have specific performance goals to hit</span></label></div>
+              </div>
+            </div>
+            <div class="hdivider" role="presentation"></div>
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <h2 class="font-title-4-mobile lg:font-title-4" id="onb-environment-title">Where do you train most?</h2>
+                <p class="field-error" id="onb-environment-error" hidden>Pick an option</p>
+              </div>
+              <div class="flex flex-col gap-3" role="radiogroup" aria-labelledby="onb-environment-title" data-question="environment">
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-environment" value="indoor"><span class="font-text-default">Mostly indoors (gym or home)</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-environment" value="outdoor"><span class="font-text-default">Mostly outdoors</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="radio" type="radio" name="onb-environment" value="mixed"><span class="font-text-default">A mix of both</span></label></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="flex w-full max-w-[700px] flex-col gap-6 sm:card sm:p-6 sm:pt-10" data-step="6" aria-labelledby="onb-title-6" hidden>
+          <div class="flex flex-col items-center gap-4 text-center">
+            <span class="onb-icon"><svg class="block shrink-0" width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8L10.58 6.74C8.87 5.22 6.26 5.35 4.71 7.04C3.2 8.7 3.25 11.25 4.84 12.84L11.8 19.8C11.91 19.91 12.09 19.91 12.2 19.8L19.16 12.84C20.75 11.25 20.8 8.7 19.29 7.04C17.74 5.35 15.13 5.22 13.42 6.74L12 8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div class="flex flex-col gap-2">
+              <p class="sr-only"><span>Step 6 of 8</span> - <span>Your physical needs</span></p>
+              <h1 class="font-title-1-mobile outline-none lg:font-display-m" id="onb-title-6" tabindex="-1">Your physical needs</h1>
+              <p class="font-text-default text-balance text-body">Help your Coach understand your body to keep your training safe and sustainable.</p>
+            </div>
+          </div>
+          <div class="hdivider" role="presentation"></div>
+          <div class="flex flex-col gap-6 sm:gap-8">
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <h2 class="font-title-4-mobile lg:font-title-4" id="onb-condition-title">I'm currently managing...</h2>
+                <p class="field-error" id="onb-condition-error" hidden>Tick at least one option to continue, or "No physical issues" if nothing applies.</p>
+              </div>
+              <div class="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-[repeat(4,auto)]" role="group" aria-labelledby="onb-condition-title">
+                <div class="goal"><label class="goal-row"><input class="checkbox" type="checkbox" name="onb-condition" value="none"><span class="font-text-default">No physical issues</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="checkbox" type="checkbox" name="onb-condition" value="recent_injury"><span class="font-text-default">A recent injury</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="checkbox" type="checkbox" name="onb-condition" value="recent_surgery"><span class="font-text-default">A recent surgery or medical procedure</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="checkbox" type="checkbox" name="onb-condition" value="joints"><span class="font-text-default">Joint or knee problems</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="checkbox" type="checkbox" name="onb-condition" value="back"><span class="font-text-default">Back pain or issues</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="checkbox" type="checkbox" name="onb-condition" value="heart"><span class="font-text-default">Heart condition</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="checkbox" type="checkbox" name="onb-condition" value="asthma"><span class="font-text-default">Asthma</span></label></div>
+                <div class="goal"><label class="goal-row"><input class="checkbox" type="checkbox" name="onb-condition" value="pregnancy"><span class="font-text-default">Pregnancy or postpartum</span></label></div>
+              </div>
+            </div>
+            <div class="hdivider" role="presentation"></div>
+            <div class="field">
+              <label class="field-label" for="onb-other">Other</label>
+              <textarea class="input" id="onb-other" rows="3" maxlength="500" placeholder="Anything else the Coach should know? Just type it here."></textarea>
+            </div>
+          </div>
+        </section>
+        <section class="flex w-full max-w-[700px] flex-col gap-6 sm:card sm:p-6 sm:pt-10" data-step="7" aria-labelledby="onb-title-7" hidden>
+          <div class="flex flex-col items-center gap-4 text-center">
+            <span class="onb-icon"><svg class="block shrink-0" width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12A8 8 0 1 1 20 12A8 8 0 1 1 4 12ZM12 7.5L12 12L16 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div class="flex flex-col gap-2">
+              <p class="sr-only"><span>Step 7 of 8</span> - <span>Your training week</span></p>
+              <h1 class="font-title-1-mobile outline-none lg:font-display-m" id="onb-title-7" tabindex="-1">Your training week</h1>
+              <p class="font-text-default text-balance text-body">The Coach builds your plan around your life, not the other way around.</p>
+            </div>
+          </div>
+          <div class="hdivider" role="presentation"></div>
+          <div class="flex flex-col gap-6 sm:gap-8">
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <h2 class="font-title-4-mobile lg:font-title-4" id="onb-days-title">When can you ride?</h2>
+                <p class="font-text-small text-body" id="onb-days-hint">Select the days and maximum time you can dedicate to training.</p>
+                <p class="field-error" id="onb-days-error" hidden>Pick at least one day you can ride to continue.</p>
+              </div>
+              <span id="onb-time-label" hidden>Maximum time</span>
+              <div class="onb-box">
+                <div class="onb-days" role="group" aria-labelledby="onb-days-title" aria-describedby="onb-days-hint">
+                  <div class="onb-day" data-day="monday" data-min="0">
+                    <span class="flex min-w-0 flex-1 items-center gap-2"><button class="switch-sm" id="onb-monday" type="button" role="switch" aria-checked="false" aria-labelledby="onb-monday-label"><span></span></button><label class="flex-1 cursor-pointer py-2 font-text-default" for="onb-monday" id="onb-monday-label">Monday</label></span>
+                    <span class="font-text-small text-body-muted" data-rest>Rest</span>
+                    <span class="flex items-center gap-1" role="group" aria-labelledby="onb-monday-label onb-time-label" data-time>
+                      <button class="icon-btn" type="button" data-minutes="-30" aria-label="30 minutes less"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                      <span class="min-w-16 text-center font-text-default-semibold tabular-nums" aria-live="polite" translate="no" data-value></span>
+                      <button class="icon-btn" type="button" data-minutes="30" aria-label="30 minutes more"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    </span>
+                  </div>
+                  <div class="onb-day" data-day="tuesday" data-min="0">
+                    <span class="flex min-w-0 flex-1 items-center gap-2"><button class="switch-sm" id="onb-tuesday" type="button" role="switch" aria-checked="false" aria-labelledby="onb-tuesday-label"><span></span></button><label class="flex-1 cursor-pointer py-2 font-text-default" for="onb-tuesday" id="onb-tuesday-label">Tuesday</label></span>
+                    <span class="font-text-small text-body-muted" data-rest>Rest</span>
+                    <span class="flex items-center gap-1" role="group" aria-labelledby="onb-tuesday-label onb-time-label" data-time>
+                      <button class="icon-btn" type="button" data-minutes="-30" aria-label="30 minutes less"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                      <span class="min-w-16 text-center font-text-default-semibold tabular-nums" aria-live="polite" translate="no" data-value></span>
+                      <button class="icon-btn" type="button" data-minutes="30" aria-label="30 minutes more"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    </span>
+                  </div>
+                  <div class="onb-day" data-day="wednesday" data-min="60">
+                    <span class="flex min-w-0 flex-1 items-center gap-2"><button class="switch-sm" id="onb-wednesday" type="button" role="switch" aria-checked="true" aria-labelledby="onb-wednesday-label"><span></span></button><label class="flex-1 cursor-pointer py-2 font-text-default" for="onb-wednesday" id="onb-wednesday-label">Wednesday</label></span>
+                    <span class="font-text-small text-body-muted" data-rest>Rest</span>
+                    <span class="flex items-center gap-1" role="group" aria-labelledby="onb-wednesday-label onb-time-label" data-time>
+                      <button class="icon-btn" type="button" data-minutes="-30" aria-label="30 minutes less"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                      <span class="min-w-16 text-center font-text-default-semibold tabular-nums" aria-live="polite" translate="no" data-value></span>
+                      <button class="icon-btn" type="button" data-minutes="30" aria-label="30 minutes more"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    </span>
+                  </div>
+                  <div class="onb-day" data-day="thursday" data-min="150">
+                    <span class="flex min-w-0 flex-1 items-center gap-2"><button class="switch-sm" id="onb-thursday" type="button" role="switch" aria-checked="true" aria-labelledby="onb-thursday-label"><span></span></button><label class="flex-1 cursor-pointer py-2 font-text-default" for="onb-thursday" id="onb-thursday-label">Thursday</label></span>
+                    <span class="font-text-small text-body-muted" data-rest>Rest</span>
+                    <span class="flex items-center gap-1" role="group" aria-labelledby="onb-thursday-label onb-time-label" data-time>
+                      <button class="icon-btn" type="button" data-minutes="-30" aria-label="30 minutes less"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                      <span class="min-w-16 text-center font-text-default-semibold tabular-nums" aria-live="polite" translate="no" data-value></span>
+                      <button class="icon-btn" type="button" data-minutes="30" aria-label="30 minutes more"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    </span>
+                  </div>
+                  <div class="onb-day" data-day="friday" data-min="90">
+                    <span class="flex min-w-0 flex-1 items-center gap-2"><button class="switch-sm" id="onb-friday" type="button" role="switch" aria-checked="true" aria-labelledby="onb-friday-label"><span></span></button><label class="flex-1 cursor-pointer py-2 font-text-default" for="onb-friday" id="onb-friday-label">Friday</label></span>
+                    <span class="font-text-small text-body-muted" data-rest>Rest</span>
+                    <span class="flex items-center gap-1" role="group" aria-labelledby="onb-friday-label onb-time-label" data-time>
+                      <button class="icon-btn" type="button" data-minutes="-30" aria-label="30 minutes less"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                      <span class="min-w-16 text-center font-text-default-semibold tabular-nums" aria-live="polite" translate="no" data-value></span>
+                      <button class="icon-btn" type="button" data-minutes="30" aria-label="30 minutes more"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    </span>
+                  </div>
+                  <div class="onb-day" data-day="saturday" data-min="0">
+                    <span class="flex min-w-0 flex-1 items-center gap-2"><button class="switch-sm" id="onb-saturday" type="button" role="switch" aria-checked="false" aria-labelledby="onb-saturday-label"><span></span></button><label class="flex-1 cursor-pointer py-2 font-text-default" for="onb-saturday" id="onb-saturday-label">Saturday</label></span>
+                    <span class="font-text-small text-body-muted" data-rest>Rest</span>
+                    <span class="flex items-center gap-1" role="group" aria-labelledby="onb-saturday-label onb-time-label" data-time>
+                      <button class="icon-btn" type="button" data-minutes="-30" aria-label="30 minutes less"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                      <span class="min-w-16 text-center font-text-default-semibold tabular-nums" aria-live="polite" translate="no" data-value></span>
+                      <button class="icon-btn" type="button" data-minutes="30" aria-label="30 minutes more"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    </span>
+                  </div>
+                  <div class="onb-day" data-day="sunday" data-min="270">
+                    <span class="flex min-w-0 flex-1 items-center gap-2"><button class="switch-sm" id="onb-sunday" type="button" role="switch" aria-checked="true" aria-labelledby="onb-sunday-label"><span></span></button><label class="flex-1 cursor-pointer py-2 font-text-default" for="onb-sunday" id="onb-sunday-label">Sunday</label></span>
+                    <span class="font-text-small text-body-muted" data-rest>Rest</span>
+                    <span class="flex items-center gap-1" role="group" aria-labelledby="onb-sunday-label onb-time-label" data-time>
+                      <button class="icon-btn" type="button" data-minutes="-30" aria-label="30 minutes less"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                      <span class="min-w-16 text-center font-text-default-semibold tabular-nums" aria-live="polite" translate="no" data-value></span>
+                      <button class="icon-btn" type="button" data-minutes="30" aria-label="30 minutes more"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    </span>
+                  </div>
+                </div>
+                <!-- Stays in view, over the bar at the bottom, while the days scroll -->
+                <div class="onb-total" role="status">
+                  <div class="flex flex-wrap items-center justify-between gap-x-4">
+                    <p class="font-text-default-semibold">Total hours a week</p>
+                    <p class="font-title-3 tabular-nums text-accent-ink" id="onb-total-value" translate="no"></p>
+                  </div>
+                  <p class="font-text-small text-body-muted">A starting point: the Coach adapts it week by week.</p>
+                </div>
+              </div>
+              <div class="onb-note flex flex-col gap-1" id="onb-over" hidden>
+                <p class="font-text-default-semibold">Given your history, this might be pushing a little bit</p>
+                <p class="font-text-small" id="onb-over-body"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="flex w-full max-w-[700px] flex-col gap-6 sm:card sm:p-6 sm:pt-10" data-step="8" aria-labelledby="onb-title-8" hidden>
+          <div class="flex flex-col items-center gap-4 text-center">
+            <span class="onb-icon"><svg class="block shrink-0" width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.68 17.23L8.68 18.89C8.89 18.96 9.11 18.96 9.32 18.89L14.68 17.11C14.89 17.04 15.11 17.04 15.32 17.11L19.68 18.56C20.33 18.78 21 18.3 21 17.61L21 7.72C21 7.29 20.72 6.91 20.32 6.77L15.32 5.11C15.11 5.04 14.89 5.04 14.68 5.11L9.32 6.89C9.11 6.96 8.89 6.96 8.68 6.89L4.32 5.44C3.67 5.22 3 5.7 3 6.39L3 16.28C3 16.71 3.28 17.09 3.68 17.23ZM9 7L9 19M15 5L15 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div class="flex flex-col gap-2">
+              <p class="sr-only"><span>Step 8 of 8</span> - <span>Your training plan</span></p>
+              <h1 class="font-title-1-mobile outline-none lg:font-display-m" id="onb-title-8" tabindex="-1">Your training plan</h1>
+              <p class="font-text-default text-balance text-body">The Coach can build you a complete plan or you can just wing it and go ride by ride.</p>
+            </div>
+          </div>
+          <div class="hdivider" role="presentation"></div>
+          <div class="flex flex-col gap-6 sm:gap-8">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" role="radiogroup" aria-labelledby="onb-title-8">
+              <div class="goal"><label class="flex h-full cursor-pointer flex-col gap-2 p-6">
+                <span class="flex items-center gap-2"><input class="radio" type="radio" name="onb-plan" value="on" aria-labelledby="onb-plan-on" aria-describedby="onb-plan-on-body" checked><span class="font-text-default-semibold" id="onb-plan-on">Yes, build me a plan</span></span>
+                <span class="font-text-small text-body-muted" id="onb-plan-on-body">The Coach will design a flexible plan based on your goals and your real-life schedule. If you miss a day, the Coach adapts it so you stay consistent without the stress. You can pause anytime.</span>
+              </label></div>
+              <div class="goal"><label class="flex h-full cursor-pointer flex-col gap-2 p-6">
+                <span class="flex items-center gap-2"><input class="radio" type="radio" name="onb-plan" value="off" aria-labelledby="onb-plan-off" aria-describedby="onb-plan-off-body"><span class="font-text-default-semibold" id="onb-plan-off">I prefer to ride freely</span></span>
+                <span class="font-text-small text-body-muted" id="onb-plan-off-body">Ride on your own terms. The Coach will act as your training partner, rating your efforts, tracking your personal records, and analyzing your data. Whenever you need advice, just chat with the Coach.</span>
+              </label></div>
+            </div>
+          </div>
+        </section>
+        <div class="onb-bar">
+          <span class="onb-progress md:hidden" aria-hidden="true"></span>
+          <div class="mx-auto flex max-w-[700px] items-center justify-between gap-4">
+            <ol class="onb-steps" aria-hidden="true"><li><svg class="block shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li><li><svg class="block shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li><li><svg class="block shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li><li><svg class="block shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li><li><svg class="block shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li><li><svg class="block shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li><li><svg class="block shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li><li><svg class="block shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li></ol>
+            <p class="font-text-small text-body-muted md:hidden" aria-hidden="true" data-onb-count>Step 1 of 8</p>
+            <div class="flex items-center gap-2">
+              <a class="icon-btn icon-btn-accent" href="#" aria-label="Back" data-onb-back><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 7L9 12L14 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <button class="btn btn-lg btn-primary btn-icon-end" type="submit"><span data-onb-next>Continue</span> <svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 7l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-top">
+      <button class="quick-links" type="button" aria-expanded="false" aria-controls="footer-cols">
+        Quick links
+        <svg class="block shrink-0 text-body-subtle" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="footer-cols" id="footer-cols">
+        <div class="footer-col">
+          <h2>Product</h2>
+          <a href="#">Download for Android</a>
+          <a href="#">Download for iOS</a>
+          <a href="#">Training Plans</a>
+          <a href="#">How to Talk to Your Coach</a>
+          <a href="#">CD Coach vs Others</a>
+          <a href="#">CD Coach &amp; MyWhooshInfo Collab</a>
+        </div>
+        <div class="footer-col">
+          <h2>Help</h2>
+          <a href="#">Cycling Terms Explained</a>
+          <a href="#">Apps &amp; Devices</a>
+          <a href="#">Knowledge Base</a>
+          <a href="#">FAQ</a>
+        </div>
+        <div class="footer-col">
+          <h2>Company</h2>
+          <a href="#">Our Community</a>
+          <a href="#">About Cycling District</a>
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+        </div>
+        <div class="footer-col">
+          <h2>Contact</h2>
+          <a href="mailto:platform@cyclingdistrict.com">platform@cyclingdistrict.com</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="hdivider" role="presentation"></div>
+      <div class="footer-meta">
+        <div class="prefs" hidden>
+          <select data-label="Theme" tabindex="-1" id="theme-select"><option value="system">Match system</option><option value="light">Light</option><option value="dark">Dark</option></select>
+          <select data-label="Language" tabindex="-1" id="language-select"><option value="en">English</option><option value="pt">Portuguese</option></select>
+          <select data-label="Profile" tabindex="-1" id="profile-select"><option value="augusto">Augusto Lopes</option><option value="lucia">Lucia Caminos</option><option value="new">Jason Duval (new user)</option></select>
+        </div>
+        <p class="copyright">© 2026 Cycling District Coach</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+
+<script src="assets/icons.js"></script>
+<script src="assets/profiles.js"></script>
+<script src="assets/locales.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/number-field.js"></script>
+<script src="assets/calendar.js"></script>
+<script src="assets/onboarding.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

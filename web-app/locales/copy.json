@@ -1,0 +1,60 @@
+{
+  "about": "The exceptions to the copy rules, in one place. All copy is in sentence case (only the first word has a capital) and in Portuguese is translated; these are the words that don't follow that. locales.py reads this file for its checks. Add a name or a term here, not in the code.",
+
+  "names": {
+    "about": "Keep their capitals anywhere in a text. A name of more than one word is written whole. pages: the Passport's page titles, when a text points to a page by its name (\"Go to Body composition\").",
+    "product": ["CD Coach", "CD Coach (Web App)", "Coach", "Coach DS", "Passport", "Passaporte", "Design System", "Cycling District",
+      "Admin tools", "Device preview", "WIP features"],
+    "brands": ["Strava", "Zwift", "Garmin", "Wahoo", "Polar", "Suunto", "Coros", "Whoop", "Oura", "Withings", "InBody", "Tanita",
+      "Intervals.icu", "Intervals", "TrainingPeaks", "MyWhoosh", "Rouvy", "Karoo", "Hammerhead", "Shimano", "Scott", "Colnago",
+      "Specialized", "Canyon", "Trek", "Cervélo", "Pinarello", "Fizik", "Retul", "Stripe", "Visa", "Mastercard", "PayPal",
+      "Instagram", "Facebook", "YouTube", "Discord", "WhatsApp", "Telegram", "Wahoo KICKR BIKE", "Wattbike Atom"],
+    "platforms": ["Apple", "Apple Health", "Health", "Saúde", "Health Connect", "App Store", "Google", "Google Play", "Play Store",
+      "Apple Calendar", "Google Calendar", "Outlook", "Microsoft", "Android", "Mac", "Safari", "Chrome", "Virtual Partner",
+      "Open Settings", "Abrir Definições"],
+    "legal": ["Terms of Service", "Terms of Use", "Privacy Policy", "Termos de Utilização", "Política de Privacidade"],
+    "people": ["Augusto", "Lopes", "Lúcia", "Lucia", "Caminos", "Jason", "Duval"],
+    "places": ["Cyclos", "Studio", "Serra", "Estrela", "Malhão", "Maia", "Monsanto", "Sintra", "Arrábida", "Lisbon", "Lisboa",
+      "Porto", "Portugal", "Coimbra", "Cascais", "Madeira", "Algarve", "Vila", "Conde", "Rota Norte", "Duchy Estate"],
+    "events and rides": ["Volta", "Tour", "France", "Giro", "Grand Tours", "Grandes Voltas", "Cycling District Community Race", "UCI Gran Fondo World Series",
+      "UCI Gran Fondo World Championships",
+      "Zwift Crit Racing Club", "Morning Ride"],
+    "dates and languages": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February",
+      "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "Mon", "Tue", "Wed",
+      "Thu", "Fri", "Sat", "Sun", "Jan", "Feb", "Mar", "Apr", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "English",
+      "Português", "Portuguese", "Español", "Spanish", "French", "German", "Italian"],
+    "pages": ["Body composition", "Scans & documents",
+      "Composição corporal", "Exames e documentos"],
+    "other": ["Celsius", "Fahrenheit", "Pro", "Premium", "W′bal", "W'bal"]
+  },
+
+  "acronyms": {
+    "about": "Stay in capitals. Any word in capitals is taken as an acronym, so this list is for reference only.",
+    "list": ["FTP", "HRV", "HR", "VO2 max", "VO₂ máx", "TSS", "NP", "IF", "TL", "W′bal", "BMI", "ECW", "PDF", "iOS", "iPhone", "iPad"]
+  },
+
+  "sameInPortuguese": {
+    "about": "Technical words that stay in English in the Portuguese copy, as cyclists and the app say them. The check lists Portuguese that translates them.",
+    "terms": ["Admin tools", "Device preview", "WIP features", "Coach", "Coach DS", "Design System", "bike fit", "sweet spot"]
+  },
+
+  "numbers": {
+    "about": "How numbers are written, in both languages. The system writes them (Intl.NumberFormat on the web, FormatStyle on iOS), never the copy: a text has {{value}} where a number goes. locales.py checks the translation files against these rules.",
+    "decimals": "English 4.2 and 3,252; Portuguese 4,2, and a space in the thousands from five digits (12 345; 3252 stays together, as pt-PT writes it).",
+    "units": "A space between the number and the unit, and the unit in lowercase, as the app writes it: 250 w, 4,2 w/kg, 60,0 kg, 48,6 km, 147 bpm, 90 rpm, 650 kcal, 1200 kJ, 52 mm. In the app the space is a no-break one (U+00A0), so a number never ends a line without its unit. Labels such as Avg W and Max W are the app's column titles, not a unit after a number.",
+    "noSpace": ["%", "°", "′", "″"],
+    "durations": "A value: 1h57m, 1h05m (two digits for the minutes after the hours), 43m, 5m09s, 31s, with no spaces, as the workout window writes it. In a sentence, words are fine: 'warm up for 15 min', 'every ride over 2 hours'. The power curve's durations are written as the app labels them: 5s, 15s, 30s, 1 min, 5 min, 20 min, 60 min.",
+    "signs": "The minus sign − (U+2212), not the hyphen: −0.4 kg. + for a rise: +2 w. ±0 when nothing changed.",
+    "ranges": "An en dash, no spaces: 2–4 May, 165–200 w, 63–64, and between zones too: Z1–Z2.",
+    "dates": "Dates and times are written by the system in the reader's language: Tue, Dec 2 · 2:35 PM in English, ter., 2 dez. · 14:35 in Portuguese; relative times too: 3 weeks ago, há 3 semanas.",
+    "precision": "The same number of decimals for a metric everywhere (card, detail, chart, chat, notifications): none for FTP, watts, heart rate, HRV, VO2 max and kcal; one for w/kg, weight, body fat, lean mass, BMI and km; three for the ECW ratio.",
+    "screenReaders": "aria-label and VoiceOver text use the same format as the screen: FTP: 250 w, 4,2 w/kg."
+  },
+
+  "areas": {
+    "about": "Areas of the translation files the sentence-case check leaves out.",
+    "footer.": "The footer links are the website's pages, titled as the website titles them.",
+    "passport.names.": "Names of bikes and other things with a name of their own.",
+    "landing.testimonials.": "Other people's words."
+  }
+}

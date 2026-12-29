@@ -1,0 +1,309 @@
+/* Build input for the Tailwind CLI (run `python3 build.py`; output: assets/tw.css, also inlined into artifact.html).
+ * cd-theme.css is the app's theme, exported by the developers: read-only, never edit it here.
+ * Everything below it is prototype-only and should stay small. */
+@import "./cd-theme.css";
+/* ---------- Pending theme changes ----------
+ * Changes to the app theme that the prototype already uses. cd-theme.css stays untouched (the next export replaces
+ * it); ask the developers to add these to the theme, then delete them here. */
+
+/* Radius/32 and motion (Design System > Spacing & Radius and Focus & Motion). Asked of the developers:
+ *  - Radius/32: the top of bottom sheets and of modals shown as sheets, the Coach drawer's corners, the composer.
+ *  - Motion: six durations, three easings and two scales; every transition and animation uses them (illustrations
+ *    and loading loops keep their own timing). */
+@theme static {
+  --radius-32: 32px;
+  --ease-enter: cubic-bezier(.2, .8, .2, 1);    /* comes in or moves: opens, slides, grows */
+  --ease-exit: cubic-bezier(.4, 0, 1, 1);       /* leaves: closes, slides away */
+  --ease-standard: cubic-bezier(.4, 0, .6, 1);  /* goes back and forth in place */
+  --duration-instant: 80ms;  /* press feedback */
+  --duration-fast: 150ms;    /* hover, colour and opacity, tooltips, menus and modals on desktop */
+  --duration-base: 200ms;    /* moves inside a surface: a sheet's second level, a card's hover lift, a chevron */
+  --duration-exit: 240ms;    /* panels closing: bottom sheets, modals as sheets, the drawer */
+  --duration-enter: 320ms;   /* panels opening: bottom sheets, modals as sheets; a new chat message */
+  --duration-slow: 420ms;    /* the whole screen moves: the drawer push, iOS page changes */
+  --scale-hover: 1.015;      /* a linked card under the pointer */
+  --scale-press: .985;       /* a linked card while pressed */
+}
+
+/* Modal and Tooltip: the prototype keeps its own look and asks the theme to match it. The markup already uses the
+ * recipe names (modal, tooltip, tooltip-wide); these plain rules sit outside the layers, so they win over the
+ * theme's recipes property by property. Move the values into the recipes, then delete these rules.
+ *
+ * Modal (Figma: Archetype Modal / Upload Modal): Background/Surface, radius 24, Card Style shadow instead of the 1px
+ * border, 24px padding (16 below lg) and 24px gap (16 below lg), 700px wide. */
+.modal {
+  width: min(700px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  padding: calc(var(--spacing) * 6);
+  border: 0;
+  border-radius: var(--radius-24);
+  background-color: var(--color-surface-elevated);
+  color: var(--color-body);
+  box-shadow: var(--shadow-card);
+  flex-direction: column;
+  gap: calc(var(--spacing) * 6);
+}
+@media (width < 64rem) { .modal { padding: calc(var(--spacing) * 4); gap: calc(var(--spacing) * 4); } }
+
+/* Tooltip (Figma: Tooltip): the DS look instead of the dark bubble. Background/Raised, Card Style shadow, radius 12,
+ * Body/S in Text/Black, 8/12 padding. tooltip-wide wraps (240px unless the caller sets a width). */
+.tooltip, .tooltip-wide {
+  @apply font-text-small;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-radius: var(--radius-12);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-card);
+  color: var(--color-body);
+  text-transform: none;
+}
+.tooltip { white-space: nowrap; }
+.tooltip-wide { max-width: 240px; white-space: normal; }
+
+/* Input with focus (Design System > Focus & Motion): one 2px line on the field's edge. The theme draws two, the 1px edge
+ * and a 2px ring 1px outside it; here the ring sits on the edge and covers it. */
+.input:focus-visible { outline-offset: -1px; }
+
+/* Bottom sheet (Figma: Rider Passport > Bottom Sheets; Design System > Bottom sheet). Asked of the developers:
+ *  - Background/Elevated, Radius/32 on top, padding 16 on top and the sides and 40 at the bottom, 16px between everything;
+ *  - no handle and no Close button (sheet-handle and sheet-cancel go): an X (icon-btn) in the top right corner;
+ *  - the top row (sheet-title): 40px, Body/M/Semi Bold, Text/White, centred between Back (or nothing) and the X, the
+ *    line 16px under it;
+ *  - sheet-item and sheet-row become raised pills like the Secondary Large button (40px, Background/Raised, Card
+ *    Style, Body/M/Semi Bold, centred); a row with a second level ends with a chevron and shows no value; the chosen
+ *    option has the check on the right in Text/Muted;
+ *  - slides up in 320ms and down in 240ms; below 1024px every modal opens as a sheet (prototype.css). */
+.sheet { padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4) calc(var(--spacing) * 10); border-radius: var(--radius-32) var(--radius-32) 0 0; }
+
+/* Button: a new Secondary and the old one renamed to Ghost. Asked of the developers:
+ *  - btn-secondary becomes the raised button (Background/Raised, Card Style, Text/Black), first used by Admin Tools.
+ *    Hover and pressed tint the fill with Text/Black at 4% / 8%.
+ *  - btn-ghost is today's btn-secondary, unchanged: Text/Purple, no fill, Background/Muted on hover (Cancel, Skip, Back).
+ * The plain rule wins over the theme's btn-secondary until the next export; btn-ghost is new, so it is a utility. */
+.btn-secondary {
+  --btn-bg: var(--color-surface-raised);
+  --btn-bg-hover: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 4%);
+  --btn-bg-active: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 8%);
+  --btn-fg: var(--color-body);
+  --btn-shadow: var(--shadow-card);
+}
+/* Icon button: the Secondary button's states (it has the same look: Background/Raised, Card Style). Hover and pressed
+ * tint the fill with Text/Black at 4% / 8%, with the button's transition. A card's arrow (an icon-btn inside a link
+ * card, aria-hidden) follows its card: hovering or pressing the card tints it. Asked of the developers as part of the
+ * icon-btn recipe. */
+.icon-btn {
+  @apply transition;
+  @media (hover: hover) {
+    &:hover { background-color: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 4%); }
+  }
+  &:active { background-color: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 8%); }
+}
+@media (hover: hover) {
+  a[data-card]:hover .icon-btn[aria-hidden="true"] { background-color: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 4%); }
+}
+a[data-card]:active .icon-btn[aria-hidden="true"] { background-color: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 8%); }
+@utility btn-ghost {
+  --btn-fg: var(--color-accent-ink);
+  --btn-bg-hover: var(--color-surface-muted);
+}
+
+/* Button: a leading icon. The theme only has btn-icon-end; btn-icon-start tightens the start padding the same way
+ * (8, or 4 on Small), for a back button with its chevron on the left. Asked of the developers: give the sizes a
+ * --btn-pad-start like --btn-pad-end and set it from btn-icon-start. */
+.btn-icon-start { padding-inline-start: var(--btn-pad-icon); }
+
+/* Button: the icon (before or after the label) takes the label colour at 48%, the Text/Muted step, in every variant.
+ * Asked of the developers as part of the btn recipe. */
+.btn > svg { opacity: 0.48; }
+
+/* Button: icon only (the Upload "+" beside the page title on phones). A Large button with the icon alone: 40px round,
+ * the icon at 100% since it is the label, the name in aria-label. Asked of the developers as a btn modifier. */
+.btn-icon-only { width: calc(var(--spacing) * 10); padding: calc(var(--spacing) * 2); flex: none; }
+.btn.btn-icon-only > svg { opacity: 1; }
+
+/* Dropdown: at least 172px, wider when an option needs it (the longest option sets the width), never wider than the
+ * window. Asked of the developers in place of the fixed 172px. */
+.dropdown { width: max-content; min-width: 172px; max-width: calc(100vw - 32px); }
+
+/* Tab, outline variant (Segmented control: 90 days / 1 year / All-time, InBody scan / Bike fit): the tab with a 1px
+ * Border/Subtle edge while not selected, the same 40px. Selected from aria-pressed (a toggle) or aria-current. */
+@utility tab-outline {
+  @apply tab;
+  border: 1px solid var(--color-line);
+  padding: calc(var(--spacing) * 2 - 1px) calc(var(--spacing) * 4 - 1px);
+  &[aria-pressed="true"], &[aria-current="page"] {
+    border-color: transparent;
+    background-color: var(--color-surface-raised);
+    box-shadow: var(--shadow-card);
+    color: var(--color-accent-ink);
+    font-weight: 600;
+  }
+}
+
+/* Bottom sheet: a list row (sheet-row), for sheets that work as a menu (account, Admin Tools on phones). The sheet-item
+ * look, centred; a chevron at the right edge when it opens a second level, or a switch. Asked of the developers. */
+@utility sheet-row {
+  @apply sheet-item;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 1);
+}
+
+/* Tag: a neutral filled variant ("Ambassador"): Background/Muted with Text/Secondary, same size as tag-success. */
+@utility tag-neutral {
+  @apply font-caption-default-semibold;
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2);
+  background-color: var(--color-surface-muted);
+  color: var(--color-body-muted);
+}
+
+/* Tag: an info filled variant (a memory waiting for review, "Proposed"): Status/Info wash and text, same size. */
+@utility tag-info {
+  @apply font-caption-default-semibold;
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2);
+  background-color: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+/* Tag: an accent filled variant ("NEW" in What's New): Brand Purple at 8% (accent-soft) and Brand Purple text, same size. */
+@utility tag-accent-soft {
+  @apply font-caption-default-semibold;
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2);
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent-soft-ink);
+}
+
+/* Body/L/Medium (Design System > Typography > Body; Augusto, 2026-12-11): 16/24 Medium, the larger body text. Its Semi
+ * Bold is the app's own text-large-semibold; the Medium isn't in the app's theme, so it is asked of the developers as
+ * text-large (the same name pattern as text-default and text-small). Not in the Figma library yet. Used by the iOS app
+ * (ios/tools/extract_tokens.py reads it here). */
+@utility font-text-large { font-family: var(--font-sans); font-size: 16px; font-weight: 500; line-height: 1.5; letter-spacing: 0em; }
+
+/* Label/M/Medium (Design System > Typography > Label; Augusto, 2026-12-28): 14/20 Medium, the titles of cards and panels and
+ * the names of fields and numbers. As they are written, with no capitals and no letter spacing, the same on phones. It takes the
+ * place of the app's all-caps-default, all-caps-default-mobile and all-caps-small, which the prototype no longer uses. */
+@utility font-label { font-family: var(--font-sans); font-size: 14px; font-weight: 500; line-height: 1.4286; letter-spacing: 0em; }
+
+/* Chat text (Coach; Design System > Typography > Chat). Messages are read, not scanned, so they get a reading size:
+ * 16px on a 28px line, regular. Headings inside an answer: 18/28 semibold. Serif text (a Coach setting) swaps in
+ * Source Serif 4, a little larger. Asked of the developers as text styles; only the message text uses them (cards
+ * inside an answer keep the app's type). */
+@theme static { --font-serif: "Source Serif 4", Georgia, serif; }
+@utility font-chat-body { font-family: var(--font-sans); font-size: 16px; font-weight: 400; line-height: 1.75; }
+@utility font-chat-heading { font-family: var(--font-sans); font-size: 18px; font-weight: 600; line-height: 1.5556; }
+@utility font-chat-body-serif { font-family: var(--font-serif); font-size: 17px; font-weight: 400; line-height: 1.6471; }
+@utility font-chat-heading-serif { font-family: var(--font-serif); font-size: 18px; font-weight: 600; line-height: 1.5556; }
+
+/* Button: Delete (Delete chat on desktop). The raised pill of the bottom sheets (Background/Raised, Card Style, the
+ * Secondary's hover and press) with the label in Status/Danger/Text. Asked of the developers as a btn variant. */
+.btn-delete {
+  --btn-bg: var(--color-surface-raised); --btn-bg-hover: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 4%);
+  --btn-bg-active: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 8%); --btn-shadow: var(--shadow-card); --btn-fg: var(--color-bad);
+}
+
+/* Loading (Design System > Loading). WORK IN PROGRESS: still being designed, not for the app yet and not asked of the
+ * developers (the spinner below it is final).
+ * Loader: the CD mark as an outline (Brand Purple ink), a stroke running round its pill (Line) while the mark breathes.
+ * 72px for a page or a window (the workout window), loader-sm (40px) for a section, a card or a chart. The stroke is a
+ * little thicker in loader-sm so it reads as well. A loading loop with its own timing (1.4s); reduced motion slows the
+ * stroke and keeps the mark still. Drawn by CD_LOADER (icons.js). */
+.loader { display: block; flex: none; width: 72px; height: 57px; overflow: visible; }
+.loader-sm { width: 40px; height: 32px; }
+.loader-track, .loader-run { fill: none; stroke-width: 2.5; }
+.loader-sm :is(.loader-track, .loader-run) { stroke-width: 3.5; }
+.loader-track { stroke: var(--color-line); }
+.loader-run { stroke: var(--color-accent-mark); stroke-linecap: round; stroke-dasharray: 24 76; animation: load-run 1.4s cubic-bezier(.45, .05, .55, .95) infinite; }
+.loader-mark { fill: var(--color-accent-mark); transform-box: fill-box; transform-origin: center; animation: load-breathe 1.4s ease-in-out infinite; }
+/* While a page, a section or a card loads (cdBusy in app.js, aria-busy): what loads waits hidden in its place
+ * (data-busy="hide", laid out so nothing moves), the loader sits in the middle of that space (of the part you can see,
+ * on a long page), then the content fades and rises in (data-busy="in"). */
+[data-busy="hide"] { visibility: hidden !important; }
+.busy-loader { position: absolute; z-index: 3; translate: -50% -50%; pointer-events: none; animation: load-in var(--duration-base) var(--ease-enter) both; }
+[data-busy="in"] { animation: load-reveal var(--duration-enter) var(--ease-enter) both; }
+@keyframes load-in { from { opacity: 0; } }
+@keyframes load-run { to { stroke-dashoffset: -100; } }
+@keyframes load-breathe { 0%, 100% { transform: scale(.88); opacity: .7; } 50% { transform: scale(1); opacity: 1; } }
+@keyframes load-reveal { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .loader-run { animation-duration: 3s; }
+  .loader-mark { animation: none; }
+  [data-busy="in"] { animation: load-in var(--duration-fast) linear both; }
+}
+
+/* Spinner (Design System > Button > Busy): final, asked of the developers. An action in progress (a button, Regenerate
+ * plan), never a page or a section (they use the skeleton).
+ * 20px, a 2px ring in the current text colour at 35% with a full-colour quarter turning; slower with reduced motion. */
+.spinner {
+  display: inline-block; flex: none; width: 20px; height: 20px; border-radius: var(--radius-full);
+  border: 2px solid color-mix(in srgb, currentColor 35%, transparent); border-top-color: currentColor;
+  animation: spinner .8s linear infinite;
+}
+@keyframes spinner { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+
+/* ---------- Prototype only (not for the theme) ----------
+ * Avatar borders (Figma: Interactions / Avatar borders) are an experiment that is not planned for the app.
+ * Same in Light and Dark. */
+@theme static {
+  --color-podium-gold: #ffd84d;
+  --color-podium-gold-from: #ffe08a;
+  --color-podium-gold-to: #c98a12;
+  --color-podium-shadow: #0a0d14;
+  --color-ring-zone-1: #8a90a6;
+  --color-ring-zone-2: #0b52ac;
+  --color-ring-zone-3: #08766e;
+  --color-ring-zone-4: #158625;
+  --color-ring-zone-5: #d08a11;
+  --color-ring-zone-6: #ff7a3d;
+  --color-ring-zone-7: #d91b32;
+}
+
+@import "./prototype.css";
+
+/* Tailwind scans the pages and scripts for class names. The artifact is a copy of them, and the docs only mention classes. */
+@source not "../artifact.html";
+@source not "../*.md";
+@source not "../ios";
+
+/* Old prototype class names that are also recipe names in the theme. Until those components are ported, Tailwind must
+ * not generate the recipe for them, or it would add its own borders and padding to the old elements. Remove a name
+ * from this list when its component moves to the recipe (input is the theme's text field again: Rename chat). */
+@source not inline("avatar-frame avatar-photo avatar-ring");
+
+/* The theme's --font-sans is 'Inter Variable' (the app self-hosts @fontsource-variable/inter).
+ * Same variable Inter here, from Google Fonts. */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* No purple text in the dark theme (Augusto, 2026-12-21): Text/Purple is Text/Black there, white. What isn't text (dots,
+ * rings, progress, dashed lines, the chosen card, icons on a purple wash) takes accent-mark, Brand Purple in both. */
+@theme static { --color-accent-mark: #593ae5; }
+/* What is selected in a sidebar (Augusto, 2026-12-21): in Light a grey darker than the page, not a white pill; in Dark the
+ * same as Background/Raised. Asked of the theme as a new token. */
+@theme static { --color-selected: #0000001a; }
+:root[data-theme="dark"] { --color-selected: #20232f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --color-selected: #20232f; } }
+:root[data-theme="dark"] { --color-accent-ink: #ffffff; --color-accent-ink-hover: #ffffff; --color-accent-soft-ink: #ffffff; --color-accent-mark: #8269fc; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --color-accent-ink: #ffffff; --color-accent-ink-hover: #ffffff; --color-accent-soft-ink: #ffffff; --color-accent-mark: #8269fc; } }
+/* Tag, accent, in Dark (Augusto, 2026-12-29): Brand/Purple filled with white text, as the buttons and the Coach's count. The
+ * wash was so dark there that the tag was lost in the sidebar. Light keeps the wash. */
+:root[data-theme="dark"] .tag-accent-soft { background-color: var(--color-accent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .tag-accent-soft { background-color: var(--color-accent); } }
+.dropzone[data-dragging="true"] { border-color: var(--color-accent-mark); }
+:is(.coach-act-icon, .coach-starter-icon, .notif-icon, .wo-callout, .onb-icon) > svg.text-accent-ink { color: var(--color-accent-mark); }
