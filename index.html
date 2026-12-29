@@ -1884,7 +1884,7 @@ tour.value(); tour.end();</code></pre>
           </figure>
           <figure class="ds-specimen ds-specimen--wide">
             <div class="card relative flex w-full flex-col gap-4 p-4"><h3 class="sr-only">Location</h3><div class="flex min-w-0 flex-col gap-1"><p class="font-title-4-mobile text-body lg:font-title-4">Cyclos Bike Studio</p><p class="font-caption-default">Coimbra, Portugal</p></div></div>
-            <figcaption><b>Fact card</b><span>One fact and a line about it: the test, the place, the date. Two to four side by side at the top of a detail page (Lab tests, Bike fits), always filling the row. No small title when the fact says by itself what it is, as in Bike fits: its name is there for screen readers only. Lab tests show theirs (Test, Weight).</span></figcaption>
+            <figcaption><b>Fact card</b><span>One fact and a line about it: the test, the place, the date. Two to four side by side at the top of a detail page (Lab tests, Bike fits), always filling the row. No small title: the fact says by itself what it is, and its name is there for screen readers only.</span></figcaption>
           </figure>
           <figure class="ds-specimen ds-specimen--wide">
             <div class="card relative flex w-full flex-col gap-2 p-4"><h3 class="font-label text-body-muted">History (22)</h3><div><ul><li class="flex items-center gap-4 border-b border-line py-4 last:border-b-0"><span class="flex-1 text-body-muted">1 Dec 2026</span><span class="flex-1 font-text-default-semibold">7h50m</span><span class="flex-none text-body-muted">−4 min</span></li><li class="flex items-center gap-4 border-b border-line py-4 last:border-b-0"><span class="flex-1 text-body-muted">30 Nov 2026</span><span class="flex-1 font-text-default-semibold">7h54m</span><span class="flex-none text-body-muted">+9 min</span></li></ul><button class="show-more" type="button"><span>Show 12 more</span><span class="contents" data-ds-draw="chevron-down"></span></button></div></div>
@@ -12141,16 +12141,18 @@ document.querySelectorAll('[data-training]').forEach(function (root, nth) {
   }
 
   // ---------- A test's page ----------
-  function info(label, a, b) {
+  function info(label, a, b) { // no small title on screen, as in a bike fit: the value says what it is
     return '<div class="' + PANEL + ' max-sm:flex-[0_0_84%] max-sm:snap-start" data-panel>' +
-      '<h2 class="' + CAPS + '">' + label + '</h2><div class="flex min-w-0 flex-col gap-1"><p class="font-title-4-mobile lg:font-title-4">' + a + '</p>' + (b ? '<p class="font-caption-default">' + b + '</p>' : '') + '</div></div>';
+      '<h2 class="sr-only">' + label + '</h2><div class="flex min-w-0 flex-col gap-1"><p class="font-title-4-mobile lg:font-title-4">' + a + '</p>' + (b ? '<p class="font-caption-default">' + b + '</p>' : '') + '</div></div>';
   }
   // How it was done, where, when and the weight of the day: two to four cards, always filling the row
   function head(t) {
     var w = t.kind === 'vo2' || (t.kind === 'lactate' && t.unit === 'w') ? L.weight(t) : null, due = L.due(t), n = t.stages.length;
     var how = t.kind !== 'sweat' ? [n > 0 && (has(t.stageMin) ? n + ' stages of ' + (t.stageMin === 1 ? '1 minute' : t.stageMin + ' minutes') : n + ' stages')]
       : [has(t.minutes) && (has(t.watts) ? t.minutes + ' minutes at ' + t.watts + ' w' : t.minutes + ' minutes')];
-    var cards = [info('Test', esc(t.test || TYPES[t.kind]), say(how.concat(has(t.temp) && t.temp + ' °C', has(t.humidity) && t.humidity + '% humidity'), ', ')),
+    // The page's title already says the type: with no name of its own ("Step test"), how it was done takes the name's place, or there is no card
+    var facts = how.concat(has(t.temp) && t.temp + ' °C', has(t.humidity) && t.humidity + '% humidity').filter(Boolean), name = t.test && t.test !== TYPES[t.kind] ? esc(t.test) : facts.shift();
+    var cards = [name && info('Test', name, say(facts, ', ')),
       t.place && info('Location', t.uploaded ? '<span translate="no">' + esc(t.place) + '</span>' : esc(t.place), t.city && esc(t.city)),
       info('Date', L.date(t.date), due && !due.over ? 'Test again from ' + due.from : L.ago(t.date)),
       w && info('Weight', w.kg.toFixed(1) + ' kg', w.from === 'report' ? 'On the day of the test' : say(['From your weight history', w.date !== t.date && L.date(w.date)], ', '))].filter(Boolean);
