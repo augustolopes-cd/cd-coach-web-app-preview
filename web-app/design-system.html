@@ -387,7 +387,7 @@
             <div class="coach-box"><textarea rows="1" placeholder="Ask Coach anything" aria-label="Message"></textarea><button class="coach-send" type="button" aria-label="Send"><svg class="block shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5m0 0l-6 6m6-6l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
           </div>
         </div>
-        <p>Messages use the Chat text styles (Typography &gt; Chat): a reading size, 16px on a 28px line. With Serif chat text on (Admin tools &gt; WIP features) they switch to Source Serif 4.</p>
+        <p>Messages use the Chat text styles (Typography &gt; Chat): a reading size, 16px on a 28px line. With Serif chat text on (Admin tools &gt; Experiments) they switch to Source Serif 4.</p>
       </section>
 
       <section class="ds-section" aria-labelledby="ds-chat-blocks">
@@ -474,10 +474,10 @@
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Sidebar</b></span><span class="ds-usage" role="cell"><code>coach-side</code></span><span class="ds-usage" role="cell">New chat and Your memories as rows with an icon, then Recent: the chats, newest first</span><span class="ds-usage" role="cell">Desktop. Phones and tablets get the same in the drawer. New chat is the current row until the first message. The list scrolls under a soft edge at each end.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Unread</b></span><span class="ds-usage" role="cell"><code>coach-dot</code></span><span class="ds-usage" role="cell">The name in Body/M/Semi Bold and an 8px dot in <code>accent-mark</code>; on touch screens and in the drawer, where the “…” is always there, the dot sits to its left</span><span class="ds-usage" role="cell">A chat Coach opened that the rider hasn’t. “Unread” for screen readers. How many there are shows beside Coach in the menu, and on its icon in the tab bar.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Chat menu</b></span><span class="ds-usage" role="cell"><code>coach-more</code> + <code>dropdown</code></span><span class="ds-usage" role="cell">A 28px “…” over the row’s end: Rename, Delete; with Chat groups on also Move to group (its second level opens beside it: the groups, a check on the chat’s own, New group)</span><span class="ds-usage" role="cell">On hover or focus; always there on touch screens. The chat’s title opens the same one; a group’s has Rename and Delete. Phones and tablets: the Chat sheet.</span></div>
-          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Group</b></span><span class="ds-usage" role="cell"><code>coach-group</code></span><span class="ds-usage" role="cell">A 32px head: the name (Body/S/Medium, Text/Muted) with a 16px chevron, the number of chats when closed, “…” on hover · its chats as in Recent · 16px above</span><span class="ds-usage" role="cell">With Chat groups on (Admin tools &gt; WIP features; off by default): the rider’s own groups, From Coach, then Recent (no chevron; New group, a 28px <code>folder-plus</code>, at its right). Off: Recent only. Closed, it still shows the open chat and the unread ones. Base, Standard.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Group</b></span><span class="ds-usage" role="cell"><code>coach-group</code></span><span class="ds-usage" role="cell">A 32px head: the name (Body/S/Medium, Text/Muted) with a 16px chevron, the number of chats when closed, “…” on hover · its chats as in Recent · 16px above</span><span class="ds-usage" role="cell">With Chat groups on (Admin tools &gt; Experiments; off by default): the rider’s own groups, From Coach, then Recent (no chevron; New group, a 28px <code>folder-plus</code>, at its right). Off: Recent only. Closed, it still shows the open chat and the unread ones. Base, Standard.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>From Coach</b></span><span class="ds-usage" role="cell"><code>coach-group</code></span><span class="ds-usage" role="cell">The same group, without “…”</span><span class="ds-usage" role="cell">Automatic: the chats Coach opened (reports, a missed workout, a ride’s note). A new one waits in Recent until it is read. Only Coach’s chats go in.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Dragging</b></span><span class="ds-usage" role="cell"><code>coach-drag</code>, <code>is-over</code></span><span class="ds-usage" role="cell">The chat’s name in a raised row at the pointer; the group under it in Background/Brand Subtle with a 1px Border/Brand line; a dashed New group row over Recent</span><span class="ds-usage" role="cell">With Chat groups on. Mouse only, from 1024px; the menu does the same. A closed group opens after 600ms. Esc cancels. Where it lands, a short wash.</span></div>
-          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Serif text</b></span><span class="ds-usage" role="cell"><code>data-chat-font="serif"</code></span><span class="ds-usage" role="cell">Admin tools &gt; WIP features &gt; Serif chat text</span><span class="ds-usage" role="cell">Switches the messages to the Serif chat styles; remembered per browser.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Serif text</b></span><span class="ds-usage" role="cell"><code>data-chat-font="serif"</code></span><span class="ds-usage" role="cell">Admin tools &gt; Experiments &gt; Serif chat text</span><span class="ds-usage" role="cell">Switches the messages to the Serif chat styles; remembered per browser.</span></div>
         </div>
         <p class="ds-note">Sizes that are the chat's own (the 56px composer and Chats button, the 768px column, the 360px drawer) are allowed: widths, heights and positions may be off the 4px scale. Spacing, colours, radius and type stay on the tokens.</p>
       </section>
@@ -1106,7 +1106,7 @@ tour.value(); tour.end();</code></pre>
           <li><b>Accessibility:</b> <code>aria-busy="true"</code> on what is loading; the parts that wait cannot be used meanwhile (<code>inert</code>), what stays can (the range tabs, Back); the loader is hidden from screen readers; a page announces “Loading” once, sections and cards stay quiet. The workout window says “Loading your ride”.</li>
           <li><b>Errors are another state:</b> the loader never stays up; when loading fails, show the error or the empty state.</li>
           <li><b>Where it is used:</b> a Passport page that opens (large); a chart panel whose range changes (small); in Coach, a chat or Your memories in the thread (large, a whole content area) and the chat list when the page opens (small); the notifications list when the bell opens, its title and Mark all as read staying (small); the weekly recap and the workout window, windows whose title and Close stay (large). Not What’s new or the status update: they arrive ready, when there is something to tell.</li>
-          <li><b>In the prototype:</b> Admin tools &gt; WIP features &gt; Simulate loading shows all of these for a moment, as if the data came from the server. <code>cdSimBusy(el, opts, ms)</code>.</li>
+          <li><b>In the prototype:</b> Admin tools &gt; Example states &gt; Simulate loading shows all of these for a moment, as if the data came from the server. <code>cdSimBusy(el, opts, ms)</code>.</li>
         </ul>
         <p class="ds-note">Work in progress: the loader and the loading states live in tailwind.css for the prototype only, until the design is final.</p>
       </section>
@@ -2331,23 +2331,30 @@ distance.value(); // a number, or null</code></pre>
         <ul class="ds-list">
           <li hidden><b>Device preview:</b> the prototype inside a phone or tablet frame at real sizes, to try the mobile and tablet layouts from any screen. iPhone 18 Pro (402 × 874) and iPad 11″ (820 × 1180), each with Rotate; the frame scales down when the window is smaller. The screen shows the latest iOS / iPadOS Safari around the page (status bar with the Dynamic Island, the floating glass address bar, home indicator), so the page gets the space it really has. Heights are close approximations. Desktop only. The pointer becomes a touch circle over the device, and pressing and dragging scrolls as on a touch screen, with momentum. Admin tools stays in the bottom right corner during the preview, and its choices (theme, profile, language, avatar borders) apply to the page in the frame.</li>
           <li><b>Theme, Profile, Language:</b> the same choices as the account menu, plus the demo profile.</li>
-          <li><b>WIP features:</b> everything still being designed, in a second level:
+          <li><b>Experiments:</b> does it stay or not? Only switches, off by default. Once decided it leaves this list: it becomes part of the app, or is deleted.
+            <ul class="ds-list">
+              <li><b>Side navigation:</b> on desktop (from 1024px), the main navigation in a narrow sidebar with icons, in place of the top menu. Off by default.</li>
+              <li><b>Avatar borders:</b> turns the avatar borders experiment on or off (below).</li>
+              <li><b>Chat groups:</b> the rider’s groups in Coach’s chat list: New group, Move to group, dragging a chat, and From Coach (Chat). Off by default.</li>
+              <li><b>Serif chat text:</b> Coach’s messages in Source Serif 4 (Chat). Off by default.</li>
+            </ul></li>
+          <li><b>WIP features:</b> what is still being designed.
             <ul class="ds-list">
               <li><b>What’s new:</b> its windows (One feature in two versions, Several features, Status update), in a third level.</li>
               <li><b>Get started:</b> its two windows (Tour, Checklist) and Show in the web app (the card on Overview and the button in the header; turning it on starts it over), in a third level.</li>
               <li><b>Onboarding:</b> its eight steps, in a third level.</li>
               <li><b>Workout example:</b> the redesigned ride window (web app pages only).</li>
+              <li><b>Notifications:</b> shows the notifications bell in the header (Notifications). Off by default.</li>
+            </ul></li>
+          <li><b>Example states:</b> how does it look when…? Pages that are done, with other data.
+            <ul class="ds-list">
               <li><b>Lab tests:</b> which reports the rider has uploaded (Full reports, Short reports, Time to test again, No results found), in a third level, to see the pages with less in them. It opens the page it changes.</li>
               <li><b>Upload a lab test:</b> what the app reads in the next report (Everything read, Short report, Unusual values, Nothing read), in a third level. It opens Upload test as if a PDF had just been chosen. A file you choose yourself gets the same example values: the prototype doesn’t read PDFs.</li>
               <li><b>VO2 max scenarios:</b> a page with every state of the VO2 max page. Each one opens the real page in that state, with a bar to go to the next.</li>
-              <li><b>Avatar borders:</b> turns the avatar borders experiment on or off (below).</li>
-              <li><b>Notifications:</b> shows the notifications bell in the header (Notifications). Off by default.</li>
-              <li><b>Simulate loading:</b> shows the loader for a moment wherever data would come from the server: Passport pages and chart ranges, Coach’s chats and chat list, the notifications and the weekly recap (Loading).</li>
-              <li><b>Chat groups:</b> the rider’s groups in Coach’s chat list: New group, Move to group, dragging a chat, and From Coach (Chat). Off by default.</li>
               <li><b>VO2 max question:</b> the question about the estimate, on the VO2 max page. On by default. A refresh asks again, and so does turning it off and on.</li>
-              <li><b>Serif chat text:</b> Coach’s messages in Source Serif 4 (Chat). Off by default.</li>
-            </ul>
-            The switches keep the menu open.</li>
+              <li><b>Simulate loading:</b> shows the loader for a moment wherever data would come from the server: Passport pages and chart ranges, Coach’s chats and chat list, the notifications and the weekly recap (Loading).</li>
+            </ul></li>
+          <li><b>In the three lists:</b> each is a second level. The switches keep the menu open.</li>
           <li><b>Go to Coach DS / Go to web app:</b> moves between the Passport and these pages.</li>
         </ul>
         <p>Built from real components: <code>btn btn-lg btn-secondary btn-icon-end</code> for the button, a Dropdown on desktop (with a <code>switch-sm</code> row) and a Bottom sheet with the same levels on phones (with a <code>switch</code> row).</p>

@@ -1649,28 +1649,35 @@
     }
 
     function label(s) { var o = s.options[s.selectedIndex]; return o ? o.text : ''; }
-    // A second level that is a list of its own instead of a choice of values: Admin tools > WIP features
-    var GROUPS = {}, DEEP = {}; // DEEP: a third level, inside a group (WIP features > What's new, Get started: their windows; Onboarding: its steps)
-    // WIP features: everything still being designed, in one place. What's new (its three windows), the Workout example
-    // (workout.js, web app only: listed where its dialog exists) and the feature switches.
+    // A second level that is a list of its own instead of a choice of values: the three lists of Admin tools
+    var GROUPS = {}, DEEP = {}; // DEEP: a third level, inside a list (WIP features > What's new, Get started: their windows; Onboarding: its steps)
+    // What is in the prototype only, in three lists, each for one question. Something new goes in one of them, and leaves it once decided:
+    // it becomes part of the app, or is deleted.
+    // Experiments: does it stay or not? Only switches, off by default
+    var EXPERIMENTS = { group: 'experiments', label: 'Experiments', items: [
+      { feature: 'side-nav', label: 'Side navigation', wide: true }, { feature: 'avatar-borders', label: 'Avatar borders' },
+      { feature: 'chat-groups', label: 'Chat groups' }, { feature: 'chat-serif', label: 'Serif chat text' }
+    ] };
+    // WIP features: what is still being designed. The Workout example is in the web app only: listed where its dialog exists (workout.js)
     var WIP = { group: 'wip', label: 'WIP features', items: [
       { deep: 'whats-new', label: 'What\u2019s new', items: [{ open: 'whats-new-modal', label: 'One feature (version 1)' }, { open: 'whats-new-modal-2', label: 'One feature (version 2)' },
         { open: 'whats-new-tour', label: 'Several features' }, { open: 'status-modal', label: 'Status update' }] },
       { deep: 'get-started', label: 'Get started', items: [{ open: 'get-started-tour', label: 'Tour' }, { open: 'get-started-list', label: 'Checklist' },
-        { divider: true }, { feature: 'get-started', label: 'Show in the web app' }] }
-    ].concat(document.getElementById('workout-modal') ? [{ open: 'workout-modal', label: 'Workout example' }] : [], [
+        { divider: true }, { feature: 'get-started', label: 'Show in the web app' }] },
       { deep: 'onboarding', label: 'Onboarding', items: ['Connect', 'Your profile', 'Your baseline', 'Your target', 'Your riding style', 'Your physical needs', 'Your training week', 'Your training plan'].map(function (l, i) {
         return { href: (window.__cdRouter ? '#onboarding/' : 'onboarding.html#') + (i + 1), n: i + 1, label: l };
       }) }
-    ], window.cdLab && !window.CD_P ? [
+    ].concat(document.getElementById('workout-modal') ? [{ open: 'workout-modal', label: 'Workout example' }] : [], [
+      { feature: 'notifications', label: 'Notifications' }
+    ]) };
+    // Example states: how does it look when…? Pages that are done, with other data
+    var STATES = { group: 'states', label: 'Example states', items: (window.cdLab && !window.CD_P ? [
       { deep: 'lab', label: 'Lab tests', items: Object.keys(window.cdLab.sets).map(function (k) { return { pick: k, label: window.cdLab.sets[k].label }; }) }, // which reports the rider has (lab-data.js)
       { deep: 'lab-read', label: 'Upload a lab test', items: Object.keys(window.cdLab.cases).map(function (k) { return { pick: k, label: window.cdLab.cases[k] }; }) } // what is read in the next one: opens Upload test with an example file
-    ] : [], window.cdVo2 && window.cdVo2.has() ? [
+    ] : []).concat(window.cdVo2 && window.cdVo2.has() ? [
       { href: window.__cdRouter ? '#vo2-scenarios' : 'vo2-scenarios.html', label: 'VO2 max scenarios' } // its page in each state (vo2-scenarios.js)
     ] : [], [
-      { divider: true },
-      { feature: 'side-nav', label: 'Side navigation', wide: true }, { feature: 'avatar-borders', label: 'Avatar borders' }, { feature: 'notifications', label: 'Notifications' }, { feature: 'loading', label: 'Simulate loading' },
-      { feature: 'chat-groups', label: 'Chat groups' }, { feature: 'chat-serif', label: 'Serif chat text' }, { feature: 'vo2-ask', label: 'VO2 max question' }
+      { feature: 'vo2-ask', label: 'VO2 max question' }, { feature: 'loading', label: 'Simulate loading' }
     ]) };
     // A group's entries: a divider, a third level, a link, a dialog to open or a feature switch (the menu stays open when it is used)
     function groupItems(key, cls, role, sheet, list) {
@@ -1718,7 +1725,7 @@
       s.dispatchEvent(new Event('change'));
       sync();
     }
-    // Feature switches in Admin tools > WIP features: the avatar borders experiment, Notifications and Simulate loading
+    // The switches of Admin tools' three lists
     function featureOn(f) {
       if (f === 'loading') return root.dataset.simLoading === 'on';
       if (f === 'chat-groups') return root.dataset.chatGroups === 'on';
@@ -1964,7 +1971,7 @@
     ];
     if (account) dropdown(account, 'account-menu', 'account-menu', ACCOUNT);
 
-    // Side navigation (Admin tools > WIP features, off by default): from 1024px, a narrow rail on the left in place of the top
+    // Side navigation (Admin tools > Experiments, off by default): from 1024px, a narrow rail on the left in place of the top
     // menu, and the page in a panel with a frame around it (prototype.css). The logo mark, the sections, then Get started and the
     // bell when they are on, and the avatar, which opens the account menu (the name and FTP on top, since the rail has no room for
     // them). Every icon has a tooltip. Not in the Design System pages or the onboarding; phones and tablets keep the header and
@@ -2036,7 +2043,7 @@
     admin.innerHTML = 'Admin tools ' + CD_ICON('settings');
     document.body.appendChild(admin);
     dropdown(admin, 'admin-menu', 'admin-menu', [
-      WIP, { divider: true },
+      EXPERIMENTS, WIP, STATES, { divider: true },
       { select: 'theme' }, { select: 'profile' }, { select: 'language' }, { divider: true },
       { href: DS_HREF, label: 'Go to Coach DS', cls: 'app-only' }, { href: APP_HREF, label: 'Go to web app', cls: 'ds-only' }
     ]);
@@ -2090,7 +2097,7 @@
         if (row.tagName === 'A' || row.hasAttribute('data-logout')) { closeModal(d); return; }
         if (row.dataset.feature) { toggleFeature(row.dataset.feature); return; }
         if (row.dataset.openDialog) { closeModal(d); cdOpenDialog(document.getElementById(row.dataset.openDialog), d.cdOpener); return; }
-        if (row.dataset.group) { group(row.dataset.group); return; } // a list of its own (WIP features), not a choice
+        if (row.dataset.group) { group(row.dataset.group); return; } // a list of its own (Experiments, WIP features, Example states), not a choice
         if (row.dataset.deep) { // a third level (WIP features > What's new, Onboarding): Back goes to the second
           deepIn = groupIn;
           subLevel.querySelector('.sheet-title').textContent = DEEP[row.dataset.deep].label;
@@ -2115,7 +2122,7 @@
       { href: APP_HREF, label: 'Profile' }, { open: 'get-started-list', label: 'Get started', cls: 'gs-only' }, { select: 'theme' }, { select: 'language' }, { divider: true }, { logout: true }
     ], '<h2 class="sheet-title">Account</h2>' + (account ? '<div class="sheet-who">' + account.querySelector('.account-name').innerHTML + '</div>' : ''));
     var adminSheet = sheetMenu('admin-sheet', 'Admin tools', [
-      WIP, { divider: true },
+      EXPERIMENTS, WIP, STATES, { divider: true },
       { select: 'theme' }, { select: 'profile' }, { select: 'language' }, { divider: true },
       { href: DS_HREF, label: 'Go to Coach DS', cls: 'app-only' }, { href: APP_HREF, label: 'Go to web app', cls: 'ds-only' }
     ], '<h2 class="sheet-title">Admin tools</h2>');

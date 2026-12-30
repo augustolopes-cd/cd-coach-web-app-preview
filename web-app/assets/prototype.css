@@ -1674,7 +1674,7 @@
   .drawer .coach-chat { padding-right: --spacing(10); }
   .drawer .coach-dot { right: --spacing(10); }
   .drawer .is-unread .coach-chat { padding-right: --spacing(14); }
-  /* Groups of chats (Admin tools > WIP features > Chat groups, off by default; coach.js): a small name with a chevron that
+  /* Groups of chats (Admin tools > Experiments > Chat groups, off by default; coach.js): a small name with a chevron that
      opens and closes it, the number of chats while it is closed, and a "…" for its menu on hover. Then its chats, a "…"
      each. Recent is the last one, with New group at its right. Closed, a group still shows the open chat and the unread
      ones. With the switch off the list is .coach-recent, above. */
@@ -2764,7 +2764,7 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 @media (hover: hover) { .show-more:hover { color: var(--color-body); } }
 @media (prefers-reduced-motion: reduce) { .dt-more, .show-more > svg { transition: none; } }
 
-/* ================= Side navigation (Admin tools > WIP features, off by default; app.js) =================
+/* ================= Side navigation (Admin tools > Experiments, off by default; app.js) =================
    From 1024px: a narrow rail with icons in place of the top menu, and the page in a panel with a frame around it. In the Passport,
    Coach and Events their sidebar is on the frame, beside the rail. <html data-nav="side"> turns it on. Below 1024px nothing
    changes: the header and the tab bar stay. */

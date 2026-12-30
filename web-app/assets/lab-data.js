@@ -27,7 +27,7 @@
 //
 // window.cdLab: get, docs, tests, readable, latest, series, previous, weight, perKg, due, limits, offered, usable, zoneRows, sodium,
 // sodiumLost, sweatLost, liters, vo2Example, band, drink, change, check, date, month, ago, today · add, save, keep: what the rider uploads
-// (event "cd-lab") · set, sets, cases, picked, show (Admin tools > WIP features > Lab tests and Upload a lab test)
+// (event "cd-lab") · set, sets, cases, picked, show (Admin tools > Example states > Lab tests and Upload a lab test)
 (function () {
   var P = window.CD_P, PROFILE = window.CD_PROFILE || 'augusto', TODAY = '2026-11-23'; // the same "today" as the detail pages
 
@@ -59,7 +59,7 @@
         { name: 'Recovery', at: [null, 154], hr: [null, 124] }, { name: 'Endurance', at: [155, 192], hr: [125, 141] }, { name: 'Tempo', at: [193, 224], hr: [142, 158] },
         { name: 'Threshold', at: [225, 246], hr: [159, 170] }, { name: 'VO2 max', at: [247, null], hr: [171, null] }]
     },
-    // ---------- Examples of other reports (Admin tools > WIP features > Lab tests) ----------
+    // ---------- Examples of other reports (Admin tools > Example states > Lab tests) ----------
     // Heart rate only, six zones, no stages, no place
     'lactate-heart': {
       kind: 'lactate', date: '2026-10-18', doc: 'Lactate-Report-18-10-2026.pdf', test: 'Step test', lt1: { hr: 142 }, lt2: { hr: 171 },
@@ -93,7 +93,7 @@
     old: { ids: ['lactate-june', 'sweat', 'lactate-april'], label: 'Time to test again', go: ['lab-test', 'lactate-june'] },
     none: { ids: ['no-results', 'lactate', 'sweat', 'lactate-april'], label: 'No results found', go: ['documents'] }
   }, set = 'full';
-  // What the app finds in the next PDF (Admin tools > WIP features > Upload a lab test; the examples are in lab-check.js)
+  // What the app finds in the next PDF (Admin tools > Example states > Upload a lab test; the examples are in lab-check.js)
   var CASES = { all: 'Everything read', some: 'Short report', odd: 'Unusual values', empty: 'Nothing read' }, read = 'all';
   try {
     var kept = sessionStorage.getItem('cd-lab-reports'), next = sessionStorage.getItem('cd-lab-read');

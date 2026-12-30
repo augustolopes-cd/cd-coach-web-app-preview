@@ -4,7 +4,7 @@
 // numbers its page shows, from the same rules (vo2.js, state(id)), so they can't fall behind. A click opens the real page in
 // that state, at its own address: #detail/vo2/<id> (detail.html?m=vo2&case=<id>). There a bar says which one it is, goes to
 // the one before and the next, and back to them all. The state stays on in the other pages too (the card on Fitness) until the
-// bar is closed. Admin tools > WIP features > VO2 max scenarios.
+// bar is closed. Admin tools > Example states > VO2 max scenarios.
 // A new one: its values in vo2.js (estimates, example), its words here, and in locales/prototype.
 // Loaded before app.js and detail.js, so the state is chosen before anything is drawn.
 (function () {

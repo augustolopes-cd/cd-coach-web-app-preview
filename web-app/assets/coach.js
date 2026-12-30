@@ -4,7 +4,7 @@
 // The list: New chat and Your memories, then Recent, with a dot on the chats Coach opened that are not read and a "…" on
 // each (Rename, Delete). How many are new is on Coach in the navigation too (app.js).
 // Your memories is a page of its own (#coach/memories), opened from the sidebar and the drawer.
-// Groups of chats: a prototype switch, off by default (Admin tools > WIP features > Chat groups). On, the list has the
+// Groups of chats: a prototype switch, off by default (Admin tools > Experiments > Chat groups). On, the list has the
 // rider's groups and From Coach over Recent, and a chat moves by dragging it or from its menu.
 // Prototype: the answers are written in advance. Starters and follow-up suggestions have real answers; anything else
 // gets a short reply that says so. A new user (no rides yet) gets the empty-profile answer.
@@ -327,7 +327,7 @@
 
   var isUnread = function (c) { return cdNewChats.has(c.id); }; // profiles.js: also the count in the navigation
 
-  // ---------- Groups of chats (Admin tools > WIP features > Chat groups; off by default) ----------
+  // ---------- Groups of chats (Admin tools > Experiments > Chat groups; off by default) ----------
   // The rider's own groups (made, renamed, deleted; a chat goes in by dragging it or from its menu), then "From Coach",
   // then Recent with the rest. From Coach is automatic: the chats Coach opened (reports, a missed workout, a ride's
   // note). A new one waits in Recent with a dot until it is read, and goes in when the rider leaves it. A place the
@@ -645,7 +645,7 @@
       card.after(el.firstChild);
     }, 1200);
   }
-  // Reading font (prototype experiment, Admin tools > WIP features > Serif chat text; it was at the bottom of the chat
+  // Reading font (prototype experiment, Admin tools > Experiments > Serif chat text; it was at the bottom of the chat
   // list): the chat text in a serif (Source Serif 4) or the app's sans. Saved per browser (app.js sets it).
   function closeDrawer() { var s = document.getElementById('coach-drawer'); if (s && s.open) window.cdCloseDialog(s); }
   // A tap on the strip of screen beside the drawer closes it (the drawer box runs 32px under the strip, for its corners)
@@ -1117,7 +1117,7 @@
     if (window.cdDeleted) cdDeleted.announce('Memory deleted.');
   }
 
-  // Admin tools > WIP features > Chat groups (app.js): the list is drawn again, with or without them
+  // Admin tools > Experiments > Chat groups (app.js): the list is drawn again, with or without them
   window.addEventListener('cd-chat-groups', function () { closeMenu(); renderList(); });
 
   // The multi-page prototype routes coach.html#<chat> itself; the artifact's router calls __coachRender

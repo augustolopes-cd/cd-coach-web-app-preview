@@ -13,7 +13,7 @@
 // saved there, a VO2 max test leaves the rider on that page, with the new number.
 //
 // PROTOTYPE: THE PDF ISN'T READ. The values are examples, whatever the file; its name only gives the type (sweat, suor: a
-// sweat test; VO2: a VO2 max test; anything else: lactate). Which example: Admin tools > WIP features > Upload a lab test.
+// sweat test; VO2: a VO2 max test; anything else: lactate). Which example: Admin tools > Example states > Upload a lab test.
 // window.cdLabCheck: is(upload type, file name), open(report id, opener), example()
 (function () {
   var L = window.cdLab, up = document.getElementById('upload-modal'), ROUTER = !!window.__cdRouter;
@@ -436,7 +436,7 @@
     var go = next; next = null;
     if (go) open(go, up.cdOpener, vo2Page);
   });
-  // Admin tools > WIP features > Upload a lab test: Upload test opens as if this file had just been chosen
+  // Admin tools > Example states > Upload a lab test: Upload test opens as if this file had just been chosen
   function example() {
     if (ROUTER) location.hash = '#lab-tests';
     setTimeout(function () {
