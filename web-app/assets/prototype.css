@@ -2922,7 +2922,7 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 .pf-row-end { flex: none; > .btn-ghost { margin-inline: calc(var(--spacing) * -4); } }
 .pf-gives { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; @apply font-text-small; color: var(--color-body-muted); }
 /* Profile in a modal (Admin tools > Experiments): always the same size, so nothing moves from one section to another. The list
-   stays and the content scrolls. The look is the other modals' own (the modal recipe: fill, shadow, X 24px from the corner), and
+   stays and the content scrolls. The look is the other modals' own (the modal recipe: fill, shadow), but for a lower header, and
    the cards in it are the workout window's: Background/Raised */
 @media (width >= 1024px) {
   .modal.pf-dialog { width: min(1080px, calc(100% - 64px)); max-width: none; height: min(800px, calc(100dvh - 64px)); max-height: none; padding: 0; gap: 0; overflow: hidden; }
@@ -2930,7 +2930,7 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 }
 .pf-dialog .card { background-color: var(--color-surface-raised); }
 .pf-dialog .card .btn-secondary { @variant dark { --btn-shadow: inset 0 0 0 1px var(--color-line-strong), var(--shadow-card); } } /* an edge, as in the race window: in Dark its fill is the card's */
-.pf-dialog-head { display: flex; flex: none; align-items: center; gap: --spacing(4); padding: --spacing(6); border-bottom: 1px solid var(--color-line); }
+.pf-dialog-head { display: flex; flex: none; align-items: center; gap: --spacing(4); padding: --spacing(3) --spacing(3) --spacing(3) --spacing(6); border-bottom: 1px solid var(--color-line); } /* a low header, 64px with a 16px title, as Your memories */
 .pf-dialog-cols { display: grid; flex: 1 1 0; min-height: 0; grid-template-columns: 248px minmax(0, 1fr); }
 .pf-dialog-side { padding: --spacing(4) --spacing(3); border-right: 1px solid var(--color-line); overflow-y: auto; .side-tab-icon { display: block; } }
 .pf-dialog-main { display: flex; flex-direction: column; gap: --spacing(6); min-height: 0; padding: --spacing(6); overflow-y: auto; overscroll-behavior: contain; > h3 { flex: none; outline: none; } > .pf-content { flex: 1 0 auto; } :is(.pf-who, .pf-body) { max-width: none; } }

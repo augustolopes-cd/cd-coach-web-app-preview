@@ -424,7 +424,7 @@
     modal = document.createElement('dialog');
     modal.className = 'modal pf-dialog';
     modal.setAttribute('aria-labelledby', 'pf-dialog-title');
-    modal.innerHTML = '<div class="pf-dialog-head"><h2 class="heading-l" id="pf-dialog-title">Profile</h2><button class="icon-btn modal-close ml-auto" type="button" data-close aria-label="Close">' + CD_ICON('close', 'text-body-subtle') + '</button></div>' +
+    modal.innerHTML = '<div class="pf-dialog-head"><h2 class="font-text-large-semibold" id="pf-dialog-title">Profile</h2><button class="icon-btn modal-close ml-auto" type="button" data-close aria-label="Close">' + CD_ICON('close', 'text-body-subtle') + '</button></div>' +
       '<div class="pf-dialog-cols"><nav class="pf-dialog-side" aria-label="Settings sections"><ul class="sidebar-list">' + SECTIONS.map(function (s) {
         return '<li><button class="tab" type="button" data-section="' + s[0] + '">' + CD_ICON(s[2], 'side-tab-icon') + s[1] + '</button></li>';
       }).join('') + '</ul></nav><div class="pf-dialog-main"><h3 class="font-title-3-mobile lg:font-title-3" tabindex="-1" data-pf-title></h3></div></div>';
