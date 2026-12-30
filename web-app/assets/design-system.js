@@ -53,6 +53,9 @@
     'card-inner': ['Effect/Card Inner', 'Inner highlight of the Card Style shadow (shadow-card).'],
     'avatar-ring-from': ['Avatar/Ring/Start', 'Squircle avatar border: gradient start.'],
     'avatar-ring-to': ['Avatar/Ring/End', 'Squircle avatar border: gradient end.'],
+    'medal-gold': ['Medal/Gold', 'The first, of all or of the age group.'], 'medal-silver': ['Medal/Silver', 'The second.'], 'medal-bronze': ['Medal/Bronze', 'The third.'],
+    'medal-mtb': ['Medal/MTB', 'A mountain bike race: its pin changes with the theme, a medal doesn\u2019t.'],
+    'medal-ultra': ['Medal/Ultra Distance', 'An ultra distance race: the same red in both themes.'],
     'podium-gold': ['Prototype/Avatar Podium/Star', 'Podium border star.'],
     'podium-gold-from': ['Prototype/Avatar Podium/Laurel Start', 'Podium border laurel gradient.'],
     'podium-gold-to': ['Prototype/Avatar Podium/Laurel End', 'Podium border laurel gradient.'],
@@ -62,14 +65,15 @@
     'ring-zone-5': ['Prototype/Avatar Zones/5', 'Zones border arc 5.'], 'ring-zone-6': ['Prototype/Avatar Zones/6', 'Zones border arc 6.'],
     'ring-zone-7': ['Prototype/Avatar Zones/7', 'Zones border arc 7.']
   };
-  var GROUPS = ['Background', 'Text', 'Border', 'Action', 'Status', 'Brand', 'Chart', 'Avatar', 'Effect'];
+  var GROUPS = ['Background', 'Text', 'Border', 'Action', 'Status', 'Brand', 'Chart', 'Avatar', 'Medal', 'Effect'];
   var GROUP_NOTE = { // Prototype/* tokens are not in Colors: they show on the Prototype only page
 
     Brand: 'Constant in Light and Dark. Brand identity only, not for interface states.',
     Chart: 'Graph colours. Zones always pair the colour with a label.',
-    Avatar: 'The Squircle avatar border. Same in Light and Dark.'
+    Avatar: 'The Squircle avatar border. Same in Light and Dark.',
+    Medal: 'A medal\u2019s base colour in Racing: its lights and shades are mixed from it. Same in Light and Dark. Not in the app\u2019s theme yet.'
   };
-  var PREFIX = { Background: 'bg-', Text: 'text-', Border: 'border-', Action: 'bg-', Status: 'text-', Brand: 'bg-', Chart: 'bg-', Avatar: 'stroke-', Effect: 'bg-' };
+  var PREFIX = { Background: 'bg-', Text: 'text-', Border: 'border-', Action: 'bg-', Status: 'text-', Brand: 'bg-', Chart: 'bg-', Avatar: 'stroke-', Medal: 'bg-', Effect: 'bg-' };
 
   // Light values come from the theme layer (:root), Dark values from :root[data-theme="dark"]
   function themeColors() {
@@ -384,7 +388,14 @@
   }
   window.addEventListener('resize', renderCurve);
 
-  window.__dsRender = function () { render(); renderType(); renderLayout(); renderDropdown(); renderBall(); renderCurve(); };
+  // ---------- Medals (racing.js): data-ds-medal is the category or the metal, data-years its editions ----------
+  function renderMedals() {
+    document.querySelectorAll('[data-ds-medal]:empty').forEach(function (el) {
+      if (window.cdMedal) el.innerHTML = window.cdMedal({ name: 'Algarve Granfondo', km: 130, climb: 2000, metal: el.dataset.dsMedal, years: el.dataset.years.split(' '), climbs: [[0, .06], [.14, .22], [.22, .12], [.46, .98], [.56, .42], [.66, .74], [.79, .2], [.88, .28], [1, .06]] });
+    });
+  }
+
+  window.__dsRender = function () { render(); renderType(); renderLayout(); renderDropdown(); renderBall(); renderCurve(); renderMedals(); };
 
   // Static site: design-system.html switches its views on the hash (the artifact's router does this itself)
   if (!window.__cdRouter && document.querySelector('[data-view^="ds-"]')) {

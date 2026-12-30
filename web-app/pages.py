@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 START = ('icons', 'profiles', 'locales', 'i18n')  # every page, first
 # The rest, in the order of artifact.html (each one finds what it needs already loaded)
 ORDER = ('delete', 'lab-data', 'zones', 'number-field', 'calendar', 'select', 'onboarding', 'workout', 'vo2', 'vo2-scenarios', 'app', 'power-profile', 'detail',
-         'marble', 'training', 'bike-fit', 'lab-tests', 'lab-check', 'documents', 'events-data', 'events', 'profile', 'design-system', 'coach')
+         'marble', 'training', 'bike-fit', 'lab-tests', 'lab-check', 'documents', 'racing', 'events-data', 'events', 'profile', 'design-system', 'coach')
 COACH_DIALOGS = ('coach-detail-modal', 'coach-drawer', 'coach-chat-sheet', 'coach-delete-modal', 'coach-rename-modal')
 
 # page: view in artifact.html, title, tab in the header, link in the sidebar, modals, scripts
@@ -30,8 +30,10 @@ PAGES = {
     'ftp.html': ('ftp', 'Passport · Fitness', 'you', 'ftp', (), ('vo2', 'app', 'marble', 'training')),
     'power-profile.html': ('power-profile', 'Passport · Power', 'you', 'power-profile', ('avatar-sheet', 'archetype-modal'),
                            ('delete', 'lab-data', 'zones', 'vo2', 'app', 'power-profile')),
-    'body-composition.html': ('body-composition', 'Passport · Body composition', 'you', 'body-composition', ('upload-modal',),
+    'body-composition.html': ('body-composition', 'Passport · Body', 'you', 'body-composition', ('upload-modal',),
                               ('app', 'lab-data', 'lab-tests', 'documents', 'delete')),
+    'racing.html': ('racing', 'Passport · Racing', 'you', 'racing', (), ('lab-data', 'select', 'app', 'racing')),
+    'race.html': ('race', 'Passport · Racing', 'you', 'racing', (), ('lab-data', 'app', 'racing')),
     'energy.html': ('energy', 'Passport · Energy &amp; sleep', 'you', 'energy', (), ('app',)),
     'detail.html': ('detail', 'Passport · Details', 'you', None, ('upload-modal',), ('delete', 'lab-data', 'number-field', 'calendar', 'select', 'vo2', 'vo2-scenarios', 'app', 'detail', 'lab-check')),
     'vo2-scenarios.html': ('vo2-scenarios', 'VO2 max scenarios', 'you', 'ftp', (), ('vo2', 'vo2-scenarios', 'app')),  # prototype only
@@ -48,13 +50,13 @@ PAGES = {
     'coach.html': ('coach', 'Coach', 'coach', None, COACH_DIALOGS,
                    ('delete', 'lab-data', 'zones', 'number-field', 'calendar', 'select', 'workout', 'vo2', 'app', 'detail', 'marble', 'coach')),
     'design-system.html': ('ds-', 'Introduction · Design System', None, None, ('avatar-sheet', 'ds-demo-modal', 'archetype-modal'),
-                           ('delete', 'number-field', 'calendar', 'select', 'lab-data', 'app', 'lab-tests', 'marble', 'training', 'design-system')),
+                           ('delete', 'number-field', 'calendar', 'select', 'lab-data', 'app', 'lab-tests', 'marble', 'training', 'racing', 'design-system')),
 }
 # data-app of each view; Profile's pages are 'app' too, with data-area="profile" for its own sidebar
 APP = {'overview': 'overview', 'calendar': 'calendar', 'events': 'events', 'onboarding': 'onboarding', 'coach': 'coach', 'ds-': 'ds', 'profile': 'profile'}
 SIDEBARS = {'profile': ('      <div class="sidebar profile-side">', '      </div>'), 'app': ('      <div class="sidebar app-only">', '      </div>'), 'ds': ('      <nav class="contents lg:block ds-only"', '      </nav>'),
             'coach': ('      <div class="coach-only coach-side">', '      </div>')}
-PARAM = {'detail': 'm', 'bike-fit-detail': 'fit', 'lab-test': 'test'}  # pages that show one of several
+PARAM = {'detail': 'm', 'bike-fit-detail': 'fit', 'lab-test': 'test', 'race': 'race'}  # pages that show one of several
 
 HEAD = '''<!doctype html>
 <html lang="en" data-app="%s">
@@ -99,7 +101,7 @@ def link(href, page):
     key, _, rest = href[1:].partition('/')
     if key.startswith('ds-') or key == 'design-system':
         return href if page == 'design-system.html' else 'design-system.html' + href
-    if key in ('coach', 'onboarding', 'events', 'profile'):
+    if key in ('coach', 'onboarding', 'events', 'profile', 'racing'):
         if rest and page == key + '.html':
             return '#' + rest
         return key + '.html' + ('#' + rest if rest else '')

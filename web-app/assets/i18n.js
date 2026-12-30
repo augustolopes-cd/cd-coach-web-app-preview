@@ -59,7 +59,8 @@
     ['.coach, .coach-side, #coach-drawer, .coach-menu, #coach-chat-sheet', ['coach', 'memories']],
     ['.onb, .cal-pop, .cal-sheet', ['goalStep', 'onboarding', 'connectStep', 'profileStep', 'baselineStep', 'ridingStyleStep', 'physicalStep', 'trainingWeekStep', 'planStep', 'days']],
     ['.notif-menu, .notif-sheet', ['notifications', 'wip']],
-    ['.sidebar', ['sidebar']], // Lab tests is shorter here ("Testes de lab"): its tag is on the same line
+    ['[data-view="racing"], [data-view="race"]', ['racing', 'races']], // the rider's races
+    ['.sidebar', ['sidebar', 'racing']], // Lab tests is shorter here ("Testes de lab"): its tag is on the same line
     ['.races [data-tabs]', ['events']], // All, the events ("Todos"); in Category, the categories ("Todas")
     ['.races, .race-modal', ['races', 'events']],
     ['.recap-modal', ['notifications', 'wip', 'activityModal', 'coach']] // the weekly recap is built from the ride window's parts

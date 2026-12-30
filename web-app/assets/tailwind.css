@@ -247,6 +247,18 @@ a[data-card]:active .icon-btn[aria-hidden="true"] { background-color: color-mix(
 @keyframes spinner { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
 
+/* ---------- Medals (Passport > Racing > Palmarès) ----------
+ * Final, asked of the developers: the theme has no gold, silver or bronze. A medal's base colour; its lights and shades are
+ * mixed from it (.medal in prototype.css). A medal without one of the three has its category's colour, as its pin in Events;
+ * mountain bike's and ultra distance's pins change with the theme, so their medals have a colour of their own. Same in Light and Dark. */
+@theme static {
+  --color-medal-gold: #d9a227;
+  --color-medal-silver: #a9b0bd;
+  --color-medal-bronze: #b8763f;
+  --color-medal-mtb: #4a5165;
+  --color-medal-ultra: #d91b32;
+}
+
 /* ---------- Prototype only (not for the theme) ----------
  * Avatar borders (Figma: Interactions / Avatar borders) are an experiment that is not planned for the app.
  * Same in Light and Dark. */

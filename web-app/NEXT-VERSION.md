@@ -50,6 +50,19 @@ then this file starts empty again.
   sentence case, as all the app's texts.
 - New icon: help (Design System > Icons).
 
+**Racing (new page, Beta)**
+- Passport > Racing, the last of the first group in the sidebar, under Body, with a Beta tag: the rider's races, indoor and outdoor, a season (a year) at a
+  time. The season is chosen in the title's row. In Portuguese: Provas, Época.
+- Results: the season's totals, then a card a race, by month, or a list; the choice is remembered. All, Indoor or Outdoor choose which races,
+  and the totals change with them: a virtual podium and one on the road are never added up. Each race has the icon and the colour it has in Events. Indoor leads with the position,
+  outdoor with the time. A podium has the trophy.
+- Palmarès: a medal for each outdoor race finished, over the whole career, with its name, how far, its climbs, and a year on the rim for each edition. It has the
+  category's colour; gold, silver and bronze only for the first three, of all or of the age group.
+- A race has a page of its own: its facts, the result and the rider's effort and, outdoor, the medal and the other editions.
+- With no races, the page offers to connect MyWhooshInfo.
+- Body composition is now called Body (Corpo), in the sidebar and as the page's title.
+- Design System: Race > Medal, the medals' colours in Colors, Tabs > Views of a page, and the trophy in Icons.
+
 **Fixes**
 - Upload document and Upload scan: cancelling the choice of a file closed the whole window. Now only the file picker closes. The same for Change photo
   in the Profile window.
@@ -75,6 +88,12 @@ then this file starts empty again.
   with the switch off, on phones and on tablets, nothing changes.
 
 **For the developer's notes**
+- Racing (`assets/racing.js`, `#racing`, `#racing/palmares`, `#race/<day>`): the events, routes, days, towns, distances and climbing are real, except Tavira's climbing,
+  which is not published. The rider's results, how many raced and the shape of the climbs on the medals are examples: in the app the shape comes from the
+  ride. Only Augusto's profile has races. The season is the calendar year.
+- Racing's names for a result are the app's own (`activityModal.race`), but in Portuguese Race result is "Resultado da prova" here and "Resultado da corrida" in the
+  app: the rest of the app says "prova". The app also has "Go to Body composition" (`passport.bodyScan.empty.metricCta`), with the page's old name.
+- Five colours to add to the theme: `--color-medal-*` (gold, silver, bronze, MTB, ultra distance), in `tailwind.css`.
 - The 600ms on the pages are the prototype's (`openPage` in `app.js`, `OPEN_MS`): in the app, the loader stays while the data arrives. The place of
   the loader is `pageSpot`. The loader's design is still a work in progress (Design System > Loading).
 - Profile (`assets/profile.js`): the personal details, critical power, W', dates, connected apps and answers are examples. A change is kept for the browser tab and

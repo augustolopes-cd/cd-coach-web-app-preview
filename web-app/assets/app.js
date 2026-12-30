@@ -210,7 +210,7 @@
   });
 
   // Passport sidebar (desktop): an icon before each name, so a section is found by its shape. Phones keep the names alone.
-  var SIDE_ICONS = { you: 'person', 'power-profile': 'bolt', ftp: 'trend', 'body-composition': 'scale', energy: 'sleep', 'bike-fit': 'bike', 'lab-tests': 'flask', documents: 'document' };
+  var SIDE_ICONS = { you: 'person', 'power-profile': 'bolt', ftp: 'trend', 'body-composition': 'scale', racing: 'trophy', energy: 'sleep', 'bike-fit': 'bike', 'lab-tests': 'flask', documents: 'document' };
   document.querySelectorAll('[data-sidebar] li > .tab').forEach(function (a) {
     var icon = SIDE_ICONS[(a.getAttribute('href') || '').replace(/^#|\.html.*$/g, '')];
     if (icon) a.insertAdjacentHTML('afterbegin', CD_ICON(icon, 'side-tab-icon'));
