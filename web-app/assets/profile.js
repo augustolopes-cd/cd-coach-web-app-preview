@@ -9,6 +9,7 @@
 (function () {
   var view = document.querySelector('[data-view="profile"]'), nav = document.querySelector('[data-profile-nav]');
   if (!view || !nav) return;
+  var box = view.querySelector('[data-profile-content]'), modal = null; // what each section draws: in the page, or in the modal
   var root = document.documentElement, router = window.__cdRouter, WHO = window.CD_PROFILE || 'augusto', KEY = 'cd-profile-page';
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var pt = function () { return !!window.cdI18n && window.cdI18n.lang() === 'pt'; };
@@ -230,7 +231,7 @@
       '<p class="font-text-default text-body-muted">' + text + '</p><div class="flex justify-end gap-2"><button class="btn btn-lg btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-lg btn-delete" type="button" data-coach-del-confirm data-pf-yes>' + yes + '</button></div>';
     document.body.appendChild(d);
     d.querySelector('[data-pf-yes]').addEventListener('click', function () { sure = true; window.cdCloseDialog(d); });
-    d.addEventListener('close', function () { if (sure) { then(); keep(); draw(); view.querySelector('h1').focus({ preventScroll: true }); } setTimeout(function () { d.remove(); }, 0); });
+    d.addEventListener('close', function () { if (sure) { then(); keep(); draw(); heading().focus({ preventScroll: true }); } setTimeout(function () { d.remove(); }, 0); });
     window.cdOpenDialog(d, opener);
   }
   var radios = function (name, title, list, value, type) {
@@ -317,19 +318,20 @@
         fields: [{ k: 'sure', label: 'Type DELETE to confirm.', error: 'Type DELETE to confirm.' }], ready: function (d) { d.querySelector('[type="submit"]').className = 'btn btn-lg btn-delete'; },
         check: function (v) { return v.sure === 'DELETE' ? [] : ['sure']; }, done: function () {} }, b);
     },
-    connect: function (b, id) { S.apps.push(id); keep(); draw(); view.querySelector('h1').focus({ preventScroll: true }); say('Connected'); },
+    connect: function (b, id) { S.apps.push(id); keep(); draw(); heading().focus({ preventScroll: true }); say('Connected'); },
     disconnect: function (b, id) { var a = APPS.filter(function (x) { return x.id === id; })[0], i = a.ask.indexOf('?') + 1; ask(a.ask.slice(0, i), a.ask.slice(i + 1), 'Disconnect', b, function () { S.apps = S.apps.filter(function (x) { return x !== id; }); }); },
     link: function (b, id) { S[id] = true; keep(); draw('unlink:' + id); say('Connected'); },
     unlink: function (b, id) { var n = id === 'google' ? 'Google' : 'Apple'; ask('Unlink ' + n + '?', 'You will no longer be able to sign in with ' + n + '.', 'Unlink account', b, function () { S[id] = false; }); },
     'calendar-on': function () { S.calendar = true; keep(); draw('copy'); },
     'calendar-off': function (b) { ask('Turn off the calendar subscription?', 'Calendars subscribed to it will stop updating.', 'Turn off', b, function () { S.calendar = false; }); },
-    copy: function (b) { var i = view.querySelector('#pf-cal'); i.select(); if (navigator.clipboard) navigator.clipboard.writeText(i.value).catch(function () {}); b.textContent = 'Copied'; say('Copied'); setTimeout(function () { b.textContent = 'Copy'; }, 2000); },
+    copy: function (b) { var i = box.querySelector('#pf-cal'); i.select(); if (navigator.clipboard) navigator.clipboard.writeText(i.value).catch(function () {}); b.textContent = 'Copied'; say('Copied'); setTimeout(function () { b.textContent = 'Copy'; }, 2000); },
     manage: function () { later(); }, subscribe: function () { later(); }
   };
-  function later() { var p = view.querySelector('[data-pf-sub]'); p.textContent = 'In the app, this opens the payment page.'; p.hidden = false; }
+  function later() { var p = box.querySelector('[data-pf-sub]'); p.textContent = 'In the app, this opens the payment page.'; p.hidden = false; }
 
   // ---------- Drawing ----------
-  var body = view.querySelector('[data-profile-body]'), title = view.querySelector('h1'), who = view.querySelector('[data-profile-who]'), current = '';
+  var body = box.querySelector('[data-profile-body]'), title = view.querySelector('h1'), who = box.querySelector('[data-profile-who]'), current = '';
+  function heading() { return modal && modal.open ? modal.querySelector('[data-pf-title]') : title; }
   function draw(focus) {
     body.innerHTML = DRAW[current]();
     who.hidden = current !== 'details';
@@ -342,7 +344,7 @@
     });
     if (focus) { var b = body.querySelector('[data-pf="' + focus + '"]'); if (b) b.focus({ preventScroll: true }); }
   }
-  view.addEventListener('click', function (e) {
+  box.addEventListener('click', function (e) {
     var s = e.target.closest('[data-pf-switch]'), b = e.target.closest('[data-pf]');
     if (s) {
       var on = s.getAttribute('aria-checked') !== 'true', k = s.dataset.pfSwitch.split('.');
@@ -352,12 +354,12 @@
     } else if (b) { var a = b.dataset.pf.split(':'); ACT[a[0]](b, a[1]); }
   });
   // The code: RIDE4 adds four weeks, any other isn't known (prototype)
-  view.addEventListener('input', function (e) { if (e.target.id === 'pf-code') { e.target.form.querySelector('button').disabled = !e.target.value.trim(); e.target.classList.remove('is-error'); view.querySelector('#pf-code-out').textContent = ''; } });
-  view.addEventListener('submit', function (e) {
+  box.addEventListener('input', function (e) { if (e.target.id === 'pf-code') { e.target.form.querySelector('button').disabled = !e.target.value.trim(); e.target.classList.remove('is-error'); box.querySelector('#pf-code-out').textContent = ''; } });
+  box.addEventListener('submit', function (e) {
     e.preventDefault();
-    var i = view.querySelector('#pf-code'), good = i.value.trim().toUpperCase() === 'RIDE4';
-    if (good) { var t = new Date(S.sub.until + 'T12:00:00'); t.setDate(t.getDate() + 28); S.sub.until = t.toISOString().slice(0, 10); keep(); draw(); i = view.querySelector('#pf-code'); }
-    var p = view.querySelector('#pf-code-out');
+    var i = box.querySelector('#pf-code'), good = i.value.trim().toUpperCase() === 'RIDE4';
+    if (good) { var t = new Date(S.sub.until + 'T12:00:00'); t.setDate(t.getDate() + 28); S.sub.until = t.toISOString().slice(0, 10); keep(); draw(); i = box.querySelector('#pf-code'); }
+    var p = box.querySelector('#pf-code-out');
     p.className = good ? 'font-text-small text-good' : 'field-error';
     p.textContent = good ? 'Done - your next renewal is now ' + date(S.sub.until) + '.' : 'We don\'t recognise that code.';
     if (!good) i.classList.add('is-error');
@@ -365,6 +367,7 @@
   });
 
   function show(key) {
+    if (modalOn()) { fromAddress(key); return; }
     var s = SECTIONS.filter(function (x) { return x[0] === key; })[0] || SECTIONS[0], moved = current && current !== s[0];
     current = s[0];
     title.dataset.titleIcon = ''; // the title and its icon on one line (prototype.css)
@@ -380,8 +383,61 @@
     var s = SECTIONS.filter(function (x) { return x[0] === a.dataset.section; })[0];
     if (s) a.insertAdjacentHTML('afterbegin', CD_ICON(s[2], 'side-tab-icon'));
   });
+
+  // ---------- Profile in a modal (Admin tools > Experiments, off by default) ----------
+  // From 1024px, in the artifact: the sections in a list on the left, the same content on the right, over the page the rider
+  // is on. The address stays that page's. The content is the page's own, moved here while the modal is open.
+  var wide = window.matchMedia('(min-width: 1024px)');
+  var busy = 0;
+  function modalOn() { return !!router && root.dataset.profileModal === 'on' && wide.matches; }
+  function build() {
+    modal = document.createElement('dialog');
+    modal.className = 'modal pf-dialog';
+    modal.setAttribute('aria-labelledby', 'pf-dialog-title');
+    modal.innerHTML = '<div class="pf-dialog-head"><h2 class="heading-l" id="pf-dialog-title">Profile</h2><button class="icon-btn modal-close ml-auto" type="button" data-close aria-label="Close">' + CD_ICON('close', 'text-body-subtle') + '</button></div>' +
+      '<div class="pf-dialog-cols"><nav class="pf-dialog-side" aria-label="Settings sections"><ul class="sidebar-list">' + SECTIONS.map(function (s) {
+        return '<li><button class="tab" type="button" data-section="' + s[0] + '">' + CD_ICON(s[2], 'side-tab-icon') + s[1] + '</button></li>';
+      }).join('') + '</ul></nav><div class="pf-dialog-main"><h3 class="font-title-3-mobile lg:font-title-3" tabindex="-1" data-pf-title></h3></div></div>';
+    document.body.appendChild(modal);
+    modal.querySelector('nav').addEventListener('click', function (e) { var b = e.target.closest('[data-section]'); if (b && b.dataset.section !== current) pick(b.dataset.section); });
+    modal.addEventListener('close', function () { clearTimeout(busy); window.cdBusy(box, false, { now: true }); view.appendChild(box); });
+  }
+  function pick(key) {
+    var s = SECTIONS.filter(function (x) { return x[0] === key; })[0] || SECTIONS[0], main = modal.querySelector('.pf-dialog-main');
+    current = s[0];
+    modal.querySelector('[data-pf-title]').textContent = s[1];
+    modal.querySelectorAll('nav [data-section]').forEach(function (b) { if (b.dataset.section === current) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    clearTimeout(busy); window.cdBusy(box, false, { now: true }); // from one section to another before it was ready
+    draw();
+    main.scrollTop = 0;
+    window.cdBusy(box, true, { size: 'lg', delay: 0 }); // each section loads for a moment, as in the page (openPage in app.js)
+    busy = setTimeout(function () { window.cdBusy(box, false); }, 600);
+  }
+  function openModal(key, opener) {
+    if (!modal) build();
+    if (modal.open) return;
+    modal.querySelector('.pf-dialog-main').appendChild(box);
+    window.cdOpenDialog(modal, opener);
+    pick(key);
+  }
+  // Any link to Profile opens it over the page (captured: the account menu keeps its clicks to itself), once the menu has closed
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#profile"]');
+    if (!a || !modalOn() || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    setTimeout(function () { openModal(a.getAttribute('href').split('/')[1], a); }, 0);
+  }, true);
+  // Its own address (a link from elsewhere): over Overview
+  function fromAddress(key) {
+    history.replaceState(null, '', '#overview');
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    openModal(key);
+  }
+  // A window made narrower goes to the page
+  wide.addEventListener('change', function () { if (modal && modal.open && !wide.matches) { modal.close(); location.hash = '#profile/' + current; } });
+
   // Numbers and dates follow the language
-  new MutationObserver(function () { if (current && !document.querySelector('dialog[open]')) draw(); }).observe(root, { attributes: true, attributeFilter: ['lang'] });
+  new MutationObserver(function () { if (current && !document.querySelector('dialog[open]:not(.pf-dialog)')) draw(); }).observe(root, { attributes: true, attributeFilter: ['lang'] });
 
   // The separate page follows its own address; in the artifact, the router calls __profileRender
   window.__profileRender = show;

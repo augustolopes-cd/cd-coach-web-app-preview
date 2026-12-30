@@ -578,6 +578,7 @@
   // Notifications (Admin tools, off by default): the bell in the header and its list
   try { document.documentElement.dataset.notifications = localStorage.getItem('cd-notifications') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.notifications = 'off'; }
   try { document.documentElement.dataset.chatGroups = localStorage.getItem('cd-chat-groups-on') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.chatGroups = 'off'; } // Admin tools > Chat groups
+  try { if (window.__cdRouter && localStorage.getItem('cd-profile-modal') === 'on') document.documentElement.dataset.profileModal = 'on'; } catch (e) {} // Admin tools > Profile in a modal
   try { if (localStorage.getItem('cd-chat-font') === 'serif') document.documentElement.dataset.chatFont = 'serif'; } catch (e) {} // Admin tools > Serif chat text
   function applyBorder() {
     var shown = document.documentElement.dataset.avatarBorders === 'on' ? border : 'squircle';
@@ -1716,9 +1717,11 @@
     // it becomes part of the app, or is deleted.
     // Experiments: does it stay or not? Only switches, off by default
     var EXPERIMENTS = { group: 'experiments', label: 'Experiments', items: [
-      { feature: 'side-nav', label: 'Side navigation', wide: true }, { feature: 'avatar-borders', label: 'Avatar borders' },
+      { feature: 'side-nav', label: 'Side navigation', wide: true }
+    ].concat(window.__cdRouter ? [{ feature: 'profile-modal', label: 'Profile in a modal', wide: true }] : [], [ // it opens over the page you are on: only where every page is in one
+      { feature: 'avatar-borders', label: 'Avatar borders' },
       { feature: 'chat-groups', label: 'Chat groups' }, { feature: 'chat-serif', label: 'Serif chat text' }
-    ] };
+    ]) };
     // WIP features: what is still being designed. The Workout example is in the web app only: listed where its dialog exists (workout.js)
     var WIP = { group: 'wip', label: 'WIP features', items: [
       { deep: 'whats-new', label: 'What\u2019s new', items: [{ open: 'whats-new-modal', label: 'One feature (version 1)' }, { open: 'whats-new-modal-2', label: 'One feature (version 2)' },
@@ -1794,6 +1797,7 @@
       if (f === 'get-started') return root.dataset.getStarted !== 'off';
       if (f === 'vo2-ask') return root.dataset.vo2Ask !== 'off';
       if (f === 'side-nav') return root.dataset.nav === 'side';
+      if (f === 'profile-modal') return root.dataset.profileModal === 'on';
       return root.dataset.avatarBorders === 'on';
     }
     function toggleFeature(f) {
@@ -1802,6 +1806,12 @@
         try { localStorage.setItem('cd-nav', nav ? 'side' : 'top'); } catch (e) {}
         window.cdSideNav(nav);
         try { if (vw) vw.cdSideNav(nav); } catch (e) {}
+        sync();
+        return;
+      }
+      if (f === 'profile-modal') { // profile.js opens it
+        root.dataset.profileModal = featureOn(f) ? 'off' : 'on';
+        try { localStorage.setItem('cd-profile-modal', root.dataset.profileModal); } catch (e) {}
         sync();
         return;
       }

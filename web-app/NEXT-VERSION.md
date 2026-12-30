@@ -35,6 +35,9 @@ then this file starts empty again.
   sign in can't be unlinked. Delete account asks to type DELETE.
 
 **Prototype only**
+- Admin tools > Experiments > Profile in a modal, off by default: on desktop (from 1024px), Profile opens in a window over the page you are on, with
+  the same six sections in a list on the left. On phones and tablets it stays a page. Only in the single-page version (the preview page), not in the
+  separate pages.
 - Admin tools: WIP features had 14 things of different kinds, and is now three lists, each for one question. Experiments, does it stay or not: Side
   navigation, Avatar borders, Chat groups, Serif chat text. WIP features, what is still being designed: What's new, Get started, Onboarding, Workout
   example, Notifications. Example states, how it looks when…: Lab tests, Upload a lab test, VO2 max scenarios, VO2 max question.
