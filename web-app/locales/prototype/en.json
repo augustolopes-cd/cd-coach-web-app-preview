@@ -1485,6 +1485,7 @@
     "labTests": "Lab tests"
   },
   "profilePage": {
+    "deletePhoto": "Delete photo",
     "calLink": "Paste this link into your calendar",
     "calPrivate": "Anyone with this link can see your training plan.",
     "sex": "Sex",

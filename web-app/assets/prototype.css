@@ -2884,7 +2884,9 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 /* ================= Profile (behaviour in profile.js) ================= */
 /* Its own sidebar in the Passport's place (<html data-area="profile">) */
 :root:not([data-area="profile"]) .profile-side, :root[data-area="profile"] [data-sidebar] .app-only { display: none !important; }
-.pf-who { display: flex; align-items: center; gap: --spacing(4); }
+.pf-who { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: --spacing(3) --spacing(4); }
+.pf-who-actions { display: flex; gap: --spacing(2); > [hidden] { display: none; } }
+@media (width < 640px) { .pf-who { grid-template-columns: 64px minmax(0, 1fr); > .avatar { grid-row: span 2; align-self: start; } > .pf-who-actions { grid-column: 2; } } }
 .pf-body { display: flex; flex-direction: column; gap: --spacing(6); }
 /* In the middle of the page, as wide as a chat and Your memories */
 .pf-who, .pf-body { width: 100%; max-width: 768px; margin-inline: auto; }

@@ -23,7 +23,7 @@ PAGES = {
     'index.html': ('overview', 'Overview', 'overview', None, (), ('app',)),
     'calendar.html': ('calendar', 'Calendar', 'calendar', None, (), ('app',)),
     'events.html': ('events', 'Events', 'events', None, (), ('app', 'events-data', 'events')),
-    'profile.html': ('profile', 'Profile', None, None, ('avatar-sheet',), ('delete', 'lab-data', 'zones', 'number-field', 'select', 'app', 'profile')),
+    'profile.html': ('profile', 'Profile', None, None, (), ('delete', 'lab-data', 'zones', 'number-field', 'select', 'app', 'profile')),
     'onboarding.html': ('onboarding', 'Onboarding', None, None, (), ('number-field', 'calendar', 'onboarding', 'app')),
     'you.html': ('you', 'Passport · You', 'you', 'you', ('avatar-sheet', 'archetype-modal', 'upload-modal'),
                  ('workout', 'vo2', 'app')),

@@ -631,6 +631,18 @@
     im.onerror = function () { URL.revokeObjectURL(url); };
     im.src = url;
   };
+  // In Profile the photo's actions are buttons beside it, with no menu
+  document.querySelectorAll('[data-avatar-buttons]').forEach(function (box) {
+    var av = box.parentNode.querySelector('.avatar'), file = av.querySelector('.avatar-file');
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-avatar-action]');
+      if (!b) return;
+      if (b.dataset.avatarAction === 'change') { pickPhoto(av); return; }
+      setAvatar('none');
+      box.querySelector('[data-avatar-action="change"]').focus(); // Delete is gone with the photo
+    });
+    file.addEventListener('change', function () { readPhoto(file); });
+  });
   document.querySelectorAll('.avatar--edit').forEach(function (av) {
     var avBtn = av.querySelector('.avatar-btn'), avMenu = av.querySelector('.avatar-menu');
     var avFile = av.querySelector('.avatar-file');

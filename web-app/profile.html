@@ -81,25 +81,19 @@
         <h1>Personal details</h1>
       </div>
       <section class="pf-who" aria-label="Profile photo" data-profile-who>
-    <div class="avatar avatar--edit">
-      <button class="avatar-btn" type="button" aria-label="Profile photo options" aria-haspopup="menu" aria-expanded="false" aria-controls="avatar-menu-pf">
-        <span class="avatar-photo"><img data-avatar="photo" src="assets/rider-photo.png" alt=""></span>
-        <span class="avatar-overlay" aria-hidden="true">
-          <svg class="block shrink-0 text-accent-ink" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.36 4.81C10.99 3.39 13.01 3.39 13.64 4.81C14.03 5.68 15.03 6.1 15.92 5.76C17.38 5.2 18.8 6.62 18.24 8.08C17.9 8.97 18.32 9.97 19.19 10.36C20.61 10.99 20.61 13.01 19.19 13.64C18.32 14.03 17.9 15.03 18.24 15.92C18.8 17.38 17.38 18.8 15.92 18.24C15.03 17.9 14.03 18.32 13.64 19.19C13.01 20.61 10.99 20.61 10.36 19.19C9.97 18.32 8.97 17.9 8.08 18.24C6.62 18.8 5.2 17.38 5.76 15.92C6.1 15.03 5.68 14.03 4.81 13.64C3.39 13.01 3.39 10.99 4.81 10.36C5.68 9.97 6.1 8.97 5.76 8.08C5.2 6.62 6.62 5.2 8.08 5.76C8.97 6.1 9.97 5.68 10.36 4.81ZM9.25 12a2.75 2.75 0 1 1 5.5 0a2.75 2.75 0 1 1-5.5 0Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-        <span class="avatar-ring"></span>
-      </button>
-      <div class="avatar-menu dropdown" id="avatar-menu-pf" role="menu" aria-label="Profile photo" hidden>
-        <button class="dropdown-item am-item" type="button" role="menuitem" data-avatar-action="change">Change photo</button>
-        <button class="dropdown-item am-item dropdown-item-danger" type="button" role="menuitem" data-avatar-action="delete">Delete</button>
-      </div>
-      <input class="avatar-file" type="file" accept="image/*" tabindex="-1" aria-hidden="true" hidden>
-    </div>
+        <div class="avatar">
+          <span class="avatar-photo"><img data-avatar="photo" src="assets/rider-photo.png" alt=""></span>
+          <span class="avatar-ring"></span>
+          <input class="avatar-file" type="file" accept="image/*" tabindex="-1" aria-hidden="true" hidden>
+        </div>
         <div class="flex min-w-0 flex-col gap-1">
           <p class="font-title-3-mobile lg:font-title-3" translate="no" data-profile-name></p>
           <p class="font-text-small text-body-muted" translate="no" data-profile-email></p>
         </div>
-        <button class="icon-btn ml-auto lg:hidden" type="button" aria-label="Profile photo options" aria-haspopup="dialog" data-avatar-more><svg class="block shrink-0 text-body-subtle" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12a1.5 1.5 0 1 1 3 0a1.5 1.5 0 1 1-3 0ZM10.5 12a1.5 1.5 0 1 1 3 0a1.5 1.5 0 1 1-3 0ZM16.5 12a1.5 1.5 0 1 1 3 0a1.5 1.5 0 1 1-3 0Z" fill="currentColor" fill-rule="evenodd"/></svg></button>
+        <div class="pf-who-actions" data-avatar-buttons>
+          <button class="btn btn-md btn-secondary" type="button" data-avatar-action="change">Change photo</button>
+          <button class="btn btn-md btn-delete" type="button" data-avatar-action="delete" aria-label="Delete photo">Delete</button>
+        </div>
       </section>
       <div class="pf-body" data-profile-body></div>
     </main>
@@ -155,13 +149,6 @@
   </footer>
 </div>
 
-<dialog class="sheet" id="avatar-sheet" aria-labelledby="avatar-sheet-title">
-  <h2 class="sheet-title" id="avatar-sheet-title">Profile photo</h2>
-  <div class="sheet-list">
-    <button class="sheet-item" type="button" data-avatar-action="change">Change photo</button>
-    <button class="sheet-item sheet-item-danger" type="button" data-avatar-action="delete">Delete</button>
-  </div>
-</dialog>
 
 <script src="assets/icons.js"></script>
 <script src="assets/profiles.js"></script>
