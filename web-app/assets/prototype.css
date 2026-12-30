@@ -41,8 +41,7 @@
   .menu {
     position: fixed; inset: 0 0 auto 0; z-index: 10; height: var(--spacing-app-header);
     background: var(--color-surface);
-    border-bottom: 1px solid var(--color-line);
-    -webkit-backdrop-filter: blur(46px); backdrop-filter: blur(46px);
+    border-bottom: 1px solid var(--color-line); /* no backdrop-filter: with one, iOS and iPadOS 26 don't fill the status bar's strip with this colour, and what scrolled away shows there */
   }
   .logo { position: absolute; left: 24px; top: 28px; display: flex; align-items: center; gap: --spacing(2); height: 32px; }
   .logo-word { @apply font-wordmark; color: var(--color-body); }
@@ -2443,7 +2442,7 @@ details[open] > summary .wo-acc-chev { transform: rotate(90deg); }
 @media (min-width: 1024px) {
   :root[data-app="onboarding"] { scroll-padding-top: --spacing(10); }
   :root[data-app="onboarding"] .page { padding-top: 0; }
-  :root[data-app="onboarding"] .menu { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; pointer-events: none; }
+  :root[data-app="onboarding"] .menu { background: none; border: 0; box-shadow: none; pointer-events: none; }
   :root[data-app="onboarding"] .menu > * { pointer-events: auto; }
 }
 @media (min-width: 1024px) and (max-width: 1179px) { :root[data-app="onboarding"] .account-text { @apply sr-only; } } /* no room beside the step: only the avatar shows */
@@ -2763,7 +2762,7 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
    From 1024px: a narrow rail with icons in place of the top menu, and the page in a panel with a frame around it. In the Passport,
    Coach and Events their sidebar is on the frame, beside the rail. <html data-nav="side"> turns it on. Below 1024px nothing
    changes: the header and the tab bar stay. */
-.side-nav, .page-panel, .page-frame, .races-side-title { display: none; }
+.side-nav, .page-panel, .page-frame, .page-edge, .races-side-title { display: none; }
 
 @media (min-width: 1024px) {
   :root[data-nav=side]:not([data-app=ds]):not([data-app=onboarding]) {
@@ -2797,6 +2796,9 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
     }
     & .page-panel { z-index: -1; background: var(--color-surface); }
     & .page-frame { z-index: 25; border: 1px solid var(--color-line); box-shadow: 0 0 0 100vmax var(--chrome); clip-path: inset(calc(var(--frame-gap) * -1)); }
+    /* The frame's top as an element of its own: iOS and iPadOS 26 fill the status bar's strip with the colour of what is fixed at the
+       top (more than 10px tall, across the window, no backdrop-filter). Without it, what scrolled away shows there */
+    & .page-edge { display: block; position: fixed; inset: -8px 0 auto; z-index: 24; height: calc(var(--frame-gap) + 8px); background: var(--chrome); pointer-events: none; }
 
     & .page { padding-inline: var(--frame-gap); padding-bottom: var(--frame-gap); }
     &:is([data-app=app], [data-app=coach], [data-app=events], :not([data-app])) .page { padding-left: 0; }

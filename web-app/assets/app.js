@@ -2064,8 +2064,8 @@
       var sideMenu = dropdown(acc, 'side-account-menu', 'account-menu side-account-menu', ACCOUNT);
       sideMenu.insertAdjacentHTML('afterbegin', '<div class="side-account-head"><span class="side-account-name" translate="no">' + esc0(who ? who.textContent : '') + '</span>' +
         (ftp ? '<span class="side-account-ftp">' + esc0(ftp.textContent) + '</span>' : '') + '</div><span class="dropdown-divider" role="separator"></span>');
-      // The panel's fill (under the page) and its edge with the frame around it (over it)
-      ['page-panel', 'page-frame'].forEach(function (c) { var d = document.createElement('div'); d.className = c; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d); });
+      // The panel's fill (under the page), its edge with the frame around it (over it), and the frame's top for the status bar
+      ['page-panel', 'page-frame', 'page-edge'].forEach(function (c) { var d = document.createElement('div'); d.className = c; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d); });
     }
     // Get started and the bell live in the top menu; with the rail on they move into it, above the avatar, each with its
     // tooltip, and go back when the rail is off or the window narrows.

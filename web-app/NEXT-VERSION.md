@@ -55,6 +55,8 @@ then this file starts empty again.
   in the Profile window.
 - Dropdowns: Background/Raised in all of them, as the tooltips, the calendar and a field's list. In Dark they had the cards' colour, and were lost over a
   card (the menus in Scans & documents, the photo's in Power). In Light nothing changes. Design System > Dropdown.
+- iPhone and iPad (iOS and iPadOS 26), with the app on the Home Screen: what had scrolled away showed behind the clock, in the status bar. Now that
+  strip has the header's colour, or the frame's with Side navigation on.
 - Events: in Dark, Train with Coach has no outline. It is a step lighter than the grey behind it, like the buttons on the other cards.
 
 **Prototype only**
@@ -78,5 +80,8 @@ then this file starts empty again.
 - Profile (`assets/profile.js`): the personal details, critical power, W', dates, connected apps and answers are examples. A change is kept for the browser tab and
   doesn't reach the other pages (the FTP in the header, Power). The code RIDE4 adds four weeks. Payments, connecting an app, passwords, emails and
   deleting the account are not real.
+- The status bar's strip: iOS and iPadOS 26 fill it with the background colour of what is fixed at the top of the window, but only if it goes across the
+  window, is more than 10px tall and has no `backdrop-filter`. So `.menu` lost its blur (it never showed: the header is opaque), and Side navigation
+  has `.page-edge`, the frame's top as an element of its own. Don't put a `backdrop-filter` on the header.
 - When this version is closed, `DEVELOPER-NOTES.md` names five things by their old place, Admin tools > WIP features: VO2 max question, Lab tests and
   Upload a lab test are now in Example states, Chat groups is in Experiments, and Simulate loading is gone.
