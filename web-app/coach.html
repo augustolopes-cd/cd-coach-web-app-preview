@@ -25,6 +25,8 @@
       : (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.dataset.theme = theme;
     try { if (localStorage.getItem('cd-nav') === 'side') document.documentElement.dataset.nav = 'side'; } catch (e) {} // Side navigation (Admin tools)
+    // From another main tab: the page waits hidden until its loader is there (openPage in app.js)
+    try { var app = document.documentElement.dataset.app; if (/^(app|overview|calendar|events|coach)$/.test(app) && sessionStorage.getItem('cd-tab') !== app) document.documentElement.dataset.opening = ''; } catch (e) {}
   })();
 </script>
 <link rel="stylesheet" href="assets/tw.css">
@@ -74,7 +76,7 @@
     </aside>
 
     <main class="coach flex min-w-0 flex-1 flex-col px-4 lg:px-0" data-view="coach">
-      <div class="coach-head">
+      <div class="coach-head" data-busy-keep>
         <div class="flex min-h-10 items-center gap-2">
           <div class="relative flex min-w-0 items-center" data-coach-more>
             <h1 class="flex min-w-0 font-text-large-semibold"><button class="coach-title-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="coach-menu" disabled><span class="truncate" data-coach-title>New chat</span><svg class="block shrink-0 text-body-subtle" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h1>
@@ -83,7 +85,7 @@
         <div class="h-px w-full bg-line" role="presentation"></div>
       </div>
       <div class="coach-thread" data-coach-thread aria-live="polite"></div>
-      <form class="coach-dock" data-coach-form>
+      <form class="coach-dock" data-coach-form data-busy-keep>
         <div class="coach-dock-row">
           <button class="coach-dock-chats lg:hidden" type="button" aria-label="Open conversations" aria-haspopup="dialog" data-open="coach-drawer"><svg class="block shrink-0 text-accent-ink" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="coach-box">

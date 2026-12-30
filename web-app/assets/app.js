@@ -579,7 +579,7 @@
   try { document.documentElement.dataset.notifications = localStorage.getItem('cd-notifications') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.notifications = 'off'; }
   try { document.documentElement.dataset.chatGroups = localStorage.getItem('cd-chat-groups-on') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.chatGroups = 'off'; } // Admin tools > Chat groups
   try { if (localStorage.getItem('cd-chat-font') === 'serif') document.documentElement.dataset.chatFont = 'serif'; } catch (e) {} // Admin tools > Serif chat text
-  // Simulate loading (Admin tools, off by default): pages and chart panels show the loader for a moment
+  // Simulate loading (Admin tools, off by default): pages and chart panels show the loader for a moment (the main tabs always do)
   try { document.documentElement.dataset.simLoading = localStorage.getItem('cd-sim-loading') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.simLoading = 'off'; }
   function applyBorder() {
     var shown = document.documentElement.dataset.avatarBorders === 'on' ? border : 'squircle';
@@ -864,7 +864,8 @@
   // loads waits hidden in its place (so nothing moves when it arrives) and the loader sits in the middle of that space,
   // or of the part of it you can see on a long page. It shows 300ms after the start (a quicker load shows nothing,
   // delay: 0 shows it at once) and then stays at least 500ms; then the content fades and rises in. mode: 'page' keeps
-  // the page's title row and Back, uses the large loader and announces "Loading" once; 'section' keeps its titles and
+  // the page's title row and Back, uses the large loader and announces "Loading" once (in a <main> the loader is in the
+  // middle of the content area, pageSpot, whatever the page has in it); 'section' keeps its titles and
   // controls (range tabs); 'card' keeps only the card. Sections and cards use the small loader. data-busy-keep keeps
   // anything else. size: 'lg' or 'sm' for another loader than the mode's (a chat's thread is a card with the large one);
   // keep: a selector for what stays in place of the mode's.
@@ -895,6 +896,24 @@
     if (y1 - y0 < 80) { y0 = top; y1 = bottom; } // mostly off screen: its own middle
     return { x: (left + right) / 2 - r.left, y: (y0 + y1) / 2 - r.top };
   }
+  // The middle of a page's content area, in the window: under what stays above it (the header, the Passport's tabs on
+  // phones, the title), over what stays below it (the tab bar, Coach's composer) and beside the sidebar. An empty page
+  // and a long one have the loader in the same place, and it stays there if the page scrolls.
+  function pageSpot(main) {
+    var rects = function (root, sel) {
+      return [].map.call(root.querySelectorAll(sel), function (e) { return e.getBoundingClientRect(); }).filter(function (r) { return r.width && r.height; });
+    };
+    var panel = rects(document, '.page-panel')[0]; // Side navigation: the page is in a panel
+    var a = panel ? { left: panel.left, top: panel.top, right: panel.right, bottom: panel.bottom } : { left: 0, top: 0, right: document.documentElement.clientWidth, bottom: innerHeight };
+    var middle = (a.top + a.bottom) / 2;
+    rects(document, '.menu, body > .tab-bar, [data-sidebar]').concat(rects(main, '.page-top, [data-busy-keep]')).forEach(function (r) {
+      if (r.right <= a.left || r.left >= a.right) return; // outside the panel
+      if (r.height > r.width) a.left = Math.max(a.left, r.right); // a sidebar
+      else if ((r.top + r.bottom) / 2 < middle) a.top = Math.max(a.top, r.bottom);
+      else a.bottom = Math.min(a.bottom, r.top);
+    });
+    return { x: (a.left + a.right) / 2, y: (a.top + a.bottom) / 2 };
+  }
   var busyLive = null;
   function busyAnnounce(text) {
     if (!busyLive) { busyLive = document.createElement('div'); busyLive.className = 'sr-only'; busyLive.setAttribute('aria-live', 'polite'); document.body.appendChild(busyLive); }
@@ -913,12 +932,16 @@
         if (st.shown) return;
         st.shown = Date.now();
         el.querySelectorAll('[data-busy="in"]').forEach(function (k) { k.removeAttribute('data-busy'); });
-        if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; st.pos = true; }
+        var page = st.mode === 'page' && el.matches('main');
+        if (!page && getComputedStyle(el).position === 'static') { el.style.position = 'relative'; st.pos = true; }
         st.hidden = busyHide(el, opts.keep || BUSY_KEEP[st.mode] || BUSY_KEEP.card);
-        var spot = busySpot(el, st.hidden);
-        el.insertAdjacentHTML('beforeend', '<div class="busy-loader" aria-hidden="true">' + window.CD_LOADER((opts.size || (st.mode === 'page' ? 'lg' : 'sm')) === 'lg' ? 'loader' : 'loader loader-sm') + '</div>');
+        var spot = page ? pageSpot(el) : busySpot(el, st.hidden);
+        el.insertAdjacentHTML('beforeend', '<div class="busy-loader' + (page ? ' busy-loader-page' : '') + '" aria-hidden="true">' + window.CD_LOADER((opts.size || (st.mode === 'page' ? 'lg' : 'sm')) === 'lg' ? 'loader' : 'loader loader-sm') + '</div>');
         st.loader = el.lastElementChild;
         st.loader.style.left = spot.x + 'px'; st.loader.style.top = spot.y + 'px';
+        if (!page) return;
+        st.place = function () { var s = pageSpot(el); st.loader.style.left = s.x + 'px'; st.loader.style.top = s.y + 'px'; };
+        window.addEventListener('resize', st.place); window.addEventListener('scroll', st.place, { passive: true });
       };
       if (opts.delay === 0) show(); else st.t = setTimeout(show, opts.delay || 300);
       return;
@@ -929,9 +952,12 @@
       if (!st.shown) return;
       st.shown = 0;
       if (st.loader) st.loader.remove();
+      if (st.place) { window.removeEventListener('resize', st.place); window.removeEventListener('scroll', st.place); st.place = null; }
       if (st.pos) { el.style.position = ''; st.pos = false; }
       (st.hidden || []).forEach(function (h, i) {
-        h.dataset.busy = 'in'; h.inert = false;
+        h.inert = false;
+        if (opts.now) { h.removeAttribute('data-busy'); return; } // its page was left: nothing to show
+        h.dataset.busy = 'in';
         h.style.animationDelay = Math.min(i, 4) * 40 + 'ms'; // the parts follow each other a little
         h.addEventListener('animationend', function done(e) { if (e.target === h) { h.removeAttribute('data-busy'); h.style.animationDelay = ''; h.removeEventListener('animationend', done); } });
       });
@@ -940,27 +966,42 @@
     var left = st.shown && !opts.now ? 500 - (Date.now() - st.shown) : 0;
     if (left > 0) st.t = setTimeout(end, left); else end();
   };
-  // Admin tools > Simulate loading: each Passport page shows the loader for a moment when it opens, and a chart panel
-  // when its range changes, as if the data came from the server.
+  // Admin tools > Simulate loading: every page shows the loader when it opens, and a chart panel when its range changes,
+  // for longer than they need, as if the data came from the server.
   var simOn = function () { return document.documentElement.dataset.simLoading === 'on'; };
   // cdSimBusy(el, opts, ms): with Simulate loading on, el shows its loading at once for ms (Coach, Notifications, the recap)
   window.cdSimBusy = function (el, opts, ms) {
-    if (!el || !simOn()) return;
+    if (!el || !simOn() || (el.parentNode.closest && el.parentNode.closest('[aria-busy="true"]'))) return; // a page that opens has one loader, not one for each part
     window.cdBusy(el, true, Object.assign({ delay: 0 }, opts));
     setTimeout(function () { window.cdBusy(el, false); }, ms || 1000);
   };
-  var skPage = null;
-  function simPage() {
-    if (!simOn() || /^(ds|coach)$/.test(document.documentElement.dataset.app || '')) return;
-    var main = [].filter.call(document.querySelectorAll('main'), function (m) { return !m.hidden && m.offsetParent !== null; })[0];
-    if (!main) return;
-    if (skPage && skPage !== main) window.cdBusy(skPage, false, { now: true });
-    skPage = main;
-    window.cdBusy(main, true, { mode: 'page', delay: 0 });
-    setTimeout(function () { window.cdBusy(main, false); }, 1400);
+  // Opening a main tab (Overview, Calendar, Passport, Events, Coach) shows the page's loader for a moment, always. Moving
+  // inside one (a Passport page, a chat, a race) doesn't, only with Simulate loading on.
+  var OPEN_MS = 600, SIM_MS = 1400;
+  var tabNow = '', busyMain = null, busyT = 0;
+  try { if (!window.__cdRouter) tabNow = sessionStorage.getItem('cd-tab') || ''; } catch (e) {} // separate pages: the tab of the page before
+  function mainTab() {
+    var app = document.documentElement.dataset.app || 'app';
+    return /^(app|overview|calendar|events|coach)$/.test(app) ? app : ''; // app: the Passport's pages. The Design System and Onboarding aren't in the tabs
   }
-  window.addEventListener('load', function () { setTimeout(simPage, 60); });
-  window.addEventListener('hashchange', function () { setTimeout(simPage, 60); });
+  function openPage() {
+    var tab = mainTab(), moved = tab !== tabNow;
+    tabNow = tab;
+    try { if (!window.__cdRouter) sessionStorage.setItem('cd-tab', tab); } catch (e) {}
+    var main = [].filter.call(document.querySelectorAll('main'), function (m) { return m.getClientRects().length; })[0];
+    if (busyMain && busyMain !== main) { clearTimeout(busyT); window.cdBusy(busyMain, false, { now: true }); busyMain = null; }
+    var sim = simOn() && document.documentElement.dataset.app !== 'ds' && (moved || tab !== 'coach'); // Coach shows its chats' loading itself
+    if (!main || !(sim || (moved && tab))) return;
+    clearTimeout(busyT);
+    busyMain = main;
+    window.cdBusy(main, true, { mode: 'page', delay: 0, keep: tab === 'coach' ? '[data-busy-keep]' : '' }); // Coach's greeting is a title too, but it is what loads
+    busyT = setTimeout(function () { busyMain = null; window.cdBusy(main, false); }, sim ? SIM_MS : OPEN_MS);
+  }
+  // After the page is drawn (the router, or the page's own scripts) and before it is seen. The first page waits hidden
+  // while it is drawn (data-opening, set in the page's head)
+  document.addEventListener('DOMContentLoaded', function () { openPage(); delete document.documentElement.dataset.opening; });
+  window.addEventListener('hashchange', function () { requestAnimationFrame(openPage); });
+  window.addEventListener('pageshow', function (e) { try { if (e.persisted && !window.__cdRouter) sessionStorage.setItem('cd-tab', mainTab()); } catch (err) {} });
   document.addEventListener('click', function (e) {
     var t = simOn() && e.target.closest && e.target.closest('.tab-outline, .line-tab:not(.num-tab)');
     var panel = t && document.documentElement.dataset.app !== 'ds' && t.closest('.card');

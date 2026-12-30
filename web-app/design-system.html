@@ -25,6 +25,8 @@
       : (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.dataset.theme = theme;
     try { if (localStorage.getItem('cd-nav') === 'side') document.documentElement.dataset.nav = 'side'; } catch (e) {} // Side navigation (Admin tools)
+    // From another main tab: the page waits hidden until its loader is there (openPage in app.js)
+    try { var app = document.documentElement.dataset.app; if (/^(app|overview|calendar|events|coach)$/.test(app) && sessionStorage.getItem('cd-tab') !== app) document.documentElement.dataset.opening = ''; } catch (e) {}
   })();
 </script>
 <link rel="stylesheet" href="assets/tw.css">
@@ -1058,7 +1060,7 @@ tour.value(); tour.end();</code></pre>
 
       <section class="ds-section" aria-labelledby="ds-ld-page">
         <h2 class="section-title" id="ds-ld-page">Page</h2>
-        <p>A page that opens: its title stays (with the header, sidebar and tab bar around it), the large loader is in the middle of the space below it that you can see.</p>
+        <p>A page that opens: its title stays (with the header, sidebar and tab bar around it), the large loader is in the middle of the content area: under the title, over the tab bar and beside the sidebar.</p>
         <div class="ds-stage">
           <div class="ds-busy-demo w-full">
           <div class="flex w-full flex-col gap-4" id="ds-busy-page">
@@ -1079,7 +1081,7 @@ tour.value(); tour.end();</code></pre>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Run</b></span><span class="ds-usage" role="cell"><code>loader-run</code></span><span class="ds-usage" role="cell">A quarter of the pill · Brand Purple ink · round ends · once round in 1.4s, easing in and out</span><span class="ds-usage" role="cell">A loading loop (Focus &amp; Motion &gt; Rules). 3s with reduced motion.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Sizes</b></span><span class="ds-usage" role="cell"><code>loader</code> · <code>loader-sm</code></span><span class="ds-usage" role="cell">72 × 57px · 40 × 32px</span><span class="ds-usage" role="cell">Large: a page or a window. Small: a section, a card or a chart.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Waiting</b></span><span class="ds-usage" role="cell"><code>data-busy="hide"</code></span><span class="ds-usage" role="cell">Hidden in its place</span><span class="ds-usage" role="cell">Laid out, so nothing moves when it arrives.</span></div>
-          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Appear</b></span><span class="ds-usage" role="cell"><code>busy-loader</code></span><span class="ds-usage" role="cell">Fades in · Base · Enter</span><span class="ds-usage" role="cell">In the middle of the waiting space (on a long page, of the part on screen).</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Appear</b></span><span class="ds-usage" role="cell"><code>busy-loader</code></span><span class="ds-usage" role="cell">Fades in · Base · Enter</span><span class="ds-usage" role="cell">In the middle of the waiting space (on a long one, of the part on screen). A page: <code>busy-loader-page</code>, in the middle of the content area.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Reveal</b></span><span class="ds-usage" role="cell"><code>data-busy="in"</code></span><span class="ds-usage" role="cell">Fades in and rises 8px · Enter · Enter, each part 40ms after the last</span><span class="ds-usage" role="cell">When the content arrives. A fade only with reduced motion.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Spinner</b></span><span class="ds-usage" role="cell"><code>spinner</code></span><span class="ds-usage" role="cell">20px · a 2px ring in the current colour at 35%, a full-colour quarter turning</span><span class="ds-usage" role="cell">Actions only (below).</span></div>
         </div>
@@ -1099,14 +1101,14 @@ tour.value(); tour.end();</code></pre>
         <ul class="ds-list">
           <li><b>One call:</b> <code>cdBusy(el, true, { mode })</code> when the data is asked for, <code>cdBusy(el, false)</code> when it arrives. <code>mode</code>: <code>page</code>, <code>section</code> or <code>card</code>; <code>size</code> (<code>lg</code> or <code>sm</code>) for another loader than the mode’s, <code>keep</code> for what stays.</li>
           <li><b>What stays:</b> a page keeps its title row and Back (and the header, sidebar and tab bar around it); a section keeps its titles and controls; a card keeps its surface. <code>data-busy-keep</code> keeps anything else.</li>
-          <li><b>Where the loader goes:</b> in the middle of the space that waits. On a page longer than the screen, in the middle of the part you can see, above the tab bar.</li>
-          <li><b>Timing:</b> it shows 300ms after the start, so a quick load shows nothing, and then stays at least 500ms, so it never flashes.</li>
+          <li><b>Where the loader goes:</b> a page, always in the middle of the content area: under what stays at the top (the header, the Passport’s and Events’ row on phones, the title), over what stays at the bottom (the tab bar, Coach’s message field) and beside the sidebar. What the page has in it doesn’t count, so an empty page and a long one have it in the same place, and it stays there if the page scrolls. A section or a card, in the middle of the space that waits, or of the part of it you can see.</li>
+          <li><b>Timing:</b> it shows 300ms after the start, so a quick load shows nothing, and then stays at least 500ms, so it never flashes. A main tab is the exception: its loader shows at once, for 600ms in all, even when the page is ready.</li>
           <li><b>Nothing moves:</b> the content waits in its own place, so the page does not jump when it arrives.</li>
           <li><b>One loader at a time where you look:</b> a page that opens shows one large loader, not one per card. Cards and sections load on their own only when they reload alone (a range change, a card that refreshes).</li>
           <li><b>Accessibility:</b> <code>aria-busy="true"</code> on what is loading; the parts that wait cannot be used meanwhile (<code>inert</code>), what stays can (the range tabs, Back); the loader is hidden from screen readers; a page announces “Loading” once, sections and cards stay quiet. The workout window says “Loading your ride”.</li>
           <li><b>Errors are another state:</b> the loader never stays up; when loading fails, show the error or the empty state.</li>
-          <li><b>Where it is used:</b> a Passport page that opens (large); a chart panel whose range changes (small); in Coach, a chat or Your memories in the thread (large, a whole content area) and the chat list when the page opens (small); the notifications list when the bell opens, its title and Mark all as read staying (small); the weekly recap and the workout window, windows whose title and Close stay (large). Not What’s new or the status update: they arrive ready, when there is something to tell.</li>
-          <li><b>In the prototype:</b> Admin tools &gt; Example states &gt; Simulate loading shows all of these for a moment, as if the data came from the server. <code>cdSimBusy(el, opts, ms)</code>.</li>
+          <li><b>Where it is used:</b> a main tab that opens, Overview, Calendar, Passport, Events or Coach (large); a Passport page that opens (large); a chart panel whose range changes (small); in Coach, a chat or Your memories in the thread (large, a whole content area) and the chat list when the page opens (small); the notifications list when the bell opens, its title and Mark all as read staying (small); the weekly recap and the workout window, windows whose title and Close stay (large). Not What’s new or the status update: they arrive ready, when there is something to tell.</li>
+          <li><b>In the prototype:</b> the main tabs always show their loader. Admin tools &gt; Example states &gt; Simulate loading shows the others too, and the main tabs’ for longer, as if the data came from the server. <code>cdSimBusy(el, opts, ms)</code>.</li>
         </ul>
         <p class="ds-note">Work in progress: the loader and the loading states live in tailwind.css for the prototype only, until the design is final.</p>
       </section>
@@ -2352,7 +2354,7 @@ distance.value(); // a number, or null</code></pre>
               <li><b>Upload a lab test:</b> what the app reads in the next report (Everything read, Short report, Unusual values, Nothing read), in a third level. It opens Upload test as if a PDF had just been chosen. A file you choose yourself gets the same example values: the prototype doesn’t read PDFs.</li>
               <li><b>VO2 max scenarios:</b> a page with every state of the VO2 max page. Each one opens the real page in that state, with a bar to go to the next.</li>
               <li><b>VO2 max question:</b> the question about the estimate, on the VO2 max page. On by default. A refresh asks again, and so does turning it off and on.</li>
-              <li><b>Simulate loading:</b> shows the loader for a moment wherever data would come from the server: Passport pages and chart ranges, Coach’s chats and chat list, the notifications and the weekly recap (Loading).</li>
+              <li><b>Simulate loading:</b> shows the loader for a moment wherever data would come from the server, not only in the main tabs, which always show it: Passport pages and chart ranges, Coach’s chats and chat list, the notifications and the weekly recap (Loading).</li>
             </ul></li>
           <li><b>In the three lists:</b> each is a second level. The switches keep the menu open.</li>
           <li><b>Go to Coach DS / Go to web app:</b> moves between the Passport and these pages.</li>

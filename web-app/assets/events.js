@@ -437,8 +437,8 @@
   function home() {
     drawers.forEach(r => r.disconnect()); drawers = [];
     const by = (v, l) => '<button type="button" data-by="' + v + '" aria-label="' + l + '" title="' + l + '">' + ICON(v) + '</button>';
-    view.innerHTML = '<h1 class="sr-only">Events</h1><div class="races-bar"><div class="races-tabs" role="group" aria-label="Events" data-tabs="app"></div><div class="races-views" role="group" aria-label="Map or list">' + by('map', 'Map') + by('list', 'List') + '</div></div><div class="races-board">' +
-      '<div class="races-pane"><p class="sidebar-title races-side-title" aria-hidden="true">Events</p><div class="races-tabs" role="group" aria-label="Events" data-tabs="pane"></div>' +
+    view.innerHTML = '<h1 class="sr-only">Events</h1><div class="races-bar" data-busy-keep><div class="races-tabs" role="group" aria-label="Events" data-tabs="app"></div><div class="races-views" role="group" aria-label="Map or list">' + by('map', 'Map') + by('list', 'List') + '</div></div><div class="races-board">' +
+      '<div class="races-pane"><p class="sidebar-title races-side-title" aria-hidden="true" data-busy-keep>Events</p><div class="races-tabs" role="group" aria-label="Events" data-tabs="pane"></div>' +
         '<div class="races-tools"><div class="races-search">' + ICON('search', 'text-body-subtle') + '<input class="races-q" type="search" autocomplete="off" placeholder="Name or place" aria-label="Search by name or place" data-q>' +
           '<button class="icon-btn races-q-x" type="button" data-unset="q" aria-label="Clear search" title="Clear search" hidden>' + ICON('close') + '</button></div><div class="races-menu" data-menu="type"></div></div>' +
         '<div class="races-found font-text-small"><span role="status" data-count></span><span data-reset></span></div>' + // under them, only with a search or a category: how many races are left, and a way out
