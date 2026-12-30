@@ -2882,3 +2882,45 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 .side-account-name { @apply font-text-default-semibold; color: var(--color-body); }
 .side-account-ftp { @apply font-caption-default; color: var(--color-body-muted); }
 .side-nav .notif-menu { top: auto; right: auto !important; left: calc(100% + 12px); bottom: --spacing(4); transform-origin: 0 100%; }
+
+/* ================= Profile (behaviour in profile.js) ================= */
+/* Its own sidebar in the Passport's place (<html data-area="profile">) */
+:root:not([data-area="profile"]) .profile-side, :root[data-area="profile"] [data-sidebar] .app-only { display: none !important; }
+.pf-who { display: flex; align-items: center; gap: --spacing(4); }
+.pf-body { display: flex; flex-direction: column; gap: --spacing(6); }
+.pf-who, .pf-body { width: 100%; max-width: 880px; }
+.pf-card { display: flex; flex-direction: column; gap: --spacing(4); padding: --spacing(4); @media (width >= 640px) { padding: --spacing(6); } }
+.pf-head { display: flex; align-items: center; justify-content: space-between; gap: --spacing(4); min-height: 36px; > h2 { min-width: 0; } > :last-child:not(h2) { flex: none; } }
+/* A name over its value: two columns on phones, three from 640px */
+.pf-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: --spacing(4); margin: 0;
+  > div { display: flex; flex-direction: column; gap: --spacing(1); min-width: 0; } dd { margin: 0; overflow-wrap: anywhere; }
+  &.is-wide { grid-template-columns: minmax(0, 1fr); }
+  &.is-numbers dd { @apply font-text-default-semibold; }
+  @media (width >= 640px) { &:not(.is-wide, .is-pairs) { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: --spacing(6); } &.is-numbers { grid-template-columns: repeat(4, minmax(0, 1fr)); } &.is-pairs { gap: --spacing(6); } }
+  @media (width < 640px) { &.is-pairs { grid-template-columns: minmax(0, 1fr); } }
+}
+.pf-zones, .pf-two { display: grid; gap: --spacing(4); @media (width >= 640px) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pf-zones { gap: --spacing(6); @media (width >= 640px) { column-gap: --spacing(10); } }
+.pf-zone-rows { margin: 0; padding: 0; list-style: none;
+  > li { display: grid; grid-template-columns: 4px 24px minmax(0, 1fr) auto; align-items: center; gap: --spacing(3); padding-block: --spacing(2); }
+  > li + li { border-top: 1px solid var(--color-line); } i { height: 16px; border-radius: var(--radius-full); }
+}
+/* The week: a bar a day, as tall as its time */
+.pf-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: --spacing(2); margin: 0; padding: 0; list-style: none; text-align: center;
+  > li { display: flex; flex-direction: column; align-items: center; gap: --spacing(2); min-width: 0; }
+  @media (width < 480px) { gap: --spacing(1); .font-text-default-semibold { @apply font-text-small-semibold; } .font-text-default { @apply font-text-small; } }
+}
+.pf-bar { display: flex; align-items: flex-end; width: 100%; max-width: 48px; height: 72px; border-radius: var(--radius-8); background: var(--color-surface-muted); overflow: hidden; > i { width: 100%; background: var(--color-accent-mark); } }
+/* A list of rows, each with its action at the end; on phones, the long ones go under the text (is-stack) */
+.pf-list { margin: 0; padding: 0; list-style: none; }
+.pf-row { display: flex; align-items: flex-start; justify-content: space-between; gap: --spacing(3) --spacing(6); padding-block: --spacing(4); &:first-child { padding-top: 0; } &:last-child { padding-bottom: 0; } & + & { border-top: 1px solid var(--color-line); }
+  @media (width < 480px) { .is-stack & { flex-direction: column; } }
+}
+.pf-row-main { display: flex; flex: 1 1 0; flex-direction: column; gap: --spacing(1); min-width: 0; }
+.pf-row-end { flex: none; > .btn-ghost { margin-inline: calc(var(--spacing) * -4); } }
+.pf-gives { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; @apply font-text-small; color: var(--color-body-muted); }
+/* Notifications: a column for each channel */
+.pf-note { display: grid; grid-template-columns: minmax(0, 1fr) 60px 60px; gap: --spacing(2); align-items: start; padding-block: --spacing(4); & + & { border-top: 1px solid var(--color-line); } &:last-child { padding-bottom: 0; } @media (width >= 640px) { grid-template-columns: minmax(0, 1fr) 64px 64px; column-gap: --spacing(6); } }
+.pf-note-head { padding-block: 0 --spacing(2); }
+.pf-cell { display: flex; justify-content: center; }
+.pf-options { min-width: 0; margin: 0; padding: 0; border: 0; > legend { margin-bottom: --spacing(2); padding: 0; } > div { display: grid; gap: --spacing(2); @media (width >= 640px) { grid-template-columns: repeat(2, minmax(0, 1fr)); } } }

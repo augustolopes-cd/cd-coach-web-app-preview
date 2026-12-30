@@ -53,6 +53,7 @@
     'notifications', 'whatsNew', 'profile', 'settings', 'home', 'fitness', 'calendar', 'event', 'readiness', 'intervals'];
   // Parts of the page that belong to another area first
   var CONTEXT = [
+    ['[data-view="profile"], .pf-modal', ['profilePage', 'profile', 'profileStep', 'notifications', 'baselineStep', 'ridingStyleStep', 'physicalStep', 'goalStep', 'billing', 'voucher', 'settings', 'theme']],
     ['.wo-modal, .wo-more-sheet, .wo-chat-modal, .wo-confirm', ['activityModal', 'coach']],
     ['.coach-confirm', ['coach', 'activityModal']], // Delete chat? ("This cannot be undone." is the ride window's)
     ['.coach, .coach-side, #coach-drawer, .coach-menu, #coach-chat-sheet', ['coach', 'memories']],

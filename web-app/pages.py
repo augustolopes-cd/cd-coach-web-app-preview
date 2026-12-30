@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 START = ('icons', 'profiles', 'locales', 'i18n')  # every page, first
 # The rest, in the order of artifact.html (each one finds what it needs already loaded)
 ORDER = ('delete', 'lab-data', 'zones', 'number-field', 'calendar', 'select', 'onboarding', 'workout', 'vo2', 'vo2-scenarios', 'app', 'power-profile', 'detail',
-         'marble', 'training', 'bike-fit', 'lab-tests', 'lab-check', 'documents', 'events-data', 'events', 'design-system', 'coach')
+         'marble', 'training', 'bike-fit', 'lab-tests', 'lab-check', 'documents', 'events-data', 'events', 'profile', 'design-system', 'coach')
 COACH_DIALOGS = ('coach-detail-modal', 'coach-drawer', 'coach-chat-sheet', 'coach-delete-modal', 'coach-rename-modal')
 
 # page: view in artifact.html, title, tab in the header, link in the sidebar, modals, scripts
@@ -23,6 +23,7 @@ PAGES = {
     'index.html': ('overview', 'Overview', 'overview', None, (), ('app',)),
     'calendar.html': ('calendar', 'Calendar', 'calendar', None, (), ('app',)),
     'events.html': ('events', 'Events', 'events', None, (), ('app', 'events-data', 'events')),
+    'profile.html': ('profile', 'Profile', None, None, ('avatar-sheet',), ('delete', 'lab-data', 'zones', 'number-field', 'select', 'app', 'profile')),
     'onboarding.html': ('onboarding', 'Onboarding', None, None, (), ('number-field', 'calendar', 'onboarding', 'app')),
     'you.html': ('you', 'Passport · You', 'you', 'you', ('avatar-sheet', 'archetype-modal', 'upload-modal'),
                  ('workout', 'vo2', 'app')),
@@ -49,8 +50,9 @@ PAGES = {
     'design-system.html': ('ds-', 'Introduction · Design System', None, None, ('avatar-sheet', 'ds-demo-modal', 'archetype-modal'),
                            ('delete', 'number-field', 'calendar', 'select', 'lab-data', 'app', 'lab-tests', 'marble', 'training', 'design-system')),
 }
-APP = {'overview': 'overview', 'calendar': 'calendar', 'events': 'events', 'onboarding': 'onboarding', 'coach': 'coach', 'ds-': 'ds'}
-SIDEBARS = {'app': ('      <div class="sidebar app-only">', '      </div>'), 'ds': ('      <nav class="contents lg:block ds-only"', '      </nav>'),
+# data-app of each view; Profile's pages are 'app' too, with data-area="profile" for its own sidebar
+APP = {'overview': 'overview', 'calendar': 'calendar', 'events': 'events', 'onboarding': 'onboarding', 'coach': 'coach', 'ds-': 'ds', 'profile': 'profile'}
+SIDEBARS = {'profile': ('      <div class="sidebar profile-side">', '      </div>'), 'app': ('      <div class="sidebar app-only">', '      </div>'), 'ds': ('      <nav class="contents lg:block ds-only"', '      </nav>'),
             'coach': ('      <div class="coach-only coach-side">', '      </div>')}
 PARAM = {'detail': 'm', 'bike-fit-detail': 'fit', 'lab-test': 'test'}  # pages that show one of several
 
@@ -97,7 +99,7 @@ def link(href, page):
     key, _, rest = href[1:].partition('/')
     if key.startswith('ds-') or key == 'design-system':
         return href if page == 'design-system.html' else 'design-system.html' + href
-    if key in ('coach', 'onboarding', 'events'):
+    if key in ('coach', 'onboarding', 'events', 'profile'):
         if rest and page == key + '.html':
             return '#' + rest
         return key + '.html' + ('#' + rest if rest else '')
@@ -155,7 +157,7 @@ def pages():
         assert len(names) == len(START) + len(scripts), page
         out += '\n' + ''.join('<script src="assets/%s.js"></script>\n' % s for s in names) + '</body>\n</html>\n'
         with open(os.path.join(ROOT, page), 'w', encoding='utf-8') as f:
-            f.write(HEAD % (app, title, links) + out)
+            f.write(HEAD % ('app" data-area="profile' if app == 'profile' else app, title, links) + out)
     print('wrote %d pages from artifact.html' % len(PAGES))
 
 

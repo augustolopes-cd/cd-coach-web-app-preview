@@ -12,6 +12,17 @@ then this file starts empty again.
 - A page's loader is always in the middle of the content area, on desktop, tablets and phones, whatever the page has in it. Before, it was in the middle
   of the parts that were loading. Design System > Loading.
 
+**Profile (new page)**
+- Profile, in the account menu, opens a page of its own (it went to Overview before). The content is the app's Profile, in our design, with a sidebar
+  like the Passport's (tabs on phones): Personal details, Training settings, Apps, Notifications, Subscription and Account.
+- Each card has one Edit, which opens a form (a sheet on phones). W/kg and the zones are worked out from the numbers.
+- Training settings: the week is shown as a bar a day. Let CD Coach build my plan is a switch on the page, beside the goal.
+- Apps: the connected ones come first, then the ones to connect. Disconnecting asks first and says what stops.
+- Notifications: a column for Email and one for Push. The app doesn't say the channel of Weekly summary, Morning report and CD Coach updates: here it
+  is email, push and email, from their texts. To be confirmed.
+- Account puts together what the app has in Profile (email), Apps (Google, Apple), Password (with Delete account) and Language, and adds the theme. The last way to
+  sign in can't be unlinked. Delete account asks to type DELETE.
+
 **Prototype only**
 - Admin tools: WIP features had 14 things of different kinds, and is now three lists, each for one question. Experiments, does it stay or not: Side
   navigation, Avatar borders, Chat groups, Serif chat text. WIP features, what is still being designed: What's new, Get started, Onboarding, Workout
@@ -24,5 +35,8 @@ then this file starts empty again.
 **For the developer's notes**
 - The 600ms on the main tabs are the prototype's (`openPage` in `app.js`, `OPEN_MS`): in the app, the loader stays while the data arrives. The place of
   the loader is `pageSpot`. The loader's design is still a work in progress (Design System > Loading).
+- Profile (`assets/profile.js`): the personal details, critical power, W', dates, connected apps and answers are examples. A change is kept for the browser tab and
+  doesn't reach the other pages (the FTP in the header, Power). The code RIDE4 adds four weeks. Payments, connecting an app, passwords, emails and
+  deleting the account are not real.
 - When this version is closed, `DEVELOPER-NOTES.md` names five things by their old place, Admin tools > WIP features: VO2 max question, Lab tests, Upload a
   lab test and Simulate loading are now in Example states, and Chat groups in Experiments.

@@ -415,7 +415,7 @@
     { key: 'events', label: 'Events', href: window.__cdRouter ? '#events' : 'events.html' },
     { key: 'coach', label: 'Coach', href: window.__cdRouter ? '#coach' : 'coach.html' }
   ];
-  var SECTION = document.documentElement.dataset.app === 'coach' || (window.__cdRouter && location.hash.indexOf('#coach') === 0) ? 'coach'
+  var SECTION = document.documentElement.dataset.area === 'profile' ? '' : document.documentElement.dataset.app === 'coach' || (window.__cdRouter && location.hash.indexOf('#coach') === 0) ? 'coach'
     : document.documentElement.dataset.app === 'overview' || (window.__cdRouter && (!location.hash || location.hash.indexOf('#overview') === 0)) ? 'overview'
     : document.documentElement.dataset.app === 'events' || (window.__cdRouter && location.hash.indexOf('#events') === 0) ? 'events'
     //#pages
@@ -981,6 +981,7 @@
   var tabNow = '', busyMain = null, busyT = 0;
   try { if (!window.__cdRouter) tabNow = sessionStorage.getItem('cd-tab') || ''; } catch (e) {} // separate pages: the tab of the page before
   function mainTab() {
+    if (document.documentElement.dataset.area === 'profile') return ''; // Profile isn't in the tabs either
     var app = document.documentElement.dataset.app || 'app';
     return /^(app|overview|calendar|events|coach)$/.test(app) ? app : ''; // app: the Passport's pages. The Design System and Onboarding aren't in the tabs
   }
@@ -1677,7 +1678,7 @@
     var root = document.documentElement;
     var CHEV = CD_ICON('chevron-right', 'am-chev text-body-subtle');
     var CHECK = CD_ICON('check', 'am-check dropdown-check');
-    var DS_HREF = window.__cdRouter ? '#ds-introduction' : 'design-system.html', APP_HREF = window.__cdRouter ? '#overview' : 'index.html';
+    var DS_HREF = window.__cdRouter ? '#ds-introduction' : 'design-system.html', APP_HREF = window.__cdRouter ? '#overview' : 'index.html', PROFILE_HREF = window.__cdRouter ? '#profile' : 'profile.html';
 
     // Language: English or Portuguese, remembered. The copy follows it through i18n.js (the app's translation files)
     if (selects.language) {
@@ -2008,7 +2009,7 @@
 
     // Account menu (desktop)
     var ACCOUNT = [
-      { href: APP_HREF, label: 'Profile' }, { open: 'get-started-list', label: 'Get started', cls: 'gs-only' }, { select: 'theme' }, { select: 'language' }, { divider: true }, { logout: true }
+      { href: PROFILE_HREF, label: 'Profile' }, { open: 'get-started-list', label: 'Get started', cls: 'gs-only' }, { select: 'theme' }, { select: 'language' }, { divider: true }, { logout: true }
     ];
     if (account) dropdown(account, 'account-menu', 'account-menu', ACCOUNT);
 
@@ -2160,7 +2161,7 @@
     var mobile = window.matchMedia('(max-width: 1023px)');
     var openSheet = function (d) { sync(); cdOpenDialog(d); };
     var accountSheet = sheetMenu('account-sheet', 'Account', [
-      { href: APP_HREF, label: 'Profile' }, { open: 'get-started-list', label: 'Get started', cls: 'gs-only' }, { select: 'theme' }, { select: 'language' }, { divider: true }, { logout: true }
+      { href: PROFILE_HREF, label: 'Profile' }, { open: 'get-started-list', label: 'Get started', cls: 'gs-only' }, { select: 'theme' }, { select: 'language' }, { divider: true }, { logout: true }
     ], '<h2 class="sheet-title">Account</h2>' + (account ? '<div class="sheet-who">' + account.querySelector('.account-name').innerHTML + '</div>' : ''));
     var adminSheet = sheetMenu('admin-sheet', 'Admin tools', [
       EXPERIMENTS, WIP, STATES, { divider: true },
