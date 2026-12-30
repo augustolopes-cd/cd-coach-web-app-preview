@@ -2139,7 +2139,7 @@ tour.value(); tour.end();</code></pre>
           <li><b>One loader at a time where you look:</b> a page that opens shows one large loader, not one per card. Only Coach has a second one, small, in the sidebar: its chats are a list of their own. Cards and sections load on their own only when they reload alone (a range change, a card that refreshes).</li>
           <li><b>Accessibility:</b> <code>aria-busy="true"</code> on what is loading; the parts that wait cannot be used meanwhile (<code>inert</code>), what stays can (the range tabs, Back); the loader is hidden from screen readers; a page announces “Loading” once, sections and cards stay quiet. The workout window says “Loading your ride”.</li>
           <li><b>Errors are another state:</b> the loader never stays up; when loading fails, show the error or the empty state.</li>
-          <li><b>Where it is used:</b> a main tab that opens, Overview, Calendar, Passport, Events or Coach (large); the pages inside them, the Passport’s and their details (a metric, a bike fit, a lab test), Coach’s New chat, Your memories and chats, All and Favourites in Events, and the Profile’s sections (large); going back to any of them (large); Coach’s chat list in the sidebar, when Coach opens (small, in the middle of the space the list has); a chart panel whose range changes (small); the notifications list when the bell opens, its title and Mark all as read staying (small); the weekly recap and the workout window, windows whose title and Close stay (large). Not What’s new or the status update: they arrive ready, when there is something to tell. Nor a race in Events: the map folds up to it.</li>
+          <li><b>Where it is used:</b> a main tab that opens, Overview, Calendar, Passport, Events or Coach (large); the pages inside them, the Passport’s and their details (a metric, a bike fit, a lab test), Coach’s New chat, Your memories and chats, All and Favourites in Events, and the Profile’s sections (large); going back to any of them (large); a race in Events, only in its panel (large): the map folds up as always, or stays at the top of the sheet on phones, the race’s name stays, and the loader is under it, in the middle of the rest; Coach’s chat list in the sidebar, when Coach opens (small, in the middle of the space the list has); a chart panel whose range changes (small); the notifications list when the bell opens, its title and Mark all as read staying (small); the weekly recap and the workout window, windows whose title and Close stay (large). Not What’s new or the status update: they arrive ready, when there is something to tell.</li>
           <li><b>In the prototype:</b> the pages and Coach’s chat list always show their loader. Admin tools &gt; Example states &gt; Simulate loading shows the others too, and the pages’ for longer, as if the data came from the server. <code>cdSimBusy(el, opts, ms)</code>.</li>
         </ul>
         <p class="ds-note">Work in progress: the loader and the loading states live in tailwind.css for the prototype only, until the design is final.</p>
@@ -8243,7 +8243,7 @@ window.CD_LOCALES = {"stamp":1798628824523,"source":"copy","en":{"coachName":"CD
   // controls (range tabs); 'card' keeps only the card. Sections and cards use the small loader. data-busy-keep keeps
   // anything else. size: 'lg' or 'sm' for another loader than the mode's;
   // keep: a selector for what stays in place of the mode's; room: the element whose space the loader is in the middle of,
-  // for a list that can be short.
+  // for a list that can be short; at: { x, y } in the element, for another place.
   var BUSY_KEEP = { page: 'h1, :has(> h1), .btn-icon-start, [data-busy-keep]', section: 'h1, h2, h3, .card-name, .ask, [role="group"]:has(button), .tab-outline, [data-busy-keep]', card: '[data-busy-keep]' };
   function busyHide(root, keep) {
     var hidden = [];
@@ -8312,7 +8312,7 @@ window.CD_LOCALES = {"stamp":1798628824523,"source":"copy","en":{"coachName":"CD
         var page = st.mode === 'page' && el.matches('main');
         if (!page && getComputedStyle(el).position === 'static') { el.style.position = 'relative'; st.pos = true; }
         st.hidden = busyHide(el, opts.keep || BUSY_KEEP[st.mode] || BUSY_KEEP.card);
-        var spot = page ? pageSpot(el) : busySpot(el, st.hidden, opts.room);
+        var spot = opts.at || (page ? pageSpot(el) : busySpot(el, st.hidden, opts.room));
         el.insertAdjacentHTML('beforeend', '<div class="busy-loader' + (page ? ' busy-loader-page' : '') + '" aria-hidden="true">' + window.CD_LOADER((opts.size || (st.mode === 'page' ? 'lg' : 'sm')) === 'lg' ? 'loader' : 'loader loader-sm') + '</div>');
         st.loader = el.lastElementChild;
         st.loader.style.left = spot.x + 'px'; st.loader.style.top = spot.y + 'px';
@@ -8354,7 +8354,7 @@ window.CD_LOCALES = {"stamp":1798628824523,"source":"copy","en":{"coachName":"CD
   };
   // Opening a page shows its loader for a moment, always: a main tab (Overview, Calendar, Passport, Events, Coach), the
   // pages inside it (the Passport's and their details, Coach's chats, All and Favourites in Events), the Profile's sections,
-  // and going back to any of them. Not a race: the map folds up to it. Coach's chat list loads too, when Coach opens.
+  // and going back to any of them. In Events a race loads in its panel (events.js), and in Coach the chat list too, when it opens.
   var OPEN_MS = 600, SIM_MS = 1400; // the second with Simulate loading on
   var partNow = '', busyMain = null, busyT = 0;
   var pageHere = function () { return location.pathname + location.search; };
@@ -8370,17 +8370,23 @@ window.CD_LOCALES = {"stamp":1798628824523,"source":"copy","en":{"coachName":"CD
     window.cdBusy(main, true, { mode: 'page', delay: 0, keep: keep });
     busyT = setTimeout(function () { busyMain = null; window.cdBusy(main, false); }, simOn() ? SIM_MS : OPEN_MS);
   }
+  // A part that opens in a page that is already there (Coach's chat list, a race in Events) has a loader of its own. opts: cdBusy's
+  window.cdPartLoad = function (el, opts) {
+    clearTimeout(el.__load);
+    if (el.__busy && el.__busy.shown) window.cdBusy(el, false, { now: true }); // another race before the last one had loaded
+    window.cdBusy(el, true, Object.assign({ delay: 0 }, opts));
+    el.__load = setTimeout(function () { window.cdBusy(el, false); }, simOn() ? SIM_MS : OPEN_MS);
+  };
   function loadChats() {
     var list = document.querySelector('[data-coach-list]');
     if (!list || !list.getClientRects().length) return; // phones: it is in the drawer, ready when that opens
-    window.cdBusy(list, true, { mode: 'card', delay: 0, room: list.closest('.scroll-edge') });
-    setTimeout(function () { window.cdBusy(list, false); }, simOn() ? SIM_MS : OPEN_MS);
+    window.cdPartLoad(list, { mode: 'card', room: list.closest('.scroll-edge') });
   }
   function openPage(e) {
     var part = appPart(), main = shownMain(), was = partNow;
     partNow = part;
     if (busyMain && busyMain !== main) { clearTimeout(busyT); window.cdBusy(busyMain, false, { now: true }); busyMain = null; }
-    // the first page, another part of the app, or another address in the same one (in Events, that is a race)
+    // the first page, another part of the app, or another address in the same one (in Events, that is a race: only its panel loads)
     var again = !e && !window.__cdRouter && !lastPage(); // separate pages: the same one, reloaded
     if (!main || !part || again || (part === was && part === 'events')) {
       if (main && simOn() && document.documentElement.dataset.app === 'onboarding') loadPage(main);
@@ -13347,11 +13353,12 @@ window.CAMISOLA_MAP = { GEO: { 'Porto': [41.150, -8.611], 'Albufeira': [37.089, 
   // The whole country fits at k 1: with room down its sides for the names from 600px wide (a little to the left up to 880px, so
   // the names on the right clear the buttons), and room over and under it for what lies on the map below 1024px (app)
   const fit = (W, H, app) => { const b = BOX, kx = Math.cos(39.6 * Math.PI / 180), side = W >= 600 ? 400 : 48, s = Math.min((H - (app ? Math.min(168, H * .3) : 88)) / b.h, (W - side) / (b.w * kx)); return { kx, s, ox: (W - b.w * kx * s) / 2 - (W >= 600 && W < 880 ? 40 : 0), oy: (H - b.h * s) / 2 - 8, lo0: b.lo0, la0: b.la0 }; };
+  const BAND = 320; // the map over an open race, on desktop (prototype.css: .races.is-open .races-map)
   // small: the one at the top of a race's sheet, around its town; only a pinch or the buttons zoom it, so that scrolling scrolls the sheet
   function bigMap(el, small) {
     const V = small ? SMALL : BIG, ZMAX = small ? 24 : 20, STEPS = 60, ks = Array.from({ length: STEPS + 1 }, (_, i) => ZMAX ** (i / STEPS));
     // 1024px and wider, with a race open: the same map, folded up to a band at its top. It keeps its size and is only seen through the band
-    const BAND = 320, opened = () => !small && desk.matches && view.classList.contains('is-open'), kmin = () => opened() ? .3 : 1;
+    const opened = () => !small && desk.matches && view.classList.contains('is-open'), kmin = () => opened() ? .3 : 1;
     const fence = (g, W, H) => { const c = (n, v, whole) => { const r = v - whole * g.k; return Math.max(Math.min(r, 0) - .35 * v, Math.min(Math.max(r, 0) + .35 * v, n)); }; g.x = c(g.x, W, W); g.y = c(g.y, opened() ? BAND : H, H); return g; }; // never further off than a third of what's seen
     // What's drawn stays in the page and is only moved, so names can fade in and out, and a finger never loses what it's on
     el.innerHTML = '<svg role="group" aria-label="Map of Portugal with the races"><g translate="no"></g><g translate="no"></g><g translate="no"></g><g></g></svg>';
@@ -13730,6 +13737,12 @@ window.CAMISOLA_MAP = { GEO: { 'Porto': [41.150, -8.611], 'Albufeira': [37.089, 
   function mark() { const e = hashEvent(); $$('.race-row').forEach(r => { const on = !!e && e.id === r.dataset.id, a = $('a', r); r.classList.toggle('sel', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }
   function go(to) { Object.assign(F, to); if (picked) pick(null); list(); } // another tab, or the map or the list
   function seeOnMap(e) { shut(); if (!match(e)) Object.assign(F, { q: '', type: 'all', tab: 'events' }); $('[data-q]').value = F.q; F.view = 'map'; list(); redraw.focus(e); pick(e); }
+  // A race that opens: its panel's loader, under the title, in the middle of what is left of the panel once the map has folded (of the sheet, on phones)
+  function load(side) {
+    if (!window.cdPartLoad) return;
+    const r = detail.getBoundingClientRect(), top = $('#race-title', detail).getBoundingClientRect().bottom - r.top, end = side ? $('.races-mapcol').clientHeight - BAND - (r.top - $('.races-map').getBoundingClientRect().bottom) : detail.clientHeight;
+    cdPartLoad(detail, { mode: 'page', keep: '.race-cover, .race-x, .race-title', at: { x: r.width / 2, y: (top + Math.max(end, top + 96)) / 2 } });
+  }
   let typed = false; // a race opened from the list with the keyboard: the focus goes to it, past the other rows and the pins
   function sync(fresh) {
     if (!built || view.hidden) return;
@@ -13738,11 +13751,12 @@ window.CAMISOLA_MAP = { GEO: { 'Porto': [41.150, -8.611], 'Albufeira': [37.089, 
     if (dlg.open && (!e || side)) dlg.close();
     view.classList.toggle('is-open', side); detail.inert = desk.matches && !side; mark();
     const box = desk.matches ? $('.races-mapcol') : dlg, moved = detail.parentElement !== box; if (moved) box.append(detail);
-    if (!e) { if (wasOpen) { $('.races-mapcol').scrollTop = 0; redraw.unfold(); } return redraw(); } // the map unfolds
+    if (!e) { sync.race = null; if (wasOpen) { $('.races-mapcol').scrollTop = 0; redraw.unfold(); } return redraw(); } // the map unfolds
     details(e);
     if (!side && !dlg.open) window.cdOpenDialog(dlg);
     if (side) redraw.frame(e, fresh || !ready, !wasOpen && !fresh); else cover.focus(e, !(moved || !dlg.open));
     (side ? $('.races-mapcol') : detail).scrollTop = 0; const r = $('.race-row.sel'); if (r) r.scrollIntoView({ block: 'nearest' });
+    if (sync.race !== e.id) { sync.race = e.id; load(side); }
     if (!side || onMap || typed) $('#race-title', detail).focus({ preventScroll: true }); typed = false;
   }
   dlg.addEventListener('close', () => { if (hashEvent() && !desk.matches) shut(); }); // Escape or the X: the race's address goes too

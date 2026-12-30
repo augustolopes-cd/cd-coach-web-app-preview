@@ -92,11 +92,12 @@
   // The whole country fits at k 1: with room down its sides for the names from 600px wide (a little to the left up to 880px, so
   // the names on the right clear the buttons), and room over and under it for what lies on the map below 1024px (app)
   const fit = (W, H, app) => { const b = BOX, kx = Math.cos(39.6 * Math.PI / 180), side = W >= 600 ? 400 : 48, s = Math.min((H - (app ? Math.min(168, H * .3) : 88)) / b.h, (W - side) / (b.w * kx)); return { kx, s, ox: (W - b.w * kx * s) / 2 - (W >= 600 && W < 880 ? 40 : 0), oy: (H - b.h * s) / 2 - 8, lo0: b.lo0, la0: b.la0 }; };
+  const BAND = 320; // the map over an open race, on desktop (prototype.css: .races.is-open .races-map)
   // small: the one at the top of a race's sheet, around its town; only a pinch or the buttons zoom it, so that scrolling scrolls the sheet
   function bigMap(el, small) {
     const V = small ? SMALL : BIG, ZMAX = small ? 24 : 20, STEPS = 60, ks = Array.from({ length: STEPS + 1 }, (_, i) => ZMAX ** (i / STEPS));
     // 1024px and wider, with a race open: the same map, folded up to a band at its top. It keeps its size and is only seen through the band
-    const BAND = 320, opened = () => !small && desk.matches && view.classList.contains('is-open'), kmin = () => opened() ? .3 : 1;
+    const opened = () => !small && desk.matches && view.classList.contains('is-open'), kmin = () => opened() ? .3 : 1;
     const fence = (g, W, H) => { const c = (n, v, whole) => { const r = v - whole * g.k; return Math.max(Math.min(r, 0) - .35 * v, Math.min(Math.max(r, 0) + .35 * v, n)); }; g.x = c(g.x, W, W); g.y = c(g.y, opened() ? BAND : H, H); return g; }; // never further off than a third of what's seen
     // What's drawn stays in the page and is only moved, so names can fade in and out, and a finger never loses what it's on
     el.innerHTML = '<svg role="group" aria-label="Map of Portugal with the races"><g translate="no"></g><g translate="no"></g><g translate="no"></g><g></g></svg>';
@@ -475,6 +476,12 @@
   function mark() { const e = hashEvent(); $$('.race-row').forEach(r => { const on = !!e && e.id === r.dataset.id, a = $('a', r); r.classList.toggle('sel', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }
   function go(to) { Object.assign(F, to); if (picked) pick(null); list(); } // another tab, or the map or the list
   function seeOnMap(e) { shut(); if (!match(e)) Object.assign(F, { q: '', type: 'all', tab: 'events' }); $('[data-q]').value = F.q; F.view = 'map'; list(); redraw.focus(e); pick(e); }
+  // A race that opens: its panel's loader, under the title, in the middle of what is left of the panel once the map has folded (of the sheet, on phones)
+  function load(side) {
+    if (!window.cdPartLoad) return;
+    const r = detail.getBoundingClientRect(), top = $('#race-title', detail).getBoundingClientRect().bottom - r.top, end = side ? $('.races-mapcol').clientHeight - BAND - (r.top - $('.races-map').getBoundingClientRect().bottom) : detail.clientHeight;
+    cdPartLoad(detail, { mode: 'page', keep: '.race-cover, .race-x, .race-title', at: { x: r.width / 2, y: (top + Math.max(end, top + 96)) / 2 } });
+  }
   let typed = false; // a race opened from the list with the keyboard: the focus goes to it, past the other rows and the pins
   function sync(fresh) {
     if (!built || view.hidden) return;
@@ -483,11 +490,12 @@
     if (dlg.open && (!e || side)) dlg.close();
     view.classList.toggle('is-open', side); detail.inert = desk.matches && !side; mark();
     const box = desk.matches ? $('.races-mapcol') : dlg, moved = detail.parentElement !== box; if (moved) box.append(detail);
-    if (!e) { if (wasOpen) { $('.races-mapcol').scrollTop = 0; redraw.unfold(); } return redraw(); } // the map unfolds
+    if (!e) { sync.race = null; if (wasOpen) { $('.races-mapcol').scrollTop = 0; redraw.unfold(); } return redraw(); } // the map unfolds
     details(e);
     if (!side && !dlg.open) window.cdOpenDialog(dlg);
     if (side) redraw.frame(e, fresh || !ready, !wasOpen && !fresh); else cover.focus(e, !(moved || !dlg.open));
     (side ? $('.races-mapcol') : detail).scrollTop = 0; const r = $('.race-row.sel'); if (r) r.scrollIntoView({ block: 'nearest' });
+    if (sync.race !== e.id) { sync.race = e.id; load(side); }
     if (!side || onMap || typed) $('#race-title', detail).focus({ preventScroll: true }); typed = false;
   }
   dlg.addEventListener('close', () => { if (hashEvent() && !desk.matches) shut(); }); // Escape or the X: the race's address goes too

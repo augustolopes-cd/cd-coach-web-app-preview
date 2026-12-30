@@ -869,7 +869,7 @@
   // controls (range tabs); 'card' keeps only the card. Sections and cards use the small loader. data-busy-keep keeps
   // anything else. size: 'lg' or 'sm' for another loader than the mode's;
   // keep: a selector for what stays in place of the mode's; room: the element whose space the loader is in the middle of,
-  // for a list that can be short.
+  // for a list that can be short; at: { x, y } in the element, for another place.
   var BUSY_KEEP = { page: 'h1, :has(> h1), .btn-icon-start, [data-busy-keep]', section: 'h1, h2, h3, .card-name, .ask, [role="group"]:has(button), .tab-outline, [data-busy-keep]', card: '[data-busy-keep]' };
   function busyHide(root, keep) {
     var hidden = [];
@@ -938,7 +938,7 @@
         var page = st.mode === 'page' && el.matches('main');
         if (!page && getComputedStyle(el).position === 'static') { el.style.position = 'relative'; st.pos = true; }
         st.hidden = busyHide(el, opts.keep || BUSY_KEEP[st.mode] || BUSY_KEEP.card);
-        var spot = page ? pageSpot(el) : busySpot(el, st.hidden, opts.room);
+        var spot = opts.at || (page ? pageSpot(el) : busySpot(el, st.hidden, opts.room));
         el.insertAdjacentHTML('beforeend', '<div class="busy-loader' + (page ? ' busy-loader-page' : '') + '" aria-hidden="true">' + window.CD_LOADER((opts.size || (st.mode === 'page' ? 'lg' : 'sm')) === 'lg' ? 'loader' : 'loader loader-sm') + '</div>');
         st.loader = el.lastElementChild;
         st.loader.style.left = spot.x + 'px'; st.loader.style.top = spot.y + 'px';
@@ -980,7 +980,7 @@
   };
   // Opening a page shows its loader for a moment, always: a main tab (Overview, Calendar, Passport, Events, Coach), the
   // pages inside it (the Passport's and their details, Coach's chats, All and Favourites in Events), the Profile's sections,
-  // and going back to any of them. Not a race: the map folds up to it. Coach's chat list loads too, when Coach opens.
+  // and going back to any of them. In Events a race loads in its panel (events.js), and in Coach the chat list too, when it opens.
   var OPEN_MS = 600, SIM_MS = 1400; // the second with Simulate loading on
   var partNow = '', busyMain = null, busyT = 0;
   var pageHere = function () { return location.pathname + location.search; };
@@ -996,17 +996,23 @@
     window.cdBusy(main, true, { mode: 'page', delay: 0, keep: keep });
     busyT = setTimeout(function () { busyMain = null; window.cdBusy(main, false); }, simOn() ? SIM_MS : OPEN_MS);
   }
+  // A part that opens in a page that is already there (Coach's chat list, a race in Events) has a loader of its own. opts: cdBusy's
+  window.cdPartLoad = function (el, opts) {
+    clearTimeout(el.__load);
+    if (el.__busy && el.__busy.shown) window.cdBusy(el, false, { now: true }); // another race before the last one had loaded
+    window.cdBusy(el, true, Object.assign({ delay: 0 }, opts));
+    el.__load = setTimeout(function () { window.cdBusy(el, false); }, simOn() ? SIM_MS : OPEN_MS);
+  };
   function loadChats() {
     var list = document.querySelector('[data-coach-list]');
     if (!list || !list.getClientRects().length) return; // phones: it is in the drawer, ready when that opens
-    window.cdBusy(list, true, { mode: 'card', delay: 0, room: list.closest('.scroll-edge') });
-    setTimeout(function () { window.cdBusy(list, false); }, simOn() ? SIM_MS : OPEN_MS);
+    window.cdPartLoad(list, { mode: 'card', room: list.closest('.scroll-edge') });
   }
   function openPage(e) {
     var part = appPart(), main = shownMain(), was = partNow;
     partNow = part;
     if (busyMain && busyMain !== main) { clearTimeout(busyT); window.cdBusy(busyMain, false, { now: true }); busyMain = null; }
-    // the first page, another part of the app, or another address in the same one (in Events, that is a race)
+    // the first page, another part of the app, or another address in the same one (in Events, that is a race: only its panel loads)
     var again = !e && !window.__cdRouter && !lastPage(); // separate pages: the same one, reloaded
     if (!main || !part || again || (part === was && part === 'events')) {
       if (main && simOn() && document.documentElement.dataset.app === 'onboarding') loadPage(main);
