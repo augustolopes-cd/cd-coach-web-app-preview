@@ -1507,7 +1507,6 @@
   .race-cal b { display: block; font-size: 20px; line-height: 36px; font-weight: 800; }
   .race-until { display: grid; justify-items: center; gap: --spacing(3); padding: --spacing(5); border-radius: var(--radius-16); background: var(--color-surface-muted); text-align: center; }
   .race-until p { margin-top: 2px; }
-  .race-until .btn-secondary { @variant dark { --btn-shadow: inset 0 0 0 1px var(--color-line-strong), var(--shadow-card); } } /* an edge, as the map's buttons: in Dark its fill is almost the card's */
   .race-body section { margin-top: --spacing(10); }
   .race-body h3 { margin-bottom: --spacing(3); }
   .race-body > p:last-child { margin-top: --spacing(6); }
@@ -2929,8 +2928,8 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
   .modal.pf-dialog[open] { display: flex; flex-direction: column; }
 }
 .pf-dialog .card { background-color: var(--color-surface-raised); }
-/* Secondary on a raised card: in Dark its fill would be the card's, so it is a step lighter, as it is on the other cards */
-.pf-dialog .card :is(.btn-secondary, .btn-delete) { @variant dark { --btn-bg: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 6%); --btn-bg-hover: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 10%); --btn-bg-active: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 14%); } }
+/* Secondary on a raised card, and on the grey of a race's countdown: in Dark its fill would be the card's, so it is a step lighter, as it is on the other cards */
+:is(.pf-dialog .card, .race-until) :is(.btn-secondary, .btn-delete) { @variant dark { --btn-bg: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 6%); --btn-bg-hover: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 10%); --btn-bg-active: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 14%); } }
 .pf-dialog-head { display: flex; flex: none; align-items: center; gap: --spacing(4); padding: --spacing(3) --spacing(3) --spacing(3) --spacing(6); border-bottom: 1px solid var(--color-line); } /* a low header, 64px with a 16px title, as Your memories */
 .pf-dialog-cols { display: grid; flex: 1 1 0; min-height: 0; grid-template-columns: 248px minmax(0, 1fr); }
 .pf-dialog-side { padding: --spacing(4) --spacing(3); border-right: 1px solid var(--color-line); overflow-y: auto; .side-tab-icon { display: block; } }

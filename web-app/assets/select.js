@@ -17,6 +17,9 @@
       }).join('');
     };
 
+    // A field drawn again (Profile): the lists of the one it replaces go, or the field would open those
+    [btn.id + '-list', btn.id + '-sheet'].forEach(function (id) { var old = document.getElementById(id); if (old) old.remove(); });
+
     // Desktop: a popover
     var pop = document.createElement('div');
     pop.className = 'dropdown sel-pop';
@@ -50,7 +53,7 @@
       set(b.dataset.value);
       if (o.onPick) o.onPick(value);
       if (sheet.open) { window.cdCloseDialog(sheet); return; } // focus goes back to the field
-      pop.hidePopover();
+      hide();
       btn.focus({ preventScroll: true });
     }
     pop.addEventListener('click', pick);

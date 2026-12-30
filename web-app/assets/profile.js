@@ -353,6 +353,7 @@
   var body = box.querySelector('[data-profile-body]'), title = view.querySelector('h1'), who = box.querySelector('[data-profile-who]'), current = '';
   function heading() { return modal && modal.open ? modal.querySelector('[data-pf-title]') : title; }
   function draw(focus) {
+    var at = !focus && body.contains(document.activeElement) && document.activeElement.id; // drawn again (another language): the focus stays in its field
     body.innerHTML = DRAW[current]();
     who.hidden = current !== 'details';
     who.querySelector('[data-profile-name]').textContent = S.first + ' ' + S.last;
@@ -363,6 +364,7 @@
         onPick: function (v) { sel.value = typeof v === 'object' ? v.value : v; sel.dispatchEvent(new Event('change', { bubbles: true })); } });
     });
     if (focus) { var b = body.querySelector('[data-pf="' + focus + '"]'); if (b) b.focus({ preventScroll: true }); }
+    if (at && document.getElementById(at)) document.getElementById(at).focus({ preventScroll: true });
   }
   box.addEventListener('click', function (e) {
     var s = e.target.closest('[data-pf-switch]'), b = e.target.closest('[data-pf]');

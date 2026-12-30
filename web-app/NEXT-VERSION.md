@@ -41,6 +41,11 @@ then this file starts empty again.
 - Account puts together what the app has in Profile (email), Apps (Google, Apple), Password (with Delete account) and Language, and adds the theme. The last way to
   sign in can't be unlinked. Delete account asks to type DELETE.
 
+**Fixes**
+- Upload document and Upload scan: cancelling the choice of a file closed the whole window. Now only the file picker closes. The same for Change photo
+  in the Profile window.
+- Events: in Dark, Train with Coach has no outline. It is a step lighter than the grey behind it, like the buttons on the other cards.
+
 **Prototype only**
 - Admin tools > Experiments > Profile in a modal, on by default: on desktop (from 1024px), Profile opens in a window over the page you are on, with
   the same six sections in a list on the left. It looks like the other modals (Background/Elevated, no border), with the workout

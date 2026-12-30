@@ -1554,7 +1554,7 @@
       if (e.key !== 'Escape' || e.defaultPrevented || d.querySelector('[role="menu"]:not([hidden]):not(.is-closing)') || (d.querySelector('[popover]') && d.querySelector(':popover-open'))) return;
       e.preventDefault(); closeModal(d);
     });
-    d.addEventListener('cancel', function (e) { if (e.defaultPrevented) return; e.preventDefault(); closeModal(d); });
+    d.addEventListener('cancel', function (e) { if (e.target !== d || e.defaultPrevented) return; e.preventDefault(); closeModal(d); }); // its own: choosing no file, in a file field inside it, is a cancel too
   }
 
   // Upload document: one modal for every upload. Its title and text follow the button that opens it
