@@ -1467,9 +1467,8 @@
   /* The key: a line across the foot of the map, as the Calendar's, and each category a filter; the map
      stops above it (--races-key) */
   .races { --races-key: 48px; }
-  /* while the page loads (cdBusy): no line beside the empty list; then the list and the map only fade in, a map doesn't rise */
+  /* while the page loads (cdBusy): no line beside the empty list */
   .races[aria-busy="true"] .races-pane { border-right-color: transparent; }
-  .races [data-busy="in"] { animation-name: load-in; }
   .races-key { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: --spacing(1); min-height: var(--races-key); padding: 7px 18px --spacing(2); background: var(--color-surface); border-top: 1px solid var(--color-line); @apply font-caption-default; color: var(--color-body-muted); }
   .races-key > button { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding-inline: 6px 10px; border-radius: var(--radius-full); white-space: nowrap; cursor: pointer; }
   .races-key > button::after { content: ""; position: absolute; inset: -4px -2px; } /* 40px to tap */
@@ -2112,14 +2111,13 @@
 .wo-meta-line { display: flex; flex-wrap: wrap; gap: --spacing(1) --spacing(2); align-items: center; margin: 0; opacity: clamp(0, 1 - var(--wo-p) * 2.5, 1); @apply font-text-small; color: var(--color-body-muted); }
 .wo-sep { color: var(--color-body-subtle); }
 /* Loading: the loader (Design System > Loading) in the middle of the window (no caption; screen readers get "Loading your
-   ride"); the header and the content wait hidden (laid out, so they can be measured), then fade and rise in */
+   ride"); the header and the content wait hidden (laid out, so they can be measured), then fade in */
 .wo-loading { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; gap: --spacing(4); align-items: center; justify-content: center; pointer-events: none; }
 .wo-modal.is-loading { overflow: hidden; }
 .wo-modal.is-loading .wo-loading { display: flex; animation: load-in var(--duration-base) var(--ease-enter) both; }
 .wo-modal.is-loading > .wo-head, .wo-modal.is-loading > .wo-body, .wo-modal.is-loading .wo-more { visibility: hidden; }
-.wo-modal.is-revealed > .wo-head, .wo-modal.is-revealed > .wo-body { animation: load-reveal var(--duration-enter) var(--ease-enter) both; }
+.wo-modal.is-revealed > .wo-head, .wo-modal.is-revealed > .wo-body, .wo-modal.is-revealed .wo-more { animation: load-in var(--duration-enter) var(--ease-enter) both; }
 .wo-modal.is-revealed > .wo-body { animation-delay: 60ms; }
-.wo-modal.is-revealed .wo-more { animation: load-in var(--duration-enter) var(--ease-enter) both; }
 @media (prefers-reduced-motion: reduce) {
   .wo-modal.is-revealed > .wo-head, .wo-modal.is-revealed > .wo-body, .wo-modal.is-revealed .wo-more { animation: load-in var(--duration-fast) linear both; }
 }

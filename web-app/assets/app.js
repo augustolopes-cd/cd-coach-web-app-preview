@@ -863,7 +863,7 @@
   // Loading (Design System > Loading). cdBusy(el, on, { mode, delay }): while a page, a section or a card loads, what
   // loads waits hidden in its place (so nothing moves when it arrives) and the loader sits in the middle of that space,
   // or of the part of it you can see on a long page. It shows 300ms after the start (a quicker load shows nothing,
-  // delay: 0 shows it at once) and then stays at least 500ms; then the content fades and rises in. mode: 'page' keeps
+  // delay: 0 shows it at once) and then stays at least 500ms; then the content fades in. mode: 'page' keeps
   // the page's title row and Back, uses the large loader and announces "Loading" once (in a <main> the loader is in the
   // middle of the content area, pageSpot, whatever the page has in it); 'section' keeps its titles and
   // controls (range tabs); 'card' keeps only the card. Sections and cards use the small loader. data-busy-keep keeps

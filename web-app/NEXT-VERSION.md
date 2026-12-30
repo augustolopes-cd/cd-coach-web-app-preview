@@ -11,6 +11,7 @@ then this file starts empty again.
   a chat) shows nothing yet.
 - A page's loader is always in the middle of the content area, on desktop, tablets and phones, whatever the page has in it. Before, it was in the middle
   of the parts that were loading. Design System > Loading.
+- After any loader, the content only fades in. Before, it also rose 8px. The same in the workout window.
 
 **Profile (new page)**
 - Profile, in the account menu, opens a page of its own (it went to Overview before). The content is the app's Profile, in our design, with a sidebar
