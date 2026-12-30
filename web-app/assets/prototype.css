@@ -289,6 +289,11 @@
     :is(.data-table-4, .data-table-5) .data-tr:not(.data-th) > * { white-space: nowrap; }
     :is(.data-table-4, .data-table-5) .data-tr:not(.data-th) > :nth-child(2) { color: var(--color-body); }
   }
+  @container (width < 18rem) { /* a narrow card with larger browser text: as on phones, without the row's number */
+    .data-table-5 { grid-template-columns: repeat(4, auto); column-gap: --spacing(2); }
+    .data-table-5 .data-tr > :first-child { display: none; }
+    .data-table-5 .data-tr:not(.data-th) > :nth-child(2) { color: var(--color-body); }
+  }
   @media (max-width: 359px) { .data-table-5 { column-gap: --spacing(1); } .data-table-5 .data-tr > :last-child { text-align: right; } } /* the last one to the edge, away from the unit before it */
   .dt-svg { position: absolute; inset: 0; display: block; overflow: visible; }
   .dt-guide { stroke: var(--color-line); stroke-width: 1; stroke-dasharray: 3 3; }

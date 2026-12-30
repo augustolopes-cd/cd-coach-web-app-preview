@@ -25,7 +25,7 @@
   var FITS = {
     road: {
       kind: 'Road bike', bike: 'Scott Addict RC 20', size: 'Bike size 49', location: 'iBike Studio', city: 'Amarante, Portugal',
-      date: '14 Jun 2025', ago: '1 year ago', doc: 'Bike-Fit-Augusto-14-06-2025.pdf', uploaded: 'Uploaded a year ago',
+      date: '14 Jun 2025', ago: 'a year ago', doc: 'Bike-Fit-Augusto-14-06-2025.pdf', uploaded: 'Uploaded a year ago',
       G: { cockpit: 'drop', stack: 512, reach: 375, hta: 72, sta: 74, ht: 120, st: 485, cs: 408, bbDrop: 72, fc: 575, wheel: 340, rim: 300,
         saddleH: 720, saddleFwd: 138, saddleBack: 130, tilt: -1.0, stem: 110, stemAngle: -17, spacers: 20, headset: 8, stemClamp: 40, crank: 170 },
       hipOff: [-14, 46], headOff: [118, 112]
@@ -42,7 +42,7 @@
       history: [
         { date: '8 Mar 2026', ago: '8 months ago', location: 'iBike Studio', city: 'Amarante, Portugal', doc: 'Bike-Fit-Augusto-08-03-2026.pdf',
           G: { saddleH: 708, saddleFwd: 128, tilt: -2.0, stem: 100, spacers: 25 } },
-        { date: '22 Nov 2025', ago: '1 year ago', location: 'iBike Studio', city: 'Amarante, Portugal', doc: 'Bike-Fit-Augusto-22-11-2025.pdf',
+        { date: '22 Nov 2025', ago: 'a year ago', location: 'iBike Studio', city: 'Amarante, Portugal', doc: 'Bike-Fit-Augusto-22-11-2025.pdf',
           G: { saddleH: 702, saddleFwd: 124, tilt: -2.5, stem: 100, spacers: 30, crank: 172.5 } }
       ]
     },
@@ -67,7 +67,7 @@
     // set: the same settings on the bike's own scale, shown under each value
     kickr: {
       kind: 'Indoor bike', bike: 'Wahoo KICKR BIKE', size: 'One size, fully adjustable', location: 'Cycling District Studio', city: 'Porto, Portugal',
-      date: '16 Nov 2026', ago: '1 week ago', doc: 'Bike-Fit-Augusto-16-11-2026.pdf', uploaded: 'Uploaded a week ago',
+      date: '16 Nov 2026', ago: 'a week ago', doc: 'Bike-Fit-Augusto-16-11-2026.pdf', uploaded: 'Uploaded a week ago',
       G: { studio: 'kickr', cockpit: 'drop', sta: 73.5, st: 430, bbDrop: 50, wheel: 340,
         saddleH: 718, saddleFwd: 138, saddleBack: 130, tilt: -1.0, barX: 455, barY: 600, stemLen: 110, crank: 170,
         set: { height: '71.8', setback: '6.6', barH: '60.0', barX: '45.5' } },
@@ -851,7 +851,7 @@
   function live() { return Object.keys(FITS).filter(function (k) { return !(window.cdDeleted && window.cdDeleted.has('fit', k)) && chain(k).length; }); }
   function render(id) {
     var ids = live();
-    if (!ids.length) { if (window.__cdRouter) { if (Object.keys(FITS).length) location.replace('#bike-fit'); } else location.replace('bike-fit.html'); return; } // no fits (Jason, or all deleted)
+    if (!ids.length) { if (window.__cdRouter) { if (location.hash.indexOf('#bike-fit-detail') === 0) location.replace('#bike-fit'); } else location.replace('bike-fit.html'); return; } // no fits (Jason, or all deleted)
     id = ids.indexOf(id) >= 0 ? id : ids[0];
     if (!stage.clientWidth) return; // hidden view: render once it is shown
     if (built && id === current) { reset(); return; }

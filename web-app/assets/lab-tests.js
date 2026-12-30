@@ -250,7 +250,7 @@
   function stagesCard(t) {
     if (!t.stages.length) return '';
     var of = function (key, f) { return function (s) { return has(s[key]) ? f(s[key]) : null; }; };
-    return '<div class="' + PANEL + '" data-panel><h2 class="' + CAPS + '">Stages</h2>' +
+    return '<div class="' + PANEL + ' @container" data-panel><h2 class="' + CAPS + '">Stages</h2>' +
       table('Stages', [['Stage', function (s, i) { return String(i + 1); }], [t.unit === 'km/h' ? 'Speed' : 'Power', of('at', function (v) { return load(v, t.unit); })], ['Heart rate', of('hr', function (v) { return v + ' bpm'; })],
         ['Lactate', of('mmol', function (v) { return v.toFixed(1) + ' mmol/L'; })], ['VO2', of('vo2', function (v) { return v + ' ml/kg/min'; })], [t.effortScale ? 'Effort (' + t.effortScale.join('–') + ')' : 'Effort', of('effort', String)]], t.stages) + '</div>'; // how hard it felt, on the report's own scale
   }

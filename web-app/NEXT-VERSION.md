@@ -18,9 +18,16 @@ then this file starts empty again.
 **Fixed**
 - Fitness on its separate page, in Portuguese: Days a week and Weeks in a row (Consistency) were in English. The app now has these texts too, and
   a text with bold in it that both have was left out (`assets/i18n.js`).
+- Bike fits say "a week ago" and "a year ago", as the lab tests and the rest of the app. They said "1 week ago".
+- A rider with no bike fits (Jason) who opens the address of a fit goes to the empty list. It showed another rider's bike.
+- Lab tests: with larger browser text, the Stages table no longer goes past its card on a small desktop window. As on phones, the stage's number goes.
 
 **For the developer's notes**
 - Bike fits: the studio is in the band of facts under the title (`page-facts`, Design System > Title bar), and no longer in Location. A lab test
   has the same band: the place and the date are always the last two.
 - `passport.bikeFit.comparing` is gone from `locales/prototype/`; `stopComparing` is what the button says.
 - The fact card, one of the two new kinds of Card, became `page-facts`.
+- The Compare button is no longer a toggle: no `aria-pressed`. Its text changes to Stop comparing, so screen readers hear what it does next. With both,
+  they would say "Stop comparing, pressed". The last column of `series-row` is wider (164px) for the longer text.
+- When this version is closed, three older notes in `DEVELOPER-NOTES.md` need this: the studio "in Location" and `comparing` (Bike fits), and the fact
+  card (new in web-v1).
