@@ -6,7 +6,7 @@ python3 tools/version.py FOLDER --write    copies the files and makes the separa
 
 Left alone there: ios/, the .md files and .gitignore. The changelog and the notes are written there by hand, from web-app/NEXT-VERSION.md.
 """
-import filecmp, os, shutil, subprocess, sys
+import filecmp, json, os, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, 'web-app')
@@ -15,6 +15,22 @@ APP = os.path.join(ROOT, 'web-app')
 def files(folder):
     out = subprocess.run(['git', 'ls-files', '--cached', '--', '.'], cwd=folder, capture_output=True, text=True, check=True).stdout.split('\n')
     return {f for f in out if f and not f.startswith('ios/') and not f.endswith('.md') and f != '.gitignore'}
+
+
+def flat(d, at=''):
+    out = {}
+    for k, v in d.items():
+        out.update(flat(v, at + k + '.') if isinstance(v, dict) else {at + k: v})
+    return out
+
+
+def app_texts(to):
+    """The iOS app's texts are in the same files ("ios" and "races" in locales/prototype/) and are also written there: none may be lost."""
+    lost = []
+    for name in ('locales/prototype/en.json', 'locales/prototype/pt.json'):
+        here, there = ({k: v for k, v in flat(json.load(open(os.path.join(d, name), encoding='utf-8'))).items() if k.split('.')[0] in ('ios', 'races')} for d in (APP, to))
+        lost += ['%s  %s = %s' % (name, k, v) for k, v in sorted(there.items()) if here.get(k) != v]
+    return lost
 
 
 def main():
@@ -38,6 +54,10 @@ def main():
         for f in names:
             print('%-8s %s' % (word, f))
     print('%d new, %d changed, %d removed' % (len(new), len(changed), len(old)))
+    lost = app_texts(to)
+    if lost:
+        print('\n'.join(lost))
+        sys.exit("STOP: these texts of the iOS app are only there, or are different here. Put them in web-app/ first (or, if web-app/ is right, there).")
     if '--write' not in sys.argv:
         print('checked only, nothing written')
         return
