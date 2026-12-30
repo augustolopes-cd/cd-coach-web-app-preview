@@ -1,5 +1,5 @@
 window.CD_OPTIONS = ['A', 'B', 'C'];
-// Race results in the Passport: the history of the rider's races, for now only from MyWhoosh.
+// Racing in the Passport: the history of the rider's races, for now only from MyWhoosh. Body composition is Body here.
 //   A  a list, in one card with its totals and the period   B  a card a race, by month   C  a chart of every race, and the list
 // The page of a race (#race/<id>) is the same in the three. "Atual" is the app as it is, without the page.
 // The events, routes, distances and climbing are MyWhoosh's. The rider's results and how many raced are examples.
@@ -214,18 +214,25 @@ window.CD_OPTIONS = ['A', 'B', 'C'];
   view.dataset.view = 'races'; view.dataset.noI18n = ''; view.hidden = true; // it writes both languages itself
   document.querySelector('[data-view="lab-tests"]').after(view);
   var nav = document.createElement('li'); nav.className = 'rr-nav'; nav.dataset.noI18n = '';
-  document.querySelector('.sidebar.app-only .sidebar-sep').after(nav);
-  function side() { nav.innerHTML = '<a class="tab" href="#races">' + CD_ICON('trophy', 'side-tab-icon') + L('Race results', 'Resultados') + '</a>'; }
+  document.querySelector('.sidebar.app-only .sidebar-sep').before(nav); // the last of its group, after Body
+  function side() { nav.innerHTML = '<a class="tab" href="#races">' + CD_ICON('trophy', 'side-tab-icon') + L('Racing', 'Corridas') + ' <span class="tag tag-accent-soft whitespace-nowrap">Beta</span></a>'; document.querySelectorAll('.rr-new').forEach(function (x) { x.textContent = L('Body', 'Corpo'); }); }
+  // Body, in the sidebar and as the page's title. "Atual" keeps the app's name
+  document.querySelectorAll('[data-sidebar] a[href="#body-composition"], [data-title-icon="body-composition"]').forEach(function (el) {
+    var was = document.createElement('span'), is = document.createElement('span');
+    was.className = 'rr-old'; is.className = 'rr-new'; is.dataset.noI18n = '';
+    was.append(el.lastChild); el.append(was, is);
+  });
   var key = function () { return location.hash.slice(1).split('/')[0]; }, mine = function () { return /^races?$/.test(key()); }, opt = 'Atual';
   function draw() {
     if (!mine() || opt === 'Atual') return;
     var id = location.hash.split('/')[1], r = key() === 'race' && RACES.filter(function (x) { return x.id === id; })[0];
     view.classList.toggle('dt', !!r);
     view.innerHTML = '<div class="page-top">' + (r ? '<a class="icon-btn icon-btn-accent" href="#races" aria-label="' + L('Go back', 'Voltar') + '">' + CD_ICON('chevron-left') + '</a><h1>' + r.name + '</h1>'
-      : '<h1 data-title-icon="races">' + CD_ICON('trophy', 'title-icon') + L('Race results', 'Resultados de corridas') + '</h1>') + '</div>' + (r ? race(r) : !RACES.length ? none() : '<div class="rr-body flex flex-col gap-4">' + { A: drawA, B: drawB, C: drawC }[opt]() + '</div>');
+      : '<h1 data-title-icon="races">' + CD_ICON('trophy', 'title-icon') + L('Racing', 'Corridas') + '</h1>') + '</div>' + (r ? race(r) : !RACES.length ? none() : '<div class="rr-body flex flex-col gap-4">' + { A: drawA, B: drawB, C: drawC }[opt]() + '</div>');
     mark(); chart(at);
   }
   function show() { // after the app's own router, which doesn't know this page
+    if (key() === 'body-composition' && opt !== 'Atual') document.title = 'Passport · ' + L('Body', 'Corpo') + ' - CD Coach';
     if (!mine() || opt === 'Atual') { view.hidden = true; return; }
     root.dataset.app = 'app'; delete root.dataset.area;
     document.querySelectorAll('[data-view]').forEach(function (m) { m.hidden = m !== view; });
@@ -233,7 +240,7 @@ window.CD_OPTIONS = ['A', 'B', 'C'];
       if (a.getAttribute('href') === '#you' ? !a.closest('[data-sidebar]') : a.getAttribute('href') === '#races') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     draw();
-    document.title = 'Passport · ' + L('Race results', 'Resultados de corridas') + ' - CD Coach';
+    document.title = 'Passport · ' + L('Racing', 'Corridas') + ' - CD Coach';
     var bar = document.querySelector('[data-sidebar]'), cur = nav.firstElementChild;
     if (bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, cur.offsetLeft - bar.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2);
   }

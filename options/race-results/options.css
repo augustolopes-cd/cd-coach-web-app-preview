@@ -1,5 +1,5 @@
 /* Race results: what the app's own classes don't have. Sizes in the app's 4px steps */
-[data-option="Atual"] .rr-nav { display: none; }
+[data-option="Atual"] :is(.rr-nav, .rr-new), html:not([data-option="Atual"]) .rr-old { display: none; }
 .rr-now { display: flex; gap: 16px; font-variant-numeric: tabular-nums; }
 .rr-now > div { display: flex; flex-direction: column-reverse; gap: 2px; }
 .rr-now > div + div { padding-left: 16px; border-left: 1px solid var(--color-line-strong); }
