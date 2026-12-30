@@ -1541,6 +1541,12 @@
     "zones": "Training zones",
     "zonesFrom": "FTP and threshold heart rate",
     "zonesShare": "Each zone is a share of your FTP or of your threshold heart rate.",
-    "seeTest": "See test"
+    "seeTest": "See test",
+    "guides": "Guides",
+    "kb": "Knowledge base",
+    "talk": "How to talk to your Coach",
+    "terms": "Cycling terms explained",
+    "appsDevices": "Apps & devices",
+    "sendEmail": "Send an email"
   }
 }

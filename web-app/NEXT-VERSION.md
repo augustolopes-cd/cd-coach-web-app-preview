@@ -25,7 +25,7 @@ then this file starts empty again.
 
 **Profile (new page)**
 - Profile, in the account menu, opens a page of its own (it went to Overview before). The content is the app's Profile, in our design, with a sidebar
-  like the Passport's (tabs on phones): Personal details, Training settings, Apps, Notifications, Subscription and Account.
+  like the Passport's (tabs on phones): Personal details, Training settings, Apps, Notifications, Subscription, Account and Help.
   The content is in the middle of the page, 768px wide, as in Your memories.
 - Personal details: the photo is the normal round avatar, 64px. The frame (squircle and ring) stays only in the Passport. Change photo and Delete are buttons beside the photo. On You and Power they stay in the photo's menu.
 - Each card has one Edit, which opens a form (a sheet on phones). W/kg and the zones are worked out from the numbers.
@@ -41,6 +41,14 @@ then this file starts empty again.
   is email, push and email, from their texts. To be confirmed.
 - Account puts together what the app has in Profile (email), Apps (Google, Apple), Password (with Delete account) and Language, and adds the theme. The last way to
   sign in can't be unlinked. Delete account asks to type DELETE.
+- Help has what helped in the footer, which the design no longer has: the guides (Knowledge base, FAQ, How to talk to your Coach, Cycling terms explained,
+  Menstrual cycle), the contact email, the mobile app's downloads, and Terms and Privacy at the end. The account menu has a new line, Help, that
+  opens it, on phones too. Apps & devices is in Apps, beside the apps to connect.
+- The footer's other links stay on the website only: Training Plans, For Already Coached Athletes, CD Coach vs Others, CD Coach & MyWhooshInfo Collab, Our
+  Community and About Cycling District. Route Planner is a feature, not help: its place in the app is still to be decided.
+- The prototype doesn't have those pages' addresses, so every link opens the website's first page, in a new tab. In the app, use the footer's. The titles are in
+  sentence case, as all the app's texts.
+- New icon: help (Design System > Icons).
 
 **Fixes**
 - Upload document and Upload scan: cancelling the choice of a file closed the whole window. Now only the file picker closes. The same for Change photo
@@ -51,7 +59,7 @@ then this file starts empty again.
 
 **Prototype only**
 - Admin tools > Experiments > Profile in a modal, on by default: on desktop (from 1024px), Profile opens in a window over the page you are on, with
-  the same six sections in a list on the left. The list is the Passport's sidebar: the same width and rows, on the window's own
+  the same seven sections in a list on the left. The list is the Passport's sidebar: the same width and rows, on the window's own
   background. A field's list, in Dark, is a step lighter than the cards. The window looks like the other modals (Background/Elevated, no border), with the workout
   window's cards in it (Background/Raised). On those cards, in Dark, Secondary and Delete buttons are a step lighter than the card, as on the other
   cards, with no outline. Its header is lower, to try: 64px with a 16px title, as Your memories, not 88px and 24px. On phones and tablets it stays a page. Only in the single-page version (the preview page), not in the

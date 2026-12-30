@@ -2918,6 +2918,11 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 }
 .pf-row-main { display: flex; flex: 1 1 0; flex-direction: column; gap: --spacing(1); min-width: 0; }
 .pf-row-end { flex: none; > .btn-ghost { margin-inline: calc(var(--spacing) * -4); } }
+/* Help: a page on the website, the whole row is the link */
+.pf-list:has(> .pf-site) { margin-block: calc(var(--spacing) * -2); }
+.pf-site { padding-block: 0 !important; > a { display: flex; flex: 1 1 0; align-items: center; justify-content: space-between; gap: --spacing(4); min-width: 0; min-height: 52px; margin-inline: calc(var(--spacing) * -2); padding-inline: --spacing(2); border-radius: var(--radius-8); color: var(--color-body); } svg { flex: none; width: 20px; height: 20px; } @media (hover: hover) { > a:hover svg { color: var(--color-body); } } }
+.pf-legal { display: flex; justify-content: center; gap: --spacing(4); > a { padding: --spacing(2.5) --spacing(1); color: var(--color-body-muted); @media (hover: hover) { &:hover { color: var(--color-body); } } } }
+.pf-head > .btn-ghost.btn-icon-end { margin-inline: calc(var(--spacing) * -4) calc(var(--spacing) * -3); } /* the icon ends where the buttons under it do */
 .pf-gives { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; @apply font-text-small; color: var(--color-body-muted); }
 /* Profile in a modal (Admin tools > Experiments): always the same size, so nothing moves from one section to another. The list
    stays and the content scrolls. The look is the other modals' own (the modal recipe: fill, shadow), but for a lower header, and

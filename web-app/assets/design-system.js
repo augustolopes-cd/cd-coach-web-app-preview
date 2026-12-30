@@ -248,7 +248,7 @@
   var DD_CHECK = CD_ICON('check', 'am-check dropdown-check');
   var DEMOS = [
     { title: 'Opens to the left', note: 'The account menu: the second level prefers the left.', align: 'right', prefer: 'left', label: 'Account',
-      plain: ['Profile'], items: [['Theme', ['System', 'Light', 'Dark'], 2], ['Language', ['English', 'Portuguese'], 0]], danger: 'Log out' },
+      plain: ['Profile'], items: [['Theme', ['System', 'Light', 'Dark'], 2], ['Language', ['English', 'Portuguese'], 0]], after: ['Help'], danger: 'Log out' },
     { title: 'Opens to the right', note: 'Like the avatar menu: the second level prefers the right. Podium is locked.', align: 'left', prefer: 'right', label: 'Avatar',
       plain: ['Change photo'], items: [['Change border', ['Squircle', 'Zones', 'Podium'], 1, 'Podium']], danger: 'Delete' },
     { title: 'No room: flips', note: 'Prefers the right, but the window edge is too close, so it opens to the left.', align: 'right', prefer: 'right', label: 'Near the edge',
@@ -260,8 +260,9 @@
     if (!host || ddBuilt) return;
     ddBuilt = true;
     host.innerHTML = DEMOS.map(function (d, n) {
-      var items = (d.plain || []).map(function (p) { return '<button class="dropdown-item am-item" type="button" role="menuitem"><span>' + esc(p) + '</span></button>'; }).join('') +
-        d.items.map(function (it, i) { return '<button class="dropdown-item am-item" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" data-dd-sub="' + i + '"><span>' + esc(it[0]) + '</span>' + DD_CHEV + '</button>'; }).join('');
+      var plain = function (list) { return (list || []).map(function (p) { return '<button class="dropdown-item am-item" type="button" role="menuitem"><span>' + esc(p) + '</span></button>'; }).join(''); };
+      var items = plain(d.plain) +
+        d.items.map(function (it, i) { return '<button class="dropdown-item am-item" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" data-dd-sub="' + i + '"><span>' + esc(it[0]) + '</span>' + DD_CHEV + '</button>'; }).join('') + plain(d.after);
       var subs = d.items.map(function (it, i) {
         return '<div class="am-sub dropdown" role="menu" hidden data-dd-for="' + i + '">' + it[1].map(function (o, k) {
           var locked = it[3] === o;

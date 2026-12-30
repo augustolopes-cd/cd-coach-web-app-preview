@@ -1541,6 +1541,12 @@
     "zones": "Zonas de treino",
     "zonesFrom": "FTP e frequência cardíaca de limiar",
     "zonesShare": "Cada zona é uma percentagem do teu FTP ou da tua frequência cardíaca de limiar.",
-    "seeTest": "Ver teste"
+    "seeTest": "Ver teste",
+    "guides": "Guias",
+    "kb": "Base de conhecimento",
+    "talk": "Como falar com o teu Coach",
+    "terms": "Termos de ciclismo explicados",
+    "appsDevices": "Apps e dispositivos",
+    "sendEmail": "Enviar email"
   }
 }

@@ -1699,7 +1699,7 @@
     var root = document.documentElement;
     var CHEV = CD_ICON('chevron-right', 'am-chev text-body-subtle');
     var CHECK = CD_ICON('check', 'am-check dropdown-check');
-    var DS_HREF = window.__cdRouter ? '#ds-introduction' : 'design-system.html', APP_HREF = window.__cdRouter ? '#overview' : 'index.html', PROFILE_HREF = window.__cdRouter ? '#profile' : 'profile.html';
+    var DS_HREF = window.__cdRouter ? '#ds-introduction' : 'design-system.html', APP_HREF = window.__cdRouter ? '#overview' : 'index.html', PROFILE_HREF = window.__cdRouter ? '#profile' : 'profile.html', HELP_HREF = window.__cdRouter ? '#profile/help' : 'profile.html#help';
 
     // Language: English or Portuguese, remembered. The copy follows it through i18n.js (the app's translation files)
     if (selects.language) {
@@ -2029,7 +2029,7 @@
 
     // Account menu (desktop)
     var ACCOUNT = [
-      { href: PROFILE_HREF, label: 'Profile' }, { open: 'get-started-list', label: 'Get started', cls: 'gs-only' }, { select: 'theme' }, { select: 'language' }, { divider: true }, { logout: true }
+      { href: PROFILE_HREF, label: 'Profile' }, { open: 'get-started-list', label: 'Get started', cls: 'gs-only' }, { select: 'theme' }, { select: 'language' }, { href: HELP_HREF, label: 'Help' }, { divider: true }, { logout: true }
     ];
     if (account) dropdown(account, 'account-menu', 'account-menu', ACCOUNT);
 
@@ -2181,7 +2181,7 @@
     var mobile = window.matchMedia('(max-width: 1023px)');
     var openSheet = function (d) { sync(); cdOpenDialog(d); };
     var accountSheet = sheetMenu('account-sheet', 'Account', [
-      { href: PROFILE_HREF, label: 'Profile' }, { open: 'get-started-list', label: 'Get started', cls: 'gs-only' }, { select: 'theme' }, { select: 'language' }, { divider: true }, { logout: true }
+      { href: PROFILE_HREF, label: 'Profile' }, { open: 'get-started-list', label: 'Get started', cls: 'gs-only' }, { select: 'theme' }, { select: 'language' }, { href: HELP_HREF, label: 'Help' }, { divider: true }, { logout: true }
     ], '<h2 class="sheet-title">Account</h2>' + (account ? '<div class="sheet-who">' + account.querySelector('.account-name').innerHTML + '</div>' : ''));
     var adminSheet = sheetMenu('admin-sheet', 'Admin tools', [
       EXPERIMENTS, WIP, STATES, { divider: true },

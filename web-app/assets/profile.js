@@ -1,8 +1,9 @@
-// Profile: the rider's account and settings, opened from the account menu. One page with six sections, each with its address
+// Profile: the rider's account and settings, opened from the account menu. One page with seven sections, each with its address
 // (#profile/training; profile.html#training) and its place in the sidebar (tabs on phones). The content is the app's
 // Profile; the way it is arranged is ours:
 // - One Edit in each card's head, which opens a form (a sheet on phones). What is on or off (notifications, the plan) changes there.
 // - Apps has only what brings or sends training data. How the rider signs in (email, password, Google, Apple) is in Account.
+// - Help has the footer's links that help someone who already rides with CD Coach (the design has no footer). The account menu opens it.
 // - What is connected comes first. Disconnecting asks first, and the last way to sign in can't be unlinked.
 // The state is S, per demo profile, kept for the browser tab (sessionStorage "cd-profile-page"). Prototype only: a change
 // here doesn't reach the other pages, and the personal details are made up.
@@ -19,7 +20,7 @@
   var say = function (text) { if (window.cdDeleted) window.cdDeleted.announce(text); };
 
   var SECTIONS = [['details', 'Personal details', 'person'], ['training', 'Training settings', 'target'], ['apps', 'Apps', 'puzzle'],
-    ['notifications', 'Notifications', 'bell'], ['subscription', 'Subscription', 'document'], ['account', 'Account', 'settings']];
+    ['notifications', 'Notifications', 'bell'], ['subscription', 'Subscription', 'document'], ['account', 'Account', 'settings'], ['help', 'Help', 'help']];
 
   // ---------- The options of each question (the onboarding's) ----------
   var TENURE = [['lt_6m', 'Less than 6 months'], ['6m_2y', '6 months to 2 years'], ['2y_5y', '2 to 5 years'], ['gt_5y', 'More than 5 years']];
@@ -43,6 +44,9 @@
     { id: 'withings', name: 'Withings', gives: ['Weight and body composition from your Withings scale'], ask: 'Disconnect Withings? Readings already synced stay in your Passport.' },
     { id: 'mywhooshinfo', name: 'MyWhooshInfo', gives: ['Your race results, matched to the right ride'], ask: 'Disconnect MyWhooshInfo? Your race results will stop arriving.' }
   ];
+  // The pages on the website. The prototype doesn't have their addresses, so they all open its first page: in the app they are the footer's
+  var SITE = 'https://cyclingdistrict.coach', EMAIL = 'platform@cyclingdistrict.com';
+  var GUIDES = ['Knowledge base', 'FAQ', 'How to talk to your Coach', 'Cycling terms explained', 'Menstrual cycle'];
   // Which channels each one has (the app has one switch for some: the channel is in its text)
   var NOTES = [
     ['workout', 'Workout debrief', 'After each workout, the coach sends you a short summary of how it went.', ['email', 'push']],
@@ -87,6 +91,8 @@
     return '<li class="pf-row"><div class="pf-row-main"><p class="flex flex-wrap items-center gap-2"><span class="font-text-default-semibold"' + (o.brand ? ' translate="no"' : '') + '>' + o.name + '</span>' + (o.tag || '') + '</p>' + (o.text || '') + '</div>' + (o.end ? '<div class="pf-row-end">' + o.end + '</div>' : '') + '</li>';
   };
   var small = function (html) { return '<p class="font-text-small text-body-muted">' + html + '</p>'; };
+  var site = function (text, cls, end) { return '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + SITE + '" target="_blank" rel="noopener">' + text + (end || '') + '</a>'; }; // a page on the website, in a new tab
+  var siteRow = function (text) { return '<li class="pf-row pf-site">' + site('<span>' + text + '</span>', 'font-text-default-semibold', CD_ICON('external', 'text-body-subtle')) + '</li>'; };
   var sw = function (id, on, name) { return '<button class="switch" type="button" role="switch" aria-checked="' + on + '" aria-label="' + name + '" data-pf-switch="' + id + '"><span></span></button>'; };
   var CONNECTED = '<span class="tag tag-success">Connected</span>';
 
@@ -117,11 +123,12 @@
     apps: function () {
       var on = APPS.filter(function (a) { return S.apps.indexOf(a.id) >= 0; }), off = APPS.filter(function (a) { return S.apps.indexOf(a.id) < 0; });
       var gives = function (a) { return '<ul class="pf-gives">' + a.gives.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ul>'; };
-      return (on.length ? card('Connected apps', '', '<ul class="pf-list">' + on.map(function (a) {
+      var guide = site('Apps & devices', 'btn btn-md btn-ghost btn-icon-end', CD_ICON('external')); // beside the apps still to connect, or the connected ones when there are no more
+      return (on.length ? card('Connected apps', off.length ? '' : guide, '<ul class="pf-list">' + on.map(function (a) {
           return row({ name: a.name, brand: 1, tag: CONNECTED, text: gives(a) + (a.via ? '<p class="mt-2 font-label text-body-muted">Also syncing via Intervals.icu</p><p class="flex flex-wrap gap-1" translate="no">' + a.via.map(function (v) { return '<span class="tag tag-neutral">' + v + '</span>'; }).join('') + '</p>' : ''),
             end: a.manage ? '<a class="btn btn-md btn-secondary" href="' + a.manage + '" target="_blank" rel="noopener">Manage</a>' : button('disconnect:' + a.id, 'Disconnect', 'ghost', ' aria-label="Disconnect ' + a.name + '"') });
         }).join('') + '</ul>') : '') +
-        (off.length ? card('Connect more apps', '', '<ul class="pf-list">' + off.map(function (a) { return row({ name: a.name, brand: 1, text: gives(a), end: button('connect:' + a.id, 'Connect', 'secondary', ' aria-label="Connect ' + a.name + '"') }); }).join('') + '</ul>') : '') +
+        (off.length ? card('Connect more apps', guide, '<ul class="pf-list">' + off.map(function (a) { return row({ name: a.name, brand: 1, text: gives(a), end: button('connect:' + a.id, 'Connect', 'secondary', ' aria-label="Connect ' + a.name + '"') }); }).join('') + '</ul>') : '') +
         card('Calendar subscription', S.calendar ? '<span class="tag tag-success">On</span>' : button('calendar-on', 'Connect', 'secondary', ' aria-label="Connect your calendar"'),
           small('See your workouts and races in your Google, Apple or Outlook calendar') + (S.calendar ? '<div class="field"><label class="field-label" for="pf-cal">Paste this link into your calendar</label><div class="flex gap-2"><input class="input min-w-0 flex-1" id="pf-cal" readonly translate="no" value="https://example.com/calendar/' + WHO + '.ics">' + button('copy', 'Copy') + '</div></div>' +
             small('Anyone with this link can see your training plan.') + '<div class="flex justify-end">' + button('calendar-off', 'Turn off', 'ghost') + '</div>' : ''));
@@ -155,6 +162,12 @@
           return '<div class="field"><span class="field-label" id="pf-' + k + '-label">' + (k === 'theme' ? 'Theme' : 'Language') + '</span><button class="input field-date" id="pf-' + k + '" type="button" aria-labelledby="pf-' + k + '-label pf-' + k + '-value"><span id="pf-' + k + '-value" data-select-value></span>' + CD_ICON('chevron-down', 'text-body-subtle') + '</button></div>';
         }).join('') + '</div>') +
         card('Delete account', button('delete', 'Delete account', 'delete', ' aria-haspopup="dialog"'), small('Permanently deletes your account and all of your data. This cannot be undone.'));
+    },
+    help: function () {
+      return card('Guides', '', '<ul class="pf-list">' + GUIDES.map(siteRow).join('') + '</ul>') +
+        card('Contact', '', '<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3"><p class="font-text-default-semibold" translate="no">' + EMAIL + '</p><a class="btn btn-md btn-secondary" href="mailto:' + EMAIL + '">Send an email</a></div>') +
+        card('Mobile app', '', '<ul class="pf-list">' + ['Download for iOS', 'Download for Android'].map(siteRow).join('') + '</ul>') +
+        '<p class="pf-legal font-text-small">' + site('Terms') + site('Privacy') + '</p>';
     }
   };
 
