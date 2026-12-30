@@ -50,8 +50,8 @@ then this file starts empty again.
 
 **Prototype only**
 - Admin tools > Experiments > Profile in a modal, on by default: on desktop (from 1024px), Profile opens in a window over the page you are on, with
-  the same six sections in a list on the left. The list is the Passport's sidebar: the same width and rows, and the page's background, darker than
-  the window in Dark. A field's list, in Dark, is a step lighter than the cards. The window looks like the other modals (Background/Elevated, no border), with the workout
+  the same six sections in a list on the left. The list is the Passport's sidebar: the same width and rows, on the window's own
+  background. A field's list, in Dark, is a step lighter than the cards. The window looks like the other modals (Background/Elevated, no border), with the workout
   window's cards in it (Background/Raised). On those cards, in Dark, Secondary and Delete buttons are a step lighter than the card, as on the other
   cards, with no outline. Its header is lower, to try: 64px with a 16px title, as Your memories, not 88px and 24px. On phones and tablets it stays a page. Only in the single-page version (the preview page), not in the
   separate pages.

@@ -2935,8 +2935,8 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 .pf-dialog .dropdown { @variant dark { background-color: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 6%); } } /* the same for a list that opens over them */
 .pf-dialog-head { display: flex; flex: none; align-items: center; gap: --spacing(4); padding: --spacing(3) --spacing(3) --spacing(3) --spacing(6); border-bottom: 1px solid var(--color-line); } /* a low header, 64px with a 16px title, as Your memories */
 .pf-dialog-cols { display: grid; flex: 1 1 0; min-height: 0; grid-template-columns: 240px minmax(0, 1fr); }
-/* The Passport's sidebar: its width, its rows and the page's own background, a step darker than the window */
-.pf-dialog-side { padding: --spacing(4); border-right: 1px solid var(--color-line); background-color: var(--color-surface); overflow-y: auto; .side-tab-icon { display: block; } .tab:not([aria-current="page"], :hover) { color: var(--color-body-muted); } }
+/* The Passport's sidebar: its width and its rows, on the window's own background */
+.pf-dialog-side { padding: --spacing(4); border-right: 1px solid var(--color-line); overflow-y: auto; .side-tab-icon { display: block; } .tab:not([aria-current="page"], :hover) { color: var(--color-body-muted); } }
 .pf-dialog-main { display: flex; flex-direction: column; gap: --spacing(6); min-height: 0; padding: --spacing(6); overflow-y: auto; overscroll-behavior: contain; > h3 { flex: none; outline: none; } > .pf-content { flex: 1 0 auto; } :is(.pf-who, .pf-body) { max-width: none; } }
 /* Notifications: a column for each channel */
 .pf-note { display: grid; grid-template-columns: minmax(0, 1fr) 60px 60px; gap: --spacing(2); align-items: start; padding-block: --spacing(4); & + & { border-top: 1px solid var(--color-line); } &:last-child { padding-bottom: 0; } @media (width >= 640px) { grid-template-columns: minmax(0, 1fr) 64px 64px; column-gap: --spacing(6); } }
