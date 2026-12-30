@@ -2113,11 +2113,8 @@
 .wo-modal.is-loading { overflow: hidden; }
 .wo-modal.is-loading .wo-loading { display: flex; animation: load-in var(--duration-base) var(--ease-enter) both; }
 .wo-modal.is-loading > .wo-head, .wo-modal.is-loading > .wo-body, .wo-modal.is-loading .wo-more { visibility: hidden; }
-.wo-modal.is-revealed > .wo-head, .wo-modal.is-revealed > .wo-body, .wo-modal.is-revealed .wo-more { animation: load-in var(--duration-enter) var(--ease-enter) both; }
+.wo-modal.is-revealed > .wo-head, .wo-modal.is-revealed > .wo-body, .wo-modal.is-revealed .wo-more { animation: load-in var(--duration-enter) var(--ease-standard) both; }
 .wo-modal.is-revealed > .wo-body { animation-delay: 60ms; }
-@media (prefers-reduced-motion: reduce) {
-  .wo-modal.is-revealed > .wo-head, .wo-modal.is-revealed > .wo-body, .wo-modal.is-revealed .wo-more { animation: load-in var(--duration-fast) linear both; }
-}
 /* More menu */
 .wo-more { position: relative; }
 .wo-more-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 6; width: 200px; }

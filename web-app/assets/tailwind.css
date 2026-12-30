@@ -14,7 +14,7 @@
   --radius-32: 32px;
   --ease-enter: cubic-bezier(.2, .8, .2, 1);    /* comes in or moves: opens, slides, grows */
   --ease-exit: cubic-bezier(.4, 0, 1, 1);       /* leaves: closes, slides away */
-  --ease-standard: cubic-bezier(.4, 0, .6, 1);  /* goes back and forth in place */
+  --ease-standard: cubic-bezier(.4, 0, .6, 1);  /* goes back and forth in place, or only fades in after a loader */
   --duration-instant: 80ms;  /* press feedback */
   --duration-fast: 150ms;    /* hover, colour and opacity, tooltips, menus and modals on desktop */
   --duration-base: 200ms;    /* moves inside a surface: a sheet's second level, a card's hover lift, a chevron */
@@ -219,11 +219,13 @@ a[data-card]:active .icon-btn[aria-hidden="true"] { background-color: color-mix(
 .loader-mark { fill: var(--color-accent-mark); transform-box: fill-box; transform-origin: center; animation: load-breathe 1.4s ease-in-out infinite; }
 /* While a page, a section or a card loads (cdBusy in app.js, aria-busy): what loads waits hidden in its place
  * (data-busy="hide", laid out so nothing moves), the loader sits in the middle of that space (of the part you can see,
- * on a long page), then the content fades in, without moving (data-busy="in"). */
+ * on a long page), then the content fades in, without moving (data-busy="in"). The fade has the even curve: a phone stops
+ * for up to 100ms while the new content is drawn, and with Enter's fast start most of the fade was over by then, so the
+ * content just appeared. With reduced motion it is the same, since nothing moves. */
 [data-busy="hide"], [data-busy="hide"] * { visibility: hidden !important; transition: none !important; } /* all of it and at once: parts with their own visibility too */
 :root[data-opening] main > :not(.page-top, [data-busy-keep]), :root[data-opening] main > :not(.page-top, [data-busy-keep]) *, :root[data-opening] [data-coach-list] * { visibility: hidden !important; } /* the first page, while it is drawn (openPage in app.js) */
 .busy-loader { position: absolute; z-index: 3; translate: -50% -50%; pointer-events: none; animation: load-in var(--duration-base) var(--ease-enter) both; }
-[data-busy="in"] { animation: load-in var(--duration-enter) var(--ease-enter) both; }
+[data-busy="in"] { animation: load-in var(--duration-enter) var(--ease-standard) both; }
 /* A page: in the middle of the content area (pageSpot in app.js), and it stays there if the page scrolls */
 .busy-loader-page { position: fixed; }
 @keyframes load-in { from { opacity: 0; } }
@@ -232,7 +234,6 @@ a[data-card]:active .icon-btn[aria-hidden="true"] { background-color: color-mix(
 @media (prefers-reduced-motion: reduce) {
   .loader-run { animation-duration: 3s; }
   .loader-mark { animation: none; }
-  [data-busy="in"] { animation: load-in var(--duration-fast) linear both; }
 }
 
 /* Spinner (Design System > Button > Busy): final, asked of the developers. An action in progress (a button, Regenerate

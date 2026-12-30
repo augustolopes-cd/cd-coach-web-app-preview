@@ -296,7 +296,7 @@
           <div class="ds-tr ds-th" role="row"><span role="columnheader">Token</span><span role="columnheader">Cubic bezier</span><span role="columnheader">Feel</span><span role="columnheader">Use</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b><code>--ease-enter</code></b></span><span class="ds-usage" role="cell">.2, .8, .2, 1</span><span class="ds-usage" role="cell">Fast start, soft landing</span><span class="ds-usage" role="cell">Anything that appears, opens, slides or grows (<code>ease-enter</code> in markup).</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b><code>--ease-exit</code></b></span><span class="ds-usage" role="cell">.4, 0, 1, 1</span><span class="ds-usage" role="cell">Soft start, quick end</span><span class="ds-usage" role="cell">Anything that closes or leaves. Exits are shorter than entrances.</span></div>
-          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b><code>--ease-standard</code></b></span><span class="ds-usage" role="cell">.4, 0, .6, 1</span><span class="ds-usage" role="cell">Even</span><span class="ds-usage" role="cell">Back and forth in place: the drawer letting the page go back.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b><code>--ease-standard</code></b></span><span class="ds-usage" role="cell">.4, 0, .6, 1</span><span class="ds-usage" role="cell">Even</span><span class="ds-usage" role="cell">Back and forth in place: the drawer letting the page go back. And the content that fades in after a loader.</span></div>
         </div>
       </section>
 
@@ -314,7 +314,7 @@
         <ul class="ds-list">
           <li><b>Use the tokens</b>, never a number: <code>transition: opacity var(--duration-fast)</code>, <code>animation: sheet-in var(--duration-enter) var(--ease-enter)</code>; in markup <code>duration-(--duration-base) ease-enter</code>.</li>
           <li><b>In, then out:</b> entering uses Enter, leaving uses Exit and is shorter (sheets 320 in, 240 out).</li>
-          <li><b>Reduced motion:</b> with <code>prefers-reduced-motion</code> nothing moves or scales; things appear and disappear at once.</li>
+          <li><b>Reduced motion:</b> with <code>prefers-reduced-motion</code> nothing moves or scales; things appear and disappear at once. The content after a loader keeps its fade.</li>
           <li><b>Exceptions</b> with their own timing: the Bike fit drawing (the lines draw in, the rider fades in) and loading loops (the spinner, the dots while Coach is writing).</li>
         </ul>
       </section>
@@ -1082,7 +1082,7 @@ tour.value(); tour.end();</code></pre>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Sizes</b></span><span class="ds-usage" role="cell"><code>loader</code> · <code>loader-sm</code></span><span class="ds-usage" role="cell">72 × 57px · 40 × 32px</span><span class="ds-usage" role="cell">Large: a page or a window. Small: a section, a card or a chart.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Waiting</b></span><span class="ds-usage" role="cell"><code>data-busy="hide"</code></span><span class="ds-usage" role="cell">Hidden in its place</span><span class="ds-usage" role="cell">Laid out, so nothing moves when it arrives.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Appear</b></span><span class="ds-usage" role="cell"><code>busy-loader</code></span><span class="ds-usage" role="cell">Fades in · Base · Enter</span><span class="ds-usage" role="cell">In the middle of the waiting space (on a long one, of the part on screen). A page: <code>busy-loader-page</code>, in the middle of the content area.</span></div>
-          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Reveal</b></span><span class="ds-usage" role="cell"><code>data-busy="in"</code></span><span class="ds-usage" role="cell">Fades in · Enter · Enter, each part 40ms after the last</span><span class="ds-usage" role="cell">When the content arrives. Only a fade: nothing moves.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Reveal</b></span><span class="ds-usage" role="cell"><code>data-busy="in"</code></span><span class="ds-usage" role="cell">Fades in · Enter · Standard, each part 40ms after the last</span><span class="ds-usage" role="cell">When the content arrives. Only a fade: nothing moves, so it is the same with reduced motion. The even curve because a phone stops for a moment to draw the content, and a fast start would be over by then.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Spinner</b></span><span class="ds-usage" role="cell"><code>spinner</code></span><span class="ds-usage" role="cell">20px · a 2px ring in the current colour at 35%, a full-colour quarter turning</span><span class="ds-usage" role="cell">Actions only (below).</span></div>
         </div>
       </section>
