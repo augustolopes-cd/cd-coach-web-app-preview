@@ -266,8 +266,8 @@
   all('.account-text .ftp', function (el) { el.textContent = 'FTP: ' + P.ftp + ' w'; });
   if (P.photo) all('img[data-avatar]', function (el) {
     el.setAttribute('src', P.photo);
-    if (el.dataset.avatar === 'photo') el.classList.add('is-cover');
-    el.setAttribute('alt', el.dataset.avatar === 'photo' ? '' : el.getAttribute('alt') || '');
+    if (el.dataset.avatar !== 'header') el.classList.add('is-cover');
+    el.setAttribute('alt', el.dataset.avatar !== 'header' ? '' : el.getAttribute('alt') || '');
   });
   var A = P.archetype;
   if (A) {

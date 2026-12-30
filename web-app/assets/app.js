@@ -483,8 +483,8 @@
       var ini = img.parentNode.querySelector('.js-initials');
       if (!ini) {
         ini = document.createElement('span');
-        // Header: the wrapper is the avatar, so the initial is just the letter. Avatar frames: a 64px avatar fills the photo.
-        ini.className = img.dataset.avatar === 'header' ? 'js-initials' : 'js-initials cd-avatar cd-avatar--64';
+        // Header and Profile: the wrapper is the avatar, so the initial is just the letter. Avatar frames: a 64px avatar fills the photo.
+        ini.className = img.dataset.avatar === 'photo' ? 'js-initials cd-avatar cd-avatar--64' : 'js-initials';
         ini.textContent = ((window.CD_P && window.CD_P.name) || 'Augusto').charAt(0);
         ini.setAttribute('aria-hidden', 'true');
         img.insertAdjacentElement('afterend', ini);
@@ -635,11 +635,11 @@
   };
   // In Profile the photo's actions are buttons beside it, with no menu
   document.querySelectorAll('[data-avatar-buttons]').forEach(function (box) {
-    var av = box.parentNode.querySelector('.avatar'), file = av.querySelector('.avatar-file');
+    var file = box.querySelector('.avatar-file');
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-avatar-action]');
       if (!b) return;
-      if (b.dataset.avatarAction === 'change') { pickPhoto(av); return; }
+      if (b.dataset.avatarAction === 'change') { pickPhoto(box); return; }
       setAvatar('none');
       box.querySelector('[data-avatar-action="change"]').focus(); // Delete is gone with the photo
     });

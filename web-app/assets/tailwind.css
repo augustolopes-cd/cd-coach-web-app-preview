@@ -123,8 +123,9 @@ a[data-card]:active .icon-btn[aria-hidden="true"] { background-color: color-mix(
 .btn.btn-icon-only > svg { opacity: 1; }
 
 /* Dropdown: at least 172px, wider when an option needs it (the longest option sets the width), never wider than the
- * window. Asked of the developers in place of the fixed 172px. */
-.dropdown { width: max-content; min-width: 172px; max-width: calc(100vw - 32px); }
+ * window. Background/Raised, as the tooltip: in Dark, Elevated is the cards' colour, and a menu over a card was lost on
+ * it. Asked of the developers in place of the fixed 172px and of Elevated. */
+.dropdown { width: max-content; min-width: 172px; max-width: calc(100vw - 32px); background-color: var(--color-surface-raised); }
 
 /* Tab, outline variant (Segmented control: 90 days / 1 year / All-time, InBody scan / Bike fit): the tab with a 1px
  * Border/Subtle edge while not selected, the same 40px. Selected from aria-pressed (a toggle) or aria-current. */

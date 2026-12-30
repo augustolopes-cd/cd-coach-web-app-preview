@@ -333,7 +333,7 @@
         <div class="ds-av-row">
           <figure class="ds-av"><span class="cd-avatar">A</span><figcaption><b>32px</b><span>Base size · header</span></figcaption></figure>
           <figure class="ds-av"><span class="cd-avatar cd-avatar--40">A</span><figcaption><b>40px</b><span>Account sheet</span></figcaption></figure>
-          <figure class="ds-av"><span class="cd-avatar cd-avatar--64">A</span><figcaption><b>64px</b><span>Cyclist archetype · You vs users</span></figcaption></figure>
+          <figure class="ds-av"><span class="cd-avatar cd-avatar--64">A</span><figcaption><b>64px</b><span>Profile · Cyclist archetype · You vs users</span></figcaption></figure>
         </div>
       </section>
 
@@ -351,7 +351,7 @@
         <div class="ds-table" role="table" aria-label="Avatar sizes">
           <div class="ds-tr ds-th" role="row"><span role="columnheader">Size</span><span role="columnheader">Initial</span><span role="columnheader">Edge</span><span role="columnheader">Used in</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>40px</b></span><span class="ds-usage" role="cell">17.5px (scaled)</span><span class="ds-usage" role="cell">1px inside</span><span class="ds-usage" role="cell">Account sheet on phones</span></div>
-          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>64px</b></span><span class="ds-usage" role="cell">28px (scaled)</span><span class="ds-usage" role="cell">1px inside</span><span class="ds-usage" role="cell">Cyclist archetype, You vs users, avatar border previews</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>64px</b></span><span class="ds-usage" role="cell">28px (scaled)</span><span class="ds-usage" role="cell">1px inside</span><span class="ds-usage" role="cell">Profile, cyclist archetype, You vs users, avatar border previews</span></div>
         </div>
         <ul class="ds-list">
           <li><b>Fill:</b> <code>Brand/Purple</code>, the same in Light and Dark.</li>
@@ -552,7 +552,7 @@
         <h2 class="section-title" id="ds-dd-parts">Parts</h2>
         <div class="ds-table" role="table" aria-label="Dropdown parts">
           <div class="ds-tr ds-th" role="row"><span role="columnheader">Part</span><span role="columnheader">Recipe</span><span role="columnheader">Look</span><span role="columnheader">Notes</span></div>
-          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Panel</b></span><span class="ds-usage" role="cell"><code>dropdown</code></span><span class="ds-usage" role="cell">At least 172px, as wide as its longest option (never wider than the window) · padding 8 · gap 4 · Radius/16 · Background/Surface · Card Style</span><span class="ds-usage" role="cell">Positioned by the menu that uses it (account: below the name, avatar: below the photo).</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Panel</b></span><span class="ds-usage" role="cell"><code>dropdown</code></span><span class="ds-usage" role="cell">At least 172px, as wide as its longest option (never wider than the window) · padding 8 · gap 4 · Radius/16 · Background/Raised, so in Dark it stands out from the cards it opens over (over a card that is Raised itself, as in the Profile window, 6% of Text/Body more) · Card Style</span><span class="ds-usage" role="cell">Positioned by the menu that uses it (account: below the name, avatar: below the photo).</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Item</b></span><span class="ds-usage" role="cell"><code>dropdown-item</code></span><span class="ds-usage" role="cell">Body/M/Medium · padding 4/8 · Radius/8</span><span class="ds-usage" role="cell">Hover and the item whose second level is open (<code>aria-expanded="true"</code>) get Background/Muted; keyboard focus adds a Border/Focus ring.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Item with a second level</b></span><span class="ds-usage" role="cell"><code>dropdown-item</code> + chevron</span><span class="ds-usage" role="cell">Chevron in Text/Muted on the right</span><span class="ds-usage" role="cell"><code>aria-haspopup="menu"</code>, <code>aria-expanded</code> while open.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Second level</b></span><span class="ds-usage" role="cell"><code>dropdown</code> (hook <code>am-sub</code>)</span><span class="ds-usage" role="cell">Same panel, overlapping the first by 8px</span><span class="ds-usage" role="cell">Its first option sits on the same line as the item that opened it. Opens on the preferred side, or the other one when there is no room.</span></div>

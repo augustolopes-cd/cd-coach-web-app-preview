@@ -26,7 +26,7 @@ then this file starts empty again.
 - Profile, in the account menu, opens a page of its own (it went to Overview before). The content is the app's Profile, in our design, with a sidebar
   like the Passport's (tabs on phones): Personal details, Training settings, Apps, Notifications, Subscription and Account.
   The content is in the middle of the page, 768px wide, as in Your memories.
-- Personal details: Change photo and Delete are buttons beside the photo. On You and Power they stay in the photo's menu.
+- Personal details: the photo is the normal round avatar, 64px. The frame (squircle and ring) stays only in the Passport. Change photo and Delete are buttons beside the photo. On You and Power they stay in the photo's menu.
 - Each card has one Edit, which opens a form (a sheet on phones). W/kg and the zones are worked out from the numbers.
 - Training settings > Training zones: a card of its own. With a lactate test or a VO2 max test that gives zones, the rider chooses what the zones are
   based on: FTP and threshold heart rate, or one of the tests, each with its date, its two thresholds and a link to it. With no such test, only the
@@ -44,11 +44,14 @@ then this file starts empty again.
 **Fixes**
 - Upload document and Upload scan: cancelling the choice of a file closed the whole window. Now only the file picker closes. The same for Change photo
   in the Profile window.
+- Dropdowns: Background/Raised in all of them, as the tooltips, the calendar and a field's list. In Dark they had the cards' colour, and were lost over a
+  card (the menus in Scans & documents, the photo's in Power). In Light nothing changes. Design System > Dropdown.
 - Events: in Dark, Train with Coach has no outline. It is a step lighter than the grey behind it, like the buttons on the other cards.
 
 **Prototype only**
 - Admin tools > Experiments > Profile in a modal, on by default: on desktop (from 1024px), Profile opens in a window over the page you are on, with
-  the same six sections in a list on the left. It looks like the other modals (Background/Elevated, no border), with the workout
+  the same six sections in a list on the left. The list is the Passport's sidebar: the same width and rows, and the page's background, darker than
+  the window in Dark. A field's list, in Dark, is a step lighter than the cards. The window looks like the other modals (Background/Elevated, no border), with the workout
   window's cards in it (Background/Raised). On those cards, in Dark, Secondary and Delete buttons are a step lighter than the card, as on the other
   cards, with no outline. Its header is lower, to try: 64px with a 16px title, as Your memories, not 88px and 24px. On phones and tablets it stays a page. Only in the single-page version (the preview page), not in the
   separate pages.
