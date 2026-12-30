@@ -2929,7 +2929,8 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
   .modal.pf-dialog[open] { display: flex; flex-direction: column; }
 }
 .pf-dialog .card { background-color: var(--color-surface-raised); }
-.pf-dialog .card .btn-secondary { @variant dark { --btn-shadow: inset 0 0 0 1px var(--color-line-strong), var(--shadow-card); } } /* an edge, as in the race window: in Dark its fill is the card's */
+/* Secondary on a raised card: in Dark its fill would be the card's, so it is a step lighter, as it is on the other cards */
+.pf-dialog .card :is(.btn-secondary, .btn-delete) { @variant dark { --btn-bg: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 6%); --btn-bg-hover: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 10%); --btn-bg-active: color-mix(in srgb, var(--color-surface-raised), var(--color-body) 14%); } }
 .pf-dialog-head { display: flex; flex: none; align-items: center; gap: --spacing(4); padding: --spacing(3) --spacing(3) --spacing(3) --spacing(6); border-bottom: 1px solid var(--color-line); } /* a low header, 64px with a 16px title, as Your memories */
 .pf-dialog-cols { display: grid; flex: 1 1 0; min-height: 0; grid-template-columns: 248px minmax(0, 1fr); }
 .pf-dialog-side { padding: --spacing(4) --spacing(3); border-right: 1px solid var(--color-line); overflow-y: auto; .side-tab-icon { display: block; } }

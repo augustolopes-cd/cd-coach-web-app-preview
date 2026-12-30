@@ -9,7 +9,8 @@ then this file starts empty again.
 - Opening a main tab (Overview, Calendar, Passport, Events, Coach), or the app, shows the loader for a moment: 600ms, then the page fades in. What stays:
   the header, the tab bar, the sidebar, the page's title, Events' row on phones and Coach's message field.
 - The pages inside a main tab do the same: the Passport's and their details (a metric, a bike fit, a lab test), Coach's New chat, Your memories and
-  chats. So do the Profile's sections, and going back to any of these pages. Map and List in Events on phones change at once.
+  chats. So do the Profile's sections, in the page and in its window (the large loader, always in the same
+  place, however much the section has), and going back to any of these pages. Map and List in Events on phones change at once.
 - Events on desktop has two loaders when it opens: a small one in the list, in the sidebar, and the large one in the map. The tabs, the search and
   Category stay. All and Favourites load only the list: the map is already there. On phones the same in the list (large, as the list is the whole
   page), and on the map they change at once.
@@ -43,7 +44,8 @@ then this file starts empty again.
 **Prototype only**
 - Admin tools > Experiments > Profile in a modal, on by default: on desktop (from 1024px), Profile opens in a window over the page you are on, with
   the same six sections in a list on the left. It looks like the other modals (Background/Elevated, no border), with the workout
-  window's cards in it (Background/Raised). Its header is lower, to try: 64px with a 16px title, as Your memories, not 88px and 24px. On phones and tablets it stays a page. Only in the single-page version (the preview page), not in the
+  window's cards in it (Background/Raised). On those cards, in Dark, Secondary and Delete buttons are a step lighter than the card, as on the other
+  cards, with no outline. Its header is lower, to try: 64px with a 16px title, as Your memories, not 88px and 24px. On phones and tablets it stays a page. Only in the single-page version (the preview page), not in the
   separate pages.
 - Admin tools: WIP features had 14 things of different kinds, and is now three lists, each for one question. Experiments, does it stay or not: Side
   navigation, Avatar borders, Chat groups, Serif chat text. WIP features, what is still being designed: What's new, Get started, Onboarding, Workout

@@ -941,7 +941,7 @@
     if (on) {
       st.mode = opts.mode || 'card';
       el.setAttribute('aria-busy', 'true');
-      if (st.mode === 'page') busyAnnounce('Loading');
+      if (st.mode === 'page') busyAnnounce('Loading…'); // the app's own text, so it is translated
       var show = function () {
         if (st.shown) return;
         st.shown = Date.now();

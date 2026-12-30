@@ -441,7 +441,10 @@
     clearTimeout(busy); window.cdBusy(box, false, { now: true }); // from one section to another before it was ready
     draw();
     main.scrollTop = 0;
-    window.cdBusy(box, true, { size: 'lg', delay: 0 }); // each section loads for a moment, as in the page (openPage in app.js)
+    // each section loads for a moment, as in the page (openPage in app.js): the large loader, in the middle of the space under
+    // the title, whatever the section has in it. offset*, as the window can still be opening (scaled)
+    var name = modal.querySelector('[data-pf-title]'), top = name.offsetTop + name.offsetHeight, end = main.offsetTop + main.clientHeight;
+    window.cdBusy(box, true, { mode: 'page', delay: 0, keep: '[data-busy-keep]', at: { x: box.offsetWidth / 2, y: (top + end) / 2 - box.offsetTop } });
     busy = setTimeout(function () { window.cdBusy(box, false); }, 600);
   }
   function openModal(key, opener) {
