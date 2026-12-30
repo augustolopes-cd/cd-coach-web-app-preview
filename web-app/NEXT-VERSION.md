@@ -59,7 +59,7 @@ then this file starts empty again.
 - Palmarès: a medal for each outdoor race finished, over the whole career, with its name, how far, its climbs, and a year on the rim for each edition. It has the
   category's colour; gold, silver and bronze only for the first three, of all or of the age group.
 - A race has a page of its own: its facts, the result and the rider's effort and, outdoor, the medal and the other editions.
-- With no races, the page offers to connect MyWhooshInfo.
+- With no races, the page offers to connect MyWhooshInfo. In Profile > Apps, it is connected in Augusto's profile, as the races come from there.
 - Body composition is now called Body (Corpo), in the sidebar and as the page's title.
 - Design System: Race > Medal, the medals' colours in Colors, Tabs > Views of a page, and the trophy in Icons.
 

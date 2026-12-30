@@ -62,7 +62,7 @@
     augusto: { first: 'Augusto', last: 'Lopes', dob: '1982-03-15', sex: 'male', height: 175, weight: 60, country: 'Portugal', city: 'Lisbon', phone: '', email: 'augusto@example.com',
       ftp: 250, maxhr: 195, cp: 244, w: 18, lthr: 174, rest: 42, week: [90, 120, 120, 120, 90, 240, 240], goal: 'custom', prompt: 'I want to reach 5 w/kg next season', plan: true,
       tenure: '2y_5y', level: 'consistent', hours: 'gt_10', drive: 'limits', where: 'outdoor', issues: ['none'], other: '',
-      apps: ['intervals', 'strava'], calendar: false, google: true, apple: false, password: true, notes: ON, sub: { status: 'active', until: '2027-06-01' } },
+      apps: ['intervals', 'strava', 'mywhooshinfo'], calendar: false, google: true, apple: false, password: true, notes: ON, sub: { status: 'active', until: '2027-06-01' } },
     lucia: { first: 'Lucia', last: 'Caminos', dob: '1995-05-20', sex: 'female', height: 185, weight: 65.3, country: 'Portugal', city: 'Porto', phone: '', email: 'lucia@example.com',
       ftp: 352, maxhr: 191, cp: 345, w: 21, lthr: 171, rest: 52, week: [60, 90, 90, 90, 0, 180, 120], goal: 'ftp', prompt: '', plan: true,
       tenure: 'gt_5y', level: 'competitive', hours: 'gt_10', drive: 'goals', where: 'indoor', issues: ['none'], other: '',
