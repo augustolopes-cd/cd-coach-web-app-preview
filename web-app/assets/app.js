@@ -579,8 +579,6 @@
   try { document.documentElement.dataset.notifications = localStorage.getItem('cd-notifications') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.notifications = 'off'; }
   try { document.documentElement.dataset.chatGroups = localStorage.getItem('cd-chat-groups-on') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.chatGroups = 'off'; } // Admin tools > Chat groups
   try { if (localStorage.getItem('cd-chat-font') === 'serif') document.documentElement.dataset.chatFont = 'serif'; } catch (e) {} // Admin tools > Serif chat text
-  // Simulate loading (Admin tools, off by default): pages and chart panels show the loader for a moment (the pages always do)
-  try { document.documentElement.dataset.simLoading = localStorage.getItem('cd-sim-loading') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.simLoading = 'off'; }
   function applyBorder() {
     var shown = document.documentElement.dataset.avatarBorders === 'on' ? border : 'squircle';
     document.querySelectorAll('.avatar').forEach(function (av) {
@@ -867,8 +865,7 @@
   // the page's title row and Back, uses the large loader and announces "Loading" once (in a <main> the loader is in the
   // middle of the content area, pageSpot, whatever the page has in it); 'section' keeps its titles and
   // controls (range tabs); 'card' keeps only the card. Sections and cards use the small loader. data-busy-keep keeps
-  // anything else. size: 'lg' or 'sm' for another loader than the mode's;
-  // keep: a selector for what stays in place of the mode's; room: the element whose space the loader is in the middle of,
+  // anything else. keep: a selector for what stays in place of the mode's; room: the element whose space the loader is in the middle of,
   // for a list that can be short; at: { x, y } in the element, for another place.
   var BUSY_KEEP = { page: 'h1, :has(> h1), .btn-icon-start, [data-busy-keep]', section: 'h1, h2, h3, .card-name, .ask, [role="group"]:has(button), .tab-outline, [data-busy-keep]', card: '[data-busy-keep]' };
   function busyHide(root, keep) {
@@ -939,7 +936,7 @@
         if (!page && getComputedStyle(el).position === 'static') { el.style.position = 'relative'; st.pos = true; }
         st.hidden = busyHide(el, opts.keep || BUSY_KEEP[st.mode] || BUSY_KEEP.card);
         var spot = opts.at || (page ? pageSpot(el) : busySpot(el, st.hidden, opts.room));
-        el.insertAdjacentHTML('beforeend', '<div class="busy-loader' + (page ? ' busy-loader-page' : '') + '" aria-hidden="true">' + window.CD_LOADER((opts.size || (st.mode === 'page' ? 'lg' : 'sm')) === 'lg' ? 'loader' : 'loader loader-sm') + '</div>');
+        el.insertAdjacentHTML('beforeend', '<div class="busy-loader' + (page ? ' busy-loader-page' : '') + '" aria-hidden="true">' + window.CD_LOADER(st.mode === 'page' ? 'loader' : 'loader loader-sm') + '</div>');
         st.loader = el.lastElementChild;
         st.loader.style.left = spot.x + 'px'; st.loader.style.top = spot.y + 'px';
         if (!page) return;
@@ -969,19 +966,10 @@
     var left = st.shown && !opts.now ? 500 - (Date.now() - st.shown) : 0;
     if (left > 0) st.t = setTimeout(end, left); else end();
   };
-  // Admin tools > Simulate loading: every page shows the loader when it opens, and a chart panel when its range changes,
-  // for longer than they need, as if the data came from the server.
-  var simOn = function () { return document.documentElement.dataset.simLoading === 'on'; };
-  // cdSimBusy(el, opts, ms): with Simulate loading on, el shows its loading at once for ms (Notifications, the recap)
-  window.cdSimBusy = function (el, opts, ms) {
-    if (!el || !simOn() || (el.parentNode.closest && el.parentNode.closest('[aria-busy="true"]'))) return; // a page that opens has one loader, not one for each part
-    window.cdBusy(el, true, Object.assign({ delay: 0 }, opts));
-    setTimeout(function () { window.cdBusy(el, false); }, ms || 1000);
-  };
   // Opening a page shows its loader for a moment, always: a main tab (Overview, Calendar, Passport, Events, Coach), the
   // pages inside it (the Passport's and their details, Coach's chats, All and Favourites in Events), the Profile's sections,
   // and going back to any of them. In Events a race loads in its panel (events.js), and in Coach the chat list too, when it opens.
-  var OPEN_MS = 600, SIM_MS = 1400; // the second with Simulate loading on
+  var OPEN_MS = 600;
   var partNow = '', busyMain = null, busyT = 0;
   var pageHere = function () { return location.pathname + location.search; };
   function appPart() {
@@ -994,14 +982,14 @@
     clearTimeout(busyT);
     busyMain = main;
     window.cdBusy(main, true, { mode: 'page', delay: 0, keep: keep });
-    busyT = setTimeout(function () { busyMain = null; window.cdBusy(main, false); }, simOn() ? SIM_MS : OPEN_MS);
+    busyT = setTimeout(function () { busyMain = null; window.cdBusy(main, false); }, OPEN_MS);
   }
   // A part that opens in a page that is already there (Coach's chat list, a race in Events) has a loader of its own. opts: cdBusy's
   window.cdPartLoad = function (el, opts) {
     clearTimeout(el.__load);
     if (el.__busy && el.__busy.shown) window.cdBusy(el, false, { now: true }); // another race before the last one had loaded
     window.cdBusy(el, true, Object.assign({ delay: 0 }, opts));
-    el.__load = setTimeout(function () { window.cdBusy(el, false); }, simOn() ? SIM_MS : OPEN_MS);
+    el.__load = setTimeout(function () { window.cdBusy(el, false); }, OPEN_MS);
   };
   function loadChats() {
     var list = document.querySelector('[data-coach-list]');
@@ -1014,10 +1002,7 @@
     if (busyMain && busyMain !== main) { clearTimeout(busyT); window.cdBusy(busyMain, false, { now: true }); busyMain = null; }
     // the first page, another part of the app, or another address in the same one (in Events, that is a race: only its panel loads)
     var again = !e && !window.__cdRouter && !lastPage(); // separate pages: the same one, reloaded
-    if (!main || !part || again || (part === was && part === 'events')) {
-      if (main && simOn() && document.documentElement.dataset.app === 'onboarding') loadPage(main);
-      return;
-    }
+    if (!main || !part || again || (part === was && part === 'events')) return;
     if (part === 'coach' && was !== 'coach') loadChats();
     loadPage(main, part === 'coach' ? '[data-busy-keep]' : ''); // Coach's greeting is a title too, but it is what loads
   }
@@ -1031,15 +1016,6 @@
   document.addEventListener('DOMContentLoaded', function () { openPage(null); delete document.documentElement.dataset.opening; });
   window.addEventListener('hashchange', function (e) { requestAnimationFrame(function () { openPage(e); }); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) { partNow = ''; openPage(null); } }); // separate pages: Back in the browser
-  document.addEventListener('click', function (e) {
-    var t = simOn() && e.target.closest && e.target.closest('.tab-outline, .line-tab:not(.num-tab)');
-    var panel = t && document.documentElement.dataset.app !== 'ds' && t.closest('.card');
-    if (!panel || t.getAttribute('aria-pressed') === 'true' || t.hasAttribute('aria-current')) return; // already the range shown
-    setTimeout(function () {
-      window.cdBusy(panel, true, { mode: 'section', delay: 0 });
-      setTimeout(function () { window.cdBusy(panel, false); }, 900);
-    }, 0);
-  }, true);
   // Design System > Loading: the two loaders, and Replay shows an example's loading for a moment
   document.querySelectorAll('[data-ds-loader]').forEach(function (el) { el.innerHTML = window.CD_LOADER(el.dataset.dsLoader); });
   document.addEventListener('click', function (e) {
@@ -1189,14 +1165,11 @@
     btn.setAttribute('aria-expanded', 'false');
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
-      if (mobile.matches) { render(); cdOpenDialog(sheet); listBusy(sheet); return; }
+      if (mobile.matches) { render(); cdOpenDialog(sheet); return; }
       openMenu(menu.hidden);
-      if (!menu.hidden) listBusy(menu);
     });
     document.addEventListener('click', function (e) { if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) openMenu(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { openMenu(false); btn.focus(); } });
-    // Simulate loading: the list loads when it opens; the title and Mark all as read stay
-    function listBusy(box) { window.cdSimBusy(box.querySelector('.notif-list, .notif-empty'), { mode: 'card' }, 900); }
     function onPick(e, box) {
       if (e.target.closest('[data-notif-all]')) { list.forEach(function (n) { read[n.id] = true; }); save(); render(); return; }
       var it = e.target.closest('[data-notif]');
@@ -1205,10 +1178,7 @@
       save();
       render();
       if (it.tagName === 'A' || it.dataset.notifOpen) { if (box === sheet) closeModal(sheet); else openMenu(false); }
-      if (it.dataset.notifOpen === 'recap') setTimeout(function () {
-        cdOpenDialog(recapModal(), btn);
-        window.cdSimBusy(recapEl, { mode: 'page', keep: '.modal-header, .hdivider' }, 1300); // a window: the large loader, its title and Close stay
-      }, box === sheet ? 260 : 0);
+      if (it.dataset.notifOpen === 'recap') setTimeout(function () { cdOpenDialog(recapModal(), btn); }, box === sheet ? 260 : 0);
     }
     menu.addEventListener('click', function (e) { onPick(e, menu); });
     sheet.addEventListener('click', function (e) { onPick(e, sheet); });
@@ -1747,7 +1717,7 @@
     ] : []).concat(window.cdVo2 && window.cdVo2.has() ? [
       { href: window.__cdRouter ? '#vo2-scenarios' : 'vo2-scenarios.html', label: 'VO2 max scenarios' } // its page in each state (vo2-scenarios.js)
     ] : [], [
-      { feature: 'vo2-ask', label: 'VO2 max question' }, { feature: 'loading', label: 'Simulate loading' }
+      { feature: 'vo2-ask', label: 'VO2 max question' }
     ]) };
     // A group's entries: a divider, a third level, a link, a dialog to open or a feature switch (the menu stays open when it is used)
     function groupItems(key, cls, role, sheet, list) {
@@ -1797,7 +1767,6 @@
     }
     // The switches of Admin tools' three lists
     function featureOn(f) {
-      if (f === 'loading') return root.dataset.simLoading === 'on';
       if (f === 'chat-groups') return root.dataset.chatGroups === 'on';
       if (f === 'chat-serif') return root.dataset.chatFont === 'serif';
       if (f === 'notifications') return root.dataset.notifications === 'on';
@@ -1854,15 +1823,6 @@
         try { if (nw) nw.document.documentElement.dataset.notifications = non ? 'on' : 'off'; } catch (e) {}
         var nm = document.getElementById('notif-menu'); if (nm) nm.hidden = true;
         window.dispatchEvent(new Event('resize')); // the bell finds its place once it shows
-        sync();
-        return;
-      }
-      if (f === 'loading') {
-        var on = !featureOn('loading');
-        root.dataset.simLoading = on ? 'on' : 'off';
-        try { localStorage.setItem('cd-sim-loading', on ? 'on' : 'off'); } catch (e) {}
-        var pw = previewWin();
-        try { if (pw) pw.document.documentElement.dataset.simLoading = on ? 'on' : 'off'; } catch (e) {}
         sync();
         return;
       }
