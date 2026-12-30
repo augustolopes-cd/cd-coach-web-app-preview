@@ -294,6 +294,10 @@
     .data-table-5 .data-tr > :first-child { display: none; }
     .data-table-5 .data-tr:not(.data-th) > :nth-child(2) { color: var(--color-body); }
   }
+  @container (width < 8rem) { /* a narrow phone with the text at 200%: on two lines where it doesn't fit, never past the card */
+    .data-table-5 { column-gap: --spacing(1); margin-inline: --spacing(-2); }
+    .data-table-5 .data-tr:not(.data-th) > * { white-space: normal; }
+  }
   @media (max-width: 359px) { .data-table-5 { column-gap: --spacing(1); } .data-table-5 .data-tr > :last-child { text-align: right; } } /* the last one to the edge, away from the unit before it */
   .dt-svg { position: absolute; inset: 0; display: block; overflow: visible; }
   .dt-guide { stroke: var(--color-line); stroke-width: 1; stroke-dasharray: 3 3; }
@@ -818,7 +822,6 @@
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   /* ================= Bike Fit ================= */
-  /* Bike Fit list card: studio name, then the bike it was done on */
     /* Switch (DS Switch, 32x20) */
   .bf-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -934,7 +937,7 @@
   .series-row-date { @apply font-text-default-semibold; }
   .series-row-what, .series-row-more { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-body-muted); }
   .series-row-act { justify-self: end; }
-  @media (max-width: 639px) {
+  @media (max-width: 719px) { /* not 639px: up to about 700px the four columns cut the studio's name */
     .series-row { grid-template-columns: minmax(0, 1fr) auto; gap: --spacing(0.5) --spacing(3); padding-block: --spacing(2); }
     .series-row-what { grid-row: 2; @apply font-text-small; }
     .series-row-more { grid-row: 3; @apply font-text-small; }

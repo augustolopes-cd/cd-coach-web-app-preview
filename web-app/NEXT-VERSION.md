@@ -21,6 +21,8 @@ then this file starts empty again.
 - Bike fits say "a week ago" and "a year ago", as the lab tests and the rest of the app. They said "1 week ago".
 - A rider with no bike fits (Jason) who opens the address of a fit goes to the empty list. It showed another rider's bike.
 - Lab tests: with larger browser text, the Stages table no longer goes past its card on a small desktop window. As on phones, the stage's number goes.
+  On a narrow phone with the text at 200%, what doesn't fit goes to a second line.
+- Fits on this bike, and the tests of a kind: under 720px (it was 640px) each row is as on phones, so no studio's name or result is cut.
 
 **For the developer's notes**
 - Bike fits: the studio is in the band of facts under the title (`page-facts`, Design System > Title bar), and no longer in Location. A lab test
@@ -29,5 +31,7 @@ then this file starts empty again.
 - The fact card, one of the two new kinds of Card, became `page-facts`.
 - The Compare button is no longer a toggle: no `aria-pressed`. Its text changes to Stop comparing, so screen readers hear what it does next. With both,
   they would say "Stop comparing, pressed". The last column of `series-row` is wider (164px) for the longer text.
-- When this version is closed, three older notes in `DEVELOPER-NOTES.md` need this: the studio "in Location" and `comparing` (Bike fits), and the fact
-  card (new in web-v1).
+- The Stages card has the class `@container`, so its table (`data-table-5`) goes by the width of the card: Design System > Data table.
+- **Web only for now:** the iOS app still has the cards and the brand's logo at the top of a bike fit. Nothing to change there yet.
+- When this version is closed, four older notes in `DEVELOPER-NOTES.md` need this: the studio "in Location" and `comparing` (Bike fits), the place
+  "in Location" (Lab tests), and the fact card (new in web-v1).
