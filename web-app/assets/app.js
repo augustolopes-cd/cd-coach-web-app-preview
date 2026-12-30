@@ -579,7 +579,7 @@
   try { document.documentElement.dataset.notifications = localStorage.getItem('cd-notifications') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.notifications = 'off'; }
   try { document.documentElement.dataset.chatGroups = localStorage.getItem('cd-chat-groups-on') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.chatGroups = 'off'; } // Admin tools > Chat groups
   try { if (localStorage.getItem('cd-chat-font') === 'serif') document.documentElement.dataset.chatFont = 'serif'; } catch (e) {} // Admin tools > Serif chat text
-  // Simulate loading (Admin tools, off by default): pages and chart panels show the loader for a moment (the main tabs always do)
+  // Simulate loading (Admin tools, off by default): pages and chart panels show the loader for a moment (the tabs always do)
   try { document.documentElement.dataset.simLoading = localStorage.getItem('cd-sim-loading') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.simLoading = 'off'; }
   function applyBorder() {
     var shown = document.documentElement.dataset.avatarBorders === 'on' ? border : 'squircle';
@@ -867,7 +867,7 @@
   // the page's title row and Back, uses the large loader and announces "Loading" once (in a <main> the loader is in the
   // middle of the content area, pageSpot, whatever the page has in it); 'section' keeps its titles and
   // controls (range tabs); 'card' keeps only the card. Sections and cards use the small loader. data-busy-keep keeps
-  // anything else. size: 'lg' or 'sm' for another loader than the mode's (a chat's thread is a card with the large one);
+  // anything else. size: 'lg' or 'sm' for another loader than the mode's;
   // keep: a selector for what stays in place of the mode's.
   var BUSY_KEEP = { page: 'h1, :has(> h1), .btn-icon-start, [data-busy-keep]', section: 'h1, h2, h3, .card-name, .ask, [role="group"]:has(button), .tab-outline, [data-busy-keep]', card: '[data-busy-keep]' };
   function busyHide(root, keep) {
@@ -969,40 +969,57 @@
   // Admin tools > Simulate loading: every page shows the loader when it opens, and a chart panel when its range changes,
   // for longer than they need, as if the data came from the server.
   var simOn = function () { return document.documentElement.dataset.simLoading === 'on'; };
-  // cdSimBusy(el, opts, ms): with Simulate loading on, el shows its loading at once for ms (Coach, Notifications, the recap)
+  // cdSimBusy(el, opts, ms): with Simulate loading on, el shows its loading at once for ms (Coach's chat list, Notifications, the recap)
   window.cdSimBusy = function (el, opts, ms) {
     if (!el || !simOn() || (el.parentNode.closest && el.parentNode.closest('[aria-busy="true"]'))) return; // a page that opens has one loader, not one for each part
     window.cdBusy(el, true, Object.assign({ delay: 0 }, opts));
     setTimeout(function () { window.cdBusy(el, false); }, ms || 1000);
   };
-  // Opening a main tab (Overview, Calendar, Passport, Events, Coach) shows the page's loader for a moment, always. Moving
-  // inside one (a Passport page, a chat, a race) doesn't, only with Simulate loading on.
+  // Opening a tab shows the page's loader for a moment, always: a main tab (Overview, Calendar, Passport, Events, Coach) and
+  // the tabs inside one (the Passport's sidebar, Coach's chats, All and Favourites in Events). A page that isn't a tab (a
+  // metric's details, a bike fit, a race) opens at once, and so does Back to the tab it came from. They load only with
+  // Simulate loading on.
   var OPEN_MS = 600, SIM_MS = 1400;
-  var tabNow = '', busyMain = null, busyT = 0;
+  var tabNow = '', busyMain = null, busyT = 0; // tabNow: 'app/ftp', the main tab and the one inside it
   try { if (!window.__cdRouter) tabNow = sessionStorage.getItem('cd-tab') || ''; } catch (e) {} // separate pages: the tab of the page before
+  function keepTab(tab) { tabNow = tab; try { if (!window.__cdRouter) sessionStorage.setItem('cd-tab', tab); } catch (e) {} }
   function mainTab() {
     if (document.documentElement.dataset.area === 'profile') return ''; // Profile isn't in the tabs either
     var app = document.documentElement.dataset.app || 'app';
     return /^(app|overview|calendar|events|coach)$/.test(app) ? app : ''; // app: the Passport's pages. The Design System and Onboarding aren't in the tabs
   }
-  function openPage() {
-    var tab = mainTab(), moved = tab !== tabNow;
-    tabNow = tab;
-    try { if (!window.__cdRouter) sessionStorage.setItem('cd-tab', tab); } catch (e) {}
-    var main = [].filter.call(document.querySelectorAll('main'), function (m) { return m.getClientRects().length; })[0];
-    if (busyMain && busyMain !== main) { clearTimeout(busyT); window.cdBusy(busyMain, false, { now: true }); busyMain = null; }
-    var sim = simOn() && document.documentElement.dataset.app !== 'ds' && (moved || tab !== 'coach'); // Coach shows its chats' loading itself
-    if (!main || !(sim || (moved && tab))) return;
+  function shownMain() { return [].filter.call(document.querySelectorAll('main'), function (m) { return m.getClientRects().length; })[0]; }
+  function loadPage(main, keep, ms) {
     clearTimeout(busyT);
     busyMain = main;
-    window.cdBusy(main, true, { mode: 'page', delay: 0, keep: tab === 'coach' ? '[data-busy-keep]' : '' }); // Coach's greeting is a title too, but it is what loads
-    busyT = setTimeout(function () { busyMain = null; window.cdBusy(main, false); }, sim ? SIM_MS : OPEN_MS);
+    window.cdBusy(main, true, { mode: 'page', delay: 0, keep: keep });
+    busyT = setTimeout(function () { busyMain = null; window.cdBusy(main, false); }, ms);
   }
+  function innerTab(main) { // the Passport page shown, if it is one of the sidebar's
+    var view = main ? main.dataset.view : '';
+    return mainTab() === 'app' && document.querySelector('[data-sidebar] a[href="#' + view + '"], [data-sidebar] a[href="' + view + '.html"]') ? view : '';
+  }
+  function openPage(e) {
+    var app = mainTab(), main = shownMain(), tab = innerTab(main), was = tabNow.split('/');
+    // in Coach another address is another chat (a new chat gets its own without a hashchange)
+    var moved = app !== was[0] || (tab && tab !== was[1]) || (app === 'coach' && e);
+    keepTab(app && app + '/' + (tab || (app === was[0] && was[1]) || '')); // a details page: the tab it came from
+    if (busyMain && busyMain !== main) { clearTimeout(busyT); window.cdBusy(busyMain, false, { now: true }); busyMain = null; }
+    var sim = simOn() && document.documentElement.dataset.app !== 'ds';
+    if (main && (sim || (moved && app))) loadPage(main, app === 'coach' ? '[data-busy-keep]' : '', sim ? SIM_MS : OPEN_MS); // Coach's greeting is a title too, but it is what loads
+  }
+  // A tab that isn't an address (All and Favourites in Events): keep, what stays
+  window.cdTabLoad = function (keep) { var main = shownMain(); if (main) loadPage(main, keep, simOn() ? SIM_MS : OPEN_MS); };
   // After the page is drawn (the router, or the page's own scripts) and before it is seen. The first page waits hidden
   // while it is drawn (data-opening, set in the page's head)
-  document.addEventListener('DOMContentLoaded', function () { openPage(); delete document.documentElement.dataset.opening; });
-  window.addEventListener('hashchange', function () { requestAnimationFrame(openPage); });
-  window.addEventListener('pageshow', function (e) { try { if (e.persisted && !window.__cdRouter) sessionStorage.setItem('cd-tab', mainTab()); } catch (err) {} });
+  document.addEventListener('DOMContentLoaded', function () { openPage(null); delete document.documentElement.dataset.opening; });
+  window.addEventListener('hashchange', function (e) { requestAnimationFrame(function () { openPage(e); }); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) keepTab(mainTab() && mainTab() + '/' + innerTab(shownMain())); }); // Back in the browser: as it was
+  // A tab pressed always loads, the one a details page came from too
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-sidebar] a, .menu-tabs a, body > .tab-bar a, .side-nav-item');
+    if (a && a.href !== location.href && mainTab() === 'app') keepTab('app/');
+  }, true);
   document.addEventListener('click', function (e) {
     var t = simOn() && e.target.closest && e.target.closest('.tab-outline, .line-tab:not(.num-tab)');
     var panel = t && document.documentElement.dataset.app !== 'ds' && t.closest('.card');

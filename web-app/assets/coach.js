@@ -436,7 +436,7 @@
       renderList();
       thread.innerHTML = memoriesPage();
       renderMemories();
-      requestAnimationFrame(function () { window.scrollTo(0, 0); simThread(); });
+      requestAnimationFrame(function () { window.scrollTo(0, 0); });
       return;
     }
     var chat = find(currentId());
@@ -449,13 +449,12 @@
       if (m.role === 'user') return userTurn(m.text, m.at);
       return coachTurn((chat.ride && !i ? rideCard() : '') + msgHTML(m.msg), m.at) + (i === chat.msgs.length - 1 ? suggestHTML(m.msg.suggest) : '');
     }).join('');
-    requestAnimationFrame(function () { window.scrollTo(0, chat ? document.scrollingElement.scrollHeight : 0); if (chat) simThread(); });
+    requestAnimationFrame(function () { window.scrollTo(0, chat ? document.scrollingElement.scrollHeight : 0); });
     if (!listLoaded) { listLoaded = true; window.cdSimBusy && [document.querySelector('[data-coach-list]'), document.querySelector('[data-coach-drawer-list]')].forEach(function (l) { window.cdSimBusy(l, { mode: 'card' }, 900); }); }
   }
-  // Admin tools > Simulate loading: a chat or Your memories loads in the thread (the large loader, a whole content
-  // area); the chat list loads once, when the page opens. A new chat has nothing to load.
+  // Admin tools > Simulate loading: the chat list loads once, when the page opens. The chats, Your memories and a new chat
+  // show the page's loader always (openPage in app.js).
   var listLoaded = false;
-  function simThread() { if (window.cdSimBusy) window.cdSimBusy(thread, { mode: 'card', size: 'lg' }, 1200); }
   window.__coachRender = render;
 
   // ---------- Sending and the streamed answer ----------
