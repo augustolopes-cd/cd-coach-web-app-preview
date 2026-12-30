@@ -73,6 +73,7 @@ HEAD = '''<!doctype html>
       ? pick
       : (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.dataset.theme = theme;
+    try { if (localStorage.getItem('cd-nav') === 'side') document.documentElement.dataset.nav = 'side'; } catch (e) {} // Side navigation (Admin tools)
   })();
 </script>
 <link rel="stylesheet" href="assets/tw.css">

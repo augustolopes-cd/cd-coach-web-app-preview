@@ -430,14 +430,14 @@
     return '<a class="tab-bar-item" href="' + (s.href || '#') + '"' + (s.key === SECTION ? ' aria-current="page"' : '') + '>' + (s.key === 'coach' ? '<span class="nav-coach">' + CD_ICON(s.key) + '</span>' : CD_ICON(s.key)) + '<span>' + s.label + '</span></a>';
   }).join('');
   document.body.appendChild(tabBar);
-  // How many chats Coach opened that the rider has not read (profiles.js, cdNewChats), on Coach in the top menu and in the
-  // tab bar
+  // How many chats Coach opened that the rider has not read (profiles.js, cdNewChats), on Coach in the top menu, in the
+  // tab bar and in the side navigation
   function showNewChats() {
     var n = window.cdNewChats ? cdNewChats.count() : 0;
     //#pages
-    document.querySelectorAll('body > .tab-bar .nav-coach, .menu-tabs a[href="coach.html"]').forEach(function (el) {
+    document.querySelectorAll('body > .tab-bar .nav-coach, .side-nav .nav-coach, .menu-tabs a[href="coach.html"]').forEach(function (el) {
     //#artifact
-    //| document.querySelectorAll('body > .tab-bar .nav-coach, .menu-tabs a[href="#coach"]').forEach(function (el) {
+    //| document.querySelectorAll('body > .tab-bar .nav-coach, .side-nav .nav-coach, .menu-tabs a[href="#coach"]').forEach(function (el) {
     //#end
       var a = el.closest('a'), c = el.querySelector('.nav-count');
       if (n && !c) { c = document.createElement('span'); c.className = 'nav-count'; c.setAttribute('aria-hidden', 'true'); el.appendChild(c); }
@@ -1669,12 +1669,13 @@
       { href: window.__cdRouter ? '#vo2-scenarios' : 'vo2-scenarios.html', label: 'VO2 max scenarios' } // its page in each state (vo2-scenarios.js)
     ] : [], [
       { divider: true },
-      { feature: 'avatar-borders', label: 'Avatar borders' }, { feature: 'notifications', label: 'Notifications' }, { feature: 'loading', label: 'Simulate loading' },
+      { feature: 'side-nav', label: 'Side navigation', wide: true }, { feature: 'avatar-borders', label: 'Avatar borders' }, { feature: 'notifications', label: 'Notifications' }, { feature: 'loading', label: 'Simulate loading' },
       { feature: 'chat-groups', label: 'Chat groups' }, { feature: 'chat-serif', label: 'Serif chat text' }, { feature: 'vo2-ask', label: 'VO2 max question' }
     ]) };
     // A group's entries: a divider, a third level, a link, a dialog to open or a feature switch (the menu stays open when it is used)
     function groupItems(key, cls, role, sheet, list) {
       return (list || GROUPS[key].items).map(function (g) {
+        if (g.wide && sheet) return ''; // it changes nothing on phones and tablets
         if (g.divider) return '<span class="dropdown-divider" role="separator"></span>';
         if (g.deep) {
           DEEP[g.deep] = g;
@@ -1725,9 +1726,18 @@
       if (f === 'notifications') return root.dataset.notifications === 'on';
       if (f === 'get-started') return root.dataset.getStarted !== 'off';
       if (f === 'vo2-ask') return root.dataset.vo2Ask !== 'off';
+      if (f === 'side-nav') return root.dataset.nav === 'side';
       return root.dataset.avatarBorders === 'on';
     }
     function toggleFeature(f) {
+      if (f === 'side-nav') { // the page in the Device preview follows
+        var nav = !featureOn(f), vw = previewWin();
+        try { localStorage.setItem('cd-nav', nav ? 'side' : 'top'); } catch (e) {}
+        window.cdSideNav(nav);
+        try { if (vw) vw.cdSideNav(nav); } catch (e) {}
+        sync();
+        return;
+      }
       if (f === 'chat-groups') { // Coach's list is drawn again (coach.js), in the Device preview too
         var con = !featureOn(f);
         try { localStorage.setItem('cd-chat-groups-on', con ? 'on' : 'off'); } catch (e) {}
@@ -1949,9 +1959,75 @@
     }
 
     // Account menu (desktop)
-    if (account) dropdown(account, 'account-menu', 'account-menu', [
+    var ACCOUNT = [
       { href: APP_HREF, label: 'Profile' }, { open: 'get-started-list', label: 'Get started', cls: 'gs-only' }, { select: 'theme' }, { select: 'language' }, { divider: true }, { logout: true }
-    ]);
+    ];
+    if (account) dropdown(account, 'account-menu', 'account-menu', ACCOUNT);
+
+    // Side navigation (Admin tools > WIP features, off by default): from 1024px, a narrow rail on the left in place of the top
+    // menu, and the page in a panel with a frame around it (prototype.css). The logo mark, the sections, then Get started and the
+    // bell when they are on, and the avatar, which opens the account menu (the name and FTP on top, since the rail has no room for
+    // them). Every icon has a tooltip. Not in the Design System pages or the onboarding; phones and tablets keep the header and
+    // the tab bar.
+    var sideNav = null, sideEnd = null, sideSlots = [], sideOn = false;
+    if (account) {
+      var esc0 = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      var tip = function (t, hide, keep) { return '<span class="side-nav-tip tooltip"' + (hide ? ' aria-hidden="true"' : '') + (keep ? ' translate="no"' : '') + '>' + esc0(t) + '</span>'; };
+      sideNav = document.createElement('nav');
+      sideNav.className = 'side-nav';
+      sideNav.setAttribute('aria-label', 'Main');
+      sideNav.innerHTML = '<a class="side-nav-logo" href="' + APP_HREF + '" aria-label="CD Coach home"><img src="assets/logo-mark.svg" width="32" height="24" alt=""></a>' +
+        '<div class="side-nav-list">' + SECTIONS.map(function (s) {
+          var icon = s.key === 'coach' ? '<span class="nav-coach">' + CD_ICON(s.key) + '</span>' : CD_ICON(s.key);
+          return '<a class="side-nav-item" href="' + s.href + '"' + (s.key === SECTION ? ' aria-current="page"' : '') + ' aria-label="' + s.label + '">' + icon + tip(s.label, true) + '</a>';
+        }).join('') + '</div><div class="side-nav-end"></div>';
+      sideEnd = sideNav.querySelector('.side-nav-end');
+      var who = account.querySelector('.name'), ftp = account.querySelector('.ftp');
+      var acc = document.createElement('button');
+      acc.type = 'button';
+      acc.className = 'side-nav-account';
+      acc.setAttribute('aria-label', 'Account');
+      acc.appendChild(account.querySelector('.cd-avatar').cloneNode(true));
+      acc.insertAdjacentHTML('beforeend', tip(who ? who.textContent : 'Account', true, true));
+      sideEnd.appendChild(acc);
+      document.body.insertBefore(sideNav, document.querySelector('.page')); // before the page, so the keyboard gets to it first
+      showNewChats();
+      var sideMenu = dropdown(acc, 'side-account-menu', 'account-menu side-account-menu', ACCOUNT);
+      sideMenu.insertAdjacentHTML('afterbegin', '<div class="side-account-head"><span class="side-account-name" translate="no">' + esc0(who ? who.textContent : '') + '</span>' +
+        (ftp ? '<span class="side-account-ftp">' + esc0(ftp.textContent) + '</span>' : '') + '</div><span class="dropdown-divider" role="separator"></span>');
+      // The panel's fill (under the page) and its edge with the frame around it (over it)
+      ['page-panel', 'page-frame'].forEach(function (c) { var d = document.createElement('div'); d.className = c; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d); });
+    }
+    // Get started and the bell live in the top menu; with the rail on they move into it, above the avatar, each with its
+    // tooltip, and go back when the rail is off or the window narrows.
+    var navWide = window.matchMedia('(min-width: 1024px)');
+    function applyNav() {
+      var side = !!sideNav && root.dataset.nav === 'side' && navWide.matches, header = document.querySelector('.menu');
+      if (side === sideOn) return;
+      sideOn = side;
+      [['.gs-btn', 'Get started'], ['.notif-btn', 'Notifications']].forEach(function (x) {
+        var el = document.querySelector(x[0]);
+        if (!el) return;
+        if (!side) { header.appendChild(el); return; }
+        var slot = document.createElement('span');
+        slot.className = 'side-nav-slot';
+        slot.innerHTML = tip(x[1], true);
+        slot.prepend(el);
+        sideEnd.insertBefore(slot, sideEnd.querySelector('.side-nav-account'));
+        sideSlots.push(slot);
+      });
+      var bell = document.getElementById('notif-menu'), gs = document.querySelector('.gs-btn');
+      if (bell) (side ? sideEnd : header).appendChild(bell);
+      if (gs) gs.title = side ? '' : 'Get started'; // the tooltip says it
+      if (!side) { sideSlots.forEach(function (s) { s.remove(); }); sideSlots = []; }
+      window.dispatchEvent(new Event('resize')); // the charts, the map, the bell and Get started find their place again
+    }
+    applyNav();
+    navWide.addEventListener('change', applyNav);
+    window.cdSideNav = function (on) {
+      if (on) root.dataset.nav = 'side'; else delete root.dataset.nav;
+      applyNav();
+    };
 
     // Admin tools: a floating button in the bottom right corner, on every page and size
     var admin = document.createElement('button');
