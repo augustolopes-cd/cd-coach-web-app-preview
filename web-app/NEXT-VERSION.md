@@ -80,8 +80,9 @@ then this file starts empty again.
 - Profile (`assets/profile.js`): the personal details, critical power, W', dates, connected apps and answers are examples. A change is kept for the browser tab and
   doesn't reach the other pages (the FTP in the header, Power). The code RIDE4 adds four weeks. Payments, connecting an app, passwords, emails and
   deleting the account are not real.
-- The status bar's strip: iOS and iPadOS 26 fill it with the background colour of what is fixed at the top of the window, but only if it goes across the
-  window, is more than 10px tall and has no `backdrop-filter`. So `.menu` lost its blur (it never showed: the header is opaque), and Side navigation
-  has `.page-edge`, the frame's top as an element of its own. Don't put a `backdrop-filter` on the header.
+- The status bar's strip: with the app on the Home Screen, iOS and iPadOS 26 put the page under the status bar and show there what scrolled away.
+  `top: 0` is below that strip, and `env(safe-area-inset-top)` is 0. The system fills it with the header's colour only sometimes (on iPad it stopped
+  after Side navigation was turned on), so the header goes on upwards, 100px above the window, and covers it: `.menu::before`, and `.page-edge` with
+  Side navigation. The header also lost its `backdrop-filter`, which never showed because it is opaque: with one, the system doesn't fill the strip.
 - When this version is closed, `DEVELOPER-NOTES.md` names five things by their old place, Admin tools > WIP features: VO2 max question, Lab tests and
   Upload a lab test are now in Example states, Chat groups is in Experiments, and Simulate loading is gone.
