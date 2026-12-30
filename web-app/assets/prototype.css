@@ -1467,8 +1467,6 @@
   /* The key: a line across the foot of the map, as the Calendar's, and each category a filter; the map
      stops above it (--races-key) */
   .races { --races-key: 48px; }
-  /* while the page loads (cdBusy): no lines around the empty list, the loader is in the middle of the whole page */
-  .races[aria-busy="true"] :is(.races-pane, .races-pane > .races-tabs) { border-color: transparent; }
   .races-key { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: --spacing(1); min-height: var(--races-key); padding: 7px 18px --spacing(2); background: var(--color-surface); border-top: 1px solid var(--color-line); @apply font-caption-default; color: var(--color-body-muted); }
   .races-key > button { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding-inline: 6px 10px; border-radius: var(--radius-full); white-space: nowrap; cursor: pointer; }
   .races-key > button::after { content: ""; position: absolute; inset: -4px -2px; } /* 40px to tap */

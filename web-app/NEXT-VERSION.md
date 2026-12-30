@@ -9,7 +9,10 @@ then this file starts empty again.
 - Opening a main tab (Overview, Calendar, Passport, Events, Coach), or the app, shows the loader for a moment: 600ms, then the page fades in. What stays:
   the header, the tab bar, the sidebar, the page's title, Events' row on phones and Coach's message field.
 - The pages inside a main tab do the same: the Passport's and their details (a metric, a bike fit, a lab test), Coach's New chat, Your memories and
-  chats, All and Favourites in Events. So do the Profile's sections, and going back to any of these pages. Map and List in Events on phones change at once.
+  chats. So do the Profile's sections, and going back to any of these pages. Map and List in Events on phones change at once.
+- Events on desktop has two loaders when it opens: a small one in the list, in the sidebar, and the large one in the map. The tabs, the search and
+  Category stay. All and Favourites load only the list: the map is already there. On phones the same in the list (large, as the list is the whole
+  page), and on the map they change at once.
 - A race in Events loads only in its panel: the map folds up as before, the race's name stays, and the loader is under it, in the middle of the rest. On
   phones the same, in the sheet, with its map and Close. Back to the map shows nothing: the map and the list are already there.
 - Coach's chat list has a loader of its own, small, in the middle of its space in the sidebar, when Coach opens. New chat and Your memories stay. On

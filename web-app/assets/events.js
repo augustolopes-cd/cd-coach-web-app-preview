@@ -439,7 +439,7 @@
     drawers.forEach(r => r.disconnect()); drawers = [];
     const by = (v, l) => '<button type="button" data-by="' + v + '" aria-label="' + l + '" title="' + l + '">' + ICON(v) + '</button>';
     view.innerHTML = '<h1 class="sr-only">Events</h1><div class="races-bar" data-busy-keep><div class="races-tabs" role="group" aria-label="Events" data-tabs="app"></div><div class="races-views" role="group" aria-label="Map or list">' + by('map', 'Map') + by('list', 'List') + '</div></div><div class="races-board">' +
-      '<div class="races-pane"><p class="sidebar-title races-side-title" aria-hidden="true" data-busy-keep>Events</p><div class="races-tabs" role="group" aria-label="Events" data-tabs="pane"></div>' +
+      '<div class="races-pane"><p class="sidebar-title races-side-title" aria-hidden="true">Events</p><div class="races-tabs" role="group" aria-label="Events" data-tabs="pane"></div>' +
         '<div class="races-tools"><div class="races-search">' + ICON('search', 'text-body-subtle') + '<input class="races-q" type="search" autocomplete="off" placeholder="Name or place" aria-label="Search by name or place" data-q>' +
           '<button class="icon-btn races-q-x" type="button" data-unset="q" aria-label="Clear search" title="Clear search" hidden>' + ICON('close') + '</button></div><div class="races-menu" data-menu="type"></div></div>' +
         '<div class="races-found font-text-small"><span role="status" data-count></span><span data-reset></span></div>' + // under them, only with a search or a category: how many races are left, and a way out
@@ -521,7 +521,7 @@
     else if (D.type) { const inOver = !!b.closest('.races-over'); F.type = D.type; if (picked) pick(null); list(); const t = $((inOver ? '.races-over ' : '.races-tools ') + '[data-menu] button'); if (t) t.focus({ preventScroll: true }); }
     else if (D.key) { F.type = F.type === D.key ? 'all' : D.key; list(); }
     else if (D.by) go({ view: D.by });
-    else if (D.tab) { const other = D.tab !== F.tab; go({ tab: D.tab }); if (other && window.cdTabLoad) cdTabLoad('[data-busy-keep], .races-tabs'); if (!b.isConnected) { const t = [...$$('[data-tabs] [data-tab="' + D.tab + '"]')].find(x => x.getClientRects().length); if (t) t.focus({ preventScroll: true }); } } // from the empty list: to its tab
+    else if (D.tab) { const other = D.tab !== F.tab; go({ tab: D.tab }); if (other && window.cdRacesLoad) cdRacesLoad(); /* only the list: the map is already there */ if (!b.isConnected) { const t = [...$$('[data-tabs] [data-tab="' + D.tab + '"]')].find(x => x.getClientRects().length); if (t) t.focus({ preventScroll: true }); } } // from the empty list: to its tab
     else if (D.unset) { F.q = $('[data-q]').value = ''; list(); back(); } // the search's X: back to it
     else if (D.group) { // from the keyboard, on to the first pin that was in it
       const ids = D.ids.split(','), next = () => { const p = $$('.races-map .rm-pt').find(p => p.style.display !== 'none' && (p.dataset.ids || p.dataset.id).split(',').some(i => ids.includes(i))); if (p) p.focus({ preventScroll: true }); };

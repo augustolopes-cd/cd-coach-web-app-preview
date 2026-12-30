@@ -911,16 +911,16 @@
   // The middle of a page's content area, in the window: under what stays above it (the header, the Passport's tabs on
   // phones, the title), over what stays below it (the tab bar, Coach's composer) and beside the sidebar. An empty page
   // and a long one have the loader in the same place, and it stays there if the page scrolls.
-  function pageSpot(main) {
+  function pageSpot(main, keep) {
     var rects = function (root, sel) {
-      return [].map.call(root.querySelectorAll(sel), function (e) { return e.getBoundingClientRect(); }).filter(function (r) { return r.width && r.height; });
+      return [].map.call(root.querySelectorAll(sel), function (e) { var r = e.getBoundingClientRect(); r.side = e.matches('.races-pane'); return r; }).filter(function (r) { return r.width && r.height; });
     };
     var panel = rects(document, '.page-panel')[0]; // Side navigation: the page is in a panel
     var a = panel ? { left: panel.left, top: panel.top, right: panel.right, bottom: panel.bottom } : { left: 0, top: 0, right: document.documentElement.clientWidth, bottom: innerHeight };
     var middle = (a.top + a.bottom) / 2;
-    rects(document, '.menu, body > .tab-bar, [data-sidebar]').concat(rects(main, '.page-top, [data-busy-keep]')).forEach(function (r) {
+    rects(document, '.menu, body > .tab-bar, [data-sidebar]').concat(rects(main, '.page-top, ' + (keep || '[data-busy-keep]'))).forEach(function (r) {
       if (r.right <= a.left || r.left >= a.right) return; // outside the panel
-      if (r.height > r.width) a.left = Math.max(a.left, r.right); // a sidebar
+      if (r.side || r.height > r.width) a.left = Math.max(a.left, r.right); // a sidebar (Events' is wider than tall in a low window)
       else if ((r.top + r.bottom) / 2 < middle) a.top = Math.max(a.top, r.bottom);
       else a.bottom = Math.min(a.bottom, r.top);
     });
@@ -947,12 +947,12 @@
         var page = st.mode === 'page' && el.matches('main');
         if (!page && getComputedStyle(el).position === 'static') { el.style.position = 'relative'; st.pos = true; }
         st.hidden = busyHide(el, opts.keep || BUSY_KEEP[st.mode] || BUSY_KEEP.card);
-        var spot = opts.at || (page ? pageSpot(el) : busySpot(el, st.hidden, opts.room));
+        var spot = opts.at || (page ? pageSpot(el, opts.keep) : busySpot(el, st.hidden, opts.room));
         el.insertAdjacentHTML('beforeend', '<div class="busy-loader' + (page ? ' busy-loader-page' : '') + '" aria-hidden="true">' + window.CD_LOADER(st.mode === 'page' ? 'loader' : 'loader loader-sm') + '</div>');
         st.loader = el.lastElementChild;
         st.loader.style.left = spot.x + 'px'; st.loader.style.top = spot.y + 'px';
         if (!page) return;
-        st.place = function () { var s = pageSpot(el); st.loader.style.left = s.x + 'px'; st.loader.style.top = s.y + 'px'; };
+        st.place = function () { var s = pageSpot(el, opts.keep); st.loader.style.left = s.x + 'px'; st.loader.style.top = s.y + 'px'; };
         window.addEventListener('resize', st.place); window.addEventListener('scroll', st.place, { passive: true });
       };
       if (opts.delay === 0) show(); else st.t = setTimeout(show, opts.delay || 300);
@@ -979,8 +979,8 @@
     if (left > 0) st.t = setTimeout(end, left); else end();
   };
   // Opening a page shows its loader for a moment, always: a main tab (Overview, Calendar, Passport, Events, Coach), the
-  // pages inside it (the Passport's and their details, Coach's chats, All and Favourites in Events), the Profile's sections,
-  // and going back to any of them. In Events a race loads in its panel (events.js), and in Coach the chat list too, when it opens.
+  // pages inside it (the Passport's and their details, Coach's chats), the Profile's sections, and going back to any of them.
+  // Lists in a sidebar have their own: Coach's chats and Events' races. A race loads in its panel (events.js).
   var OPEN_MS = 600;
   var partNow = '', busyMain = null, busyT = 0;
   var pageHere = function () { return location.pathname + location.search; };
@@ -996,7 +996,7 @@
     window.cdBusy(main, true, { mode: 'page', delay: 0, keep: keep });
     busyT = setTimeout(function () { busyMain = null; window.cdBusy(main, false); }, OPEN_MS);
   }
-  // A part that opens in a page that is already there (Coach's chat list, a race in Events) has a loader of its own. opts: cdBusy's
+  // A part that opens in a page that is already there (Coach's chat list, Events' list, a race in Events) has a loader of its own. opts: cdBusy's
   window.cdPartLoad = function (el, opts) {
     clearTimeout(el.__load);
     if (el.__busy && el.__busy.shown) window.cdBusy(el, false, { now: true }); // another race before the last one had loaded
@@ -1008,6 +1008,15 @@
     if (!list || !list.getClientRects().length) return; // phones: it is in the drawer, ready when that opens
     window.cdPartLoad(list, { mode: 'card', room: list.closest('.scroll-edge') });
   }
+  // Events' list of races, when Events opens on desktop and when All or Favourites changes: the tabs, the search and Category stay.
+  // Small beside the map; on phones the list is the whole page, so large. In the middle of the list's space, under the search
+  var beside = window.matchMedia('(min-width: 1024px)');
+  window.cdRacesLoad = function () {
+    var pane = document.querySelector('.races-pane'), list = pane && pane.querySelector('.races-scroll');
+    if (!list || !list.getClientRects().length) return; // phones, on the map: its pins change at once
+    var p = pane.getBoundingClientRect(), r = list.getBoundingClientRect();
+    window.cdPartLoad(pane, { mode: beside.matches ? 'card' : 'page', keep: '.races-side-title, .races-tabs, .races-tools', at: { x: p.width / 2, y: (r.top + r.bottom) / 2 - p.top } });
+  };
   function openPage(e) {
     var part = appPart(), main = shownMain(), was = partNow;
     partNow = part;
@@ -1016,13 +1025,13 @@
     var again = !e && !window.__cdRouter && !lastPage(); // separate pages: the same one, reloaded
     if (!main || !part || again || (part === was && part === 'events')) return;
     if (part === 'coach' && was !== 'coach') loadChats();
-    loadPage(main, part === 'coach' ? '[data-busy-keep]' : ''); // Coach's greeting is a title too, but it is what loads
+    var split = part === 'events' && beside.matches; // the list and the map side by side: a loader each
+    if (split) window.cdRacesLoad();
+    loadPage(main, part === 'coach' ? '[data-busy-keep]' : split ? 'h1, .races-pane' : ''); // Coach's greeting is a title too, but it is what loads
   }
   function lastPage() { // true if the page before was another one
     try { var other = sessionStorage.getItem('cd-page') !== pageHere(); sessionStorage.setItem('cd-page', pageHere()); return other; } catch (e) { return true; }
   }
-  // A tab that isn't an address (All and Favourites in Events): keep, what stays
-  window.cdTabLoad = function (keep) { var main = shownMain(); if (main) loadPage(main, keep); };
   // After the page is drawn (the router, or the page's own scripts) and before it is seen. The first page waits hidden
   // while it is drawn (data-opening, set in the page's head)
   document.addEventListener('DOMContentLoaded', function () { openPage(null); delete document.documentElement.dataset.opening; });
