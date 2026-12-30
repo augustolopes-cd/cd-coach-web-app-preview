@@ -629,8 +629,9 @@
     if (btn.dataset.action === 'no') { swap('skipped'); return; }
     swap('busy');
     setTimeout(function () {
-      var test = a.fromTest && window.cdZones && window.cdZones.from('power') === 'lactate' ? a.fromTest : null;
-      if (test) { a.done = test.done; test.ask.text = 'Your lactate test is from ' + window.cdLab.date(window.cdZones.test().date) + ', so your FTP is newer.'; }
+      var test = a.fromTest && window.cdZones && window.cdZones.from('power') !== 'ftp' ? a.fromTest : null, vo2 = test && window.cdZones.source() === 'vo2';
+      if (vo2) { test = JSON.parse(JSON.stringify(test)); test.done.text = 'Your FTP is now 258 w. Your zones didn\u2019t change: they come from your VO2 max test.'; test.ask.skipped.text = 'Your zones still come from your VO2 max test.'; }
+      if (test) { a.done = test.done; test.ask.text = (vo2 ? 'Your VO2 max test is from ' : 'Your lactate test is from ') + window.cdLab.date(window.cdZones.inUse().date) + ', so your FTP is newer.'; }
       if (a.zones) window.cdZones.use(a.zones);
       swap('done');
       if (!test) return;

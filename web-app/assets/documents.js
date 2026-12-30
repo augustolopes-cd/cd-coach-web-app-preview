@@ -88,7 +88,7 @@
     window.cdMore(btn, { title: name, items: items.concat([{ label: 'Delete', icon: 'trash', danger: true, act: function () { ask(doc, btn); } }]) });
   });
   function ask(doc, btn) {
-    var fit = doc.type === 'Bike fit', lab = !!doc.lab, est = doc.vo2 ? window.cdVo2.next(doc.lab) : null, zones = lab && window.cdZones && window.cdZones.source() === 'lactate' && window.cdZones.test().id === doc.lab;
+    var fit = doc.type === 'Bike fit', lab = !!doc.lab, est = doc.vo2 ? window.cdVo2.next(doc.lab) : null, zones = lab && window.cdZones && window.cdZones.inUse() && window.cdZones.inUse().id === doc.lab;
     window.cdConfirmDelete({
       title: fit || lab || doc.wait ? 'Delete this report?' : 'Delete this scan?',
       html: '“<span class="text-body" translate="no">' + esc(doc.name) + '</span>' + (fit ? '” and the bike fit read from it will be deleted.' : lab ? '” and the test read from it will be deleted.' + (zones ? ' Your zones will come from your FTP again.' : '') : doc.wait ? '” will be deleted from Scans & documents.' : '” and the values read from it will be deleted.') + (est === null ? '' : ' <span>Your estimate, ' + est + ', takes its place.</span>'),

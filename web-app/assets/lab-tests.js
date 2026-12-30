@@ -224,7 +224,7 @@
           : u.heart ? 'You can set your heart rate zones from this test: Z2 ends at LT1 and Z4 at LT2.' : 'You can set your power zones from this test: Z2 ends at LT1 and Z4 at LT2.')]) + '</p>' +
         '<p class="col-start-1 row-start-1" data-if="lactate">' + say([both ? 'Your zones come from this test.' : u.heart ? 'Your heart rate zones come from this test.' : 'Your power zones come from this test, up to Z4.',
           !fits && 'Z2 ends at LT1 and Z4 at LT2.', both ? 'For power, Z5 and up still come from your FTP.' : u.heart ? 'Your power zones still come from your FTP.' : 'Your heart rate zones still come from your threshold heart rate.']) + '</p>' +
-        '<p class="col-start-1 row-start-1" data-if="other">' + (Z.inUse() && Z.inUse() !== t ? '<span>Your zones come from your lactate test of ' + L.date(Z.inUse().date) + '.</span>' : '') + '</p></div>' +
+        '<p class="col-start-1 row-start-1" data-if="other">' + (Z.inUse() && Z.inUse() !== t ? (Z.inUse().kind === 'vo2' ? '<span>Your zones come from your VO2 max test of ' : '<span>Your zones come from your lactate test of ') + L.date(Z.inUse().date) + '.</span>' : '') + '</p></div>' +
         '<button class="btn btn-md btn-secondary" type="button" data-zones-use="' + (fits ? 'Use these zones' : 'Use LT1 and LT2') + '"></button></div>';
     }
     return '<div class="' + PANEL + '" data-panel data-lab-zones><div class="flex items-center justify-between gap-2"><h2 class="' + CAPS + '">Training zones from this test</h2>' +
@@ -269,7 +269,7 @@
   }
 
   // ---------- VO2 max ----------
-  // A COACH HAS TO CHECK the sentences. The tests never set the training zones: VT1 and VT2 are close to LT1 and LT2, not the same
+  // A COACH HAS TO CHECK the sentences. The rider can train by VT1 and VT2 (zones.js), chosen in Profile or Power, not here
   function vo2(t) {
     var p = rank(t), l = L.liters(t), moved = L.change(t, 'vo2max'), kg = has(t.maxWatts) ? L.perKg(t, t.maxWatts) : null, bike = L.latest('lactate');
     var line = [has(moved) ? (moved ? '<p><b class="font-caption-default-semibold text-body">' + (moved > 0 ? '+' : '−') + Math.abs(moved) + '</b> since ' : '<p>The same as on ') + L.date(L.previous(t).date) + '</p>' : '', l ? '<p>' + l.toFixed(1) + ' L/min</p>' : ''].join('');

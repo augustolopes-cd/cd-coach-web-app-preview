@@ -152,12 +152,13 @@
       <section class="flex flex-col gap-6 pt-4" aria-labelledby="zones-title">
         <div class="section-head">
           <h2 class="font-title-4-mobile lg:font-title-4" id="zones-title">Your zones</h2>
-          <!-- Only with a lactate test (zones.js): the zones come from the FTP or from the test -->
+          <!-- Only with a lactate test or a VO2 max test (zones.js): the zones come from the FTP or from one of them -->
           <div class="section-by" role="group" aria-label="Where your zones come from" data-zones-from hidden>
             <span aria-hidden="true">Based on</span>
             <div class="line-tabs">
               <button class="line-tab" type="button" data-from="ftp" aria-pressed="true">FTP</button>
               <button class="line-tab" type="button" data-from="lactate" aria-pressed="false">Lactate test</button>
+              <button class="line-tab" type="button" data-from="vo2" aria-pressed="false" hidden>VO2 max test</button>
             </div>
           </div>
         </div>
@@ -265,6 +266,7 @@
 <script src="assets/delete.js"></script>
 <script src="assets/lab-data.js"></script>
 <script src="assets/zones.js"></script>
+<script src="assets/vo2.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/power-profile.js"></script>
 </body>

@@ -182,7 +182,11 @@
       "old": "It is {{count}} months old: time to test again.",
       "nowTestHeart": "Your heart rate zones now come from your lactate test.",
       "nowTestPower": "Your power zones now come from your lactate test.",
-      "newer": "You have a newer one, of {{date}}."
+      "newer": "You have a newer one, of {{date}}.",
+      "testVo2": "Based on your VO2 max test of {{date}}",
+      "nowVo2": "Your zones now come from your VO2 max test.",
+      "nowVo2Heart": "Your heart rate zones now come from your VO2 max test.",
+      "nowVo2Power": "Your power zones now come from your VO2 max test."
     },
     "body": {
       "inbodyScore": "InBody score",
@@ -572,7 +576,9 @@
         "oddVo2Stage": "A stage has a higher value than the VO2 max.",
         "oddVtOrder": "VT1 is usually below VT2.",
         "oddVt2": "VT2 is above the last stage."
-      }
+      },
+      "zonesOtherVo2": "Your zones come from your VO2 max test of {{date}}.",
+      "zonesRuleVt": "Z2 ends at VT1 and Z4 at VT2."
     },
     "vo2": {
       "add": "Add VO2 max",
@@ -1121,7 +1127,10 @@
       "hoursRow": "Hours you train per week",
       "targetRow": "Weekly training target",
       "hoursSaved": "From January your plan builds up to 12 h. The extra time goes to Sunday’s long ride and two zone 2 rides midweek.",
-      "hoursUnchanged": "Your plan stays at 10 h a week. Ask me any time if you change your mind."
+      "hoursUnchanged": "Your plan stays at 10 h a week. Ask me any time if you change your mind.",
+      "zonesAskTextVo2": "Your VO2 max test is from {{date}}, so your FTP is newer.",
+      "ftpSavedVo2": "Your FTP is now 258 w. Your zones didn’t change: they come from your VO2 max test.",
+      "zonesAskKeptVo2": "Your zones still come from your VO2 max test."
     },
     "mem": {
       "m1": "Doesn’t like indoor sessions longer than 90 minutes.",
@@ -1528,6 +1537,10 @@
     "askRouvy": "Planned rides will stop being sent to Rouvy.",
     "askWithings": "Readings already synced stay in your Passport.",
     "askMyWhooshInfo": "Your race results will stop arriving.",
-    "askDisconnect": "Disconnect {{name}}?"
+    "askDisconnect": "Disconnect {{name}}?",
+    "zones": "Training zones",
+    "zonesFrom": "FTP and threshold heart rate",
+    "zonesShare": "Each zone is a share of your FTP or of your threshold heart rate.",
+    "seeTest": "See test"
   }
 }

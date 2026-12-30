@@ -182,7 +182,11 @@
       "old": "Tem {{count}} meses: está na altura de o repetir.",
       "nowTestHeart": "As tuas zonas de frequência cardíaca vêm agora do teu teste de lactato.",
       "nowTestPower": "As tuas zonas de potência vêm agora do teu teste de lactato.",
-      "newer": "Tens um mais recente, de {{date}}."
+      "newer": "Tens um mais recente, de {{date}}.",
+      "testVo2": "Com base no teste de VO2 máx de {{date}}",
+      "nowVo2": "As tuas zonas vêm agora do teu teste de VO2 máx.",
+      "nowVo2Heart": "As tuas zonas de frequência cardíaca vêm agora do teu teste de VO2 máx.",
+      "nowVo2Power": "As tuas zonas de potência vêm agora do teu teste de VO2 máx."
     },
     "body": {
       "inbodyScore": "Pontuação InBody",
@@ -572,7 +576,9 @@
         "oddVo2Stage": "Há um patamar com um valor mais alto do que o VO2 máx.",
         "oddVtOrder": "O VT1 costuma ficar abaixo do VT2.",
         "oddVt2": "O VT2 está acima do último patamar."
-      }
+      },
+      "zonesOtherVo2": "As tuas zonas vêm do teu teste de VO2 máx de {{date}}.",
+      "zonesRuleVt": "A Z2 acaba no VT1 e a Z4 no VT2."
     },
     "vo2": {
       "add": "Adicionar VO2 máx",
@@ -1121,7 +1127,10 @@
       "hoursRow": "Horas de treino por semana",
       "targetRow": "Objetivo de treino semanal",
       "hoursSaved": "A partir de janeiro, o teu plano sobe até às 12 h. O tempo extra vai para o treino longo de domingo e para dois treinos de zona 2 a meio da semana.",
-      "hoursUnchanged": "O teu plano fica nas 10 h por semana. Pergunta-me quando quiseres se mudares de ideias."
+      "hoursUnchanged": "O teu plano fica nas 10 h por semana. Pergunta-me quando quiseres se mudares de ideias.",
+      "zonesAskTextVo2": "O teu teste de VO2 máx é de {{date}}, por isso o teu FTP é mais recente.",
+      "ftpSavedVo2": "O teu FTP é agora 258 w. As tuas zonas não mudaram: vêm do teu teste de VO2 máx.",
+      "zonesAskKeptVo2": "As tuas zonas continuam a vir do teu teste de VO2 máx."
     },
     "mem": {
       "m1": "Não gosta de treinos em casa com mais de 90 minutos.",
@@ -1528,6 +1537,10 @@
     "askRouvy": "Os treinos planeados deixam de ser enviados para o Rouvy.",
     "askWithings": "As leituras já sincronizadas ficam no teu Passaporte.",
     "askMyWhooshInfo": "Os teus resultados de corrida deixam de chegar.",
-    "askDisconnect": "Desligar {{name}}?"
+    "askDisconnect": "Desligar {{name}}?",
+    "zones": "Zonas de treino",
+    "zonesFrom": "FTP e frequência cardíaca de limiar",
+    "zonesShare": "Cada zona é uma percentagem do teu FTP ou da tua frequência cardíaca de limiar.",
+    "seeTest": "Ver teste"
   }
 }

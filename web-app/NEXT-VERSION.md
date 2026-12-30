@@ -27,6 +27,12 @@ then this file starts empty again.
   The content is in the middle of the page, 768px wide, as in Your memories.
 - Personal details: Change photo and Delete are buttons beside the photo. On You and Power they stay in the photo's menu.
 - Each card has one Edit, which opens a form (a sheet on phones). W/kg and the zones are worked out from the numbers.
+- Training settings > Training zones: a card of its own. With a lactate test or a VO2 max test that gives zones, the rider chooses what the zones are
+  based on: FTP and threshold heart rate, or one of the tests, each with its date, its two thresholds and a link to it. With no such test, only the
+  zones are there. It is the same choice as in Power and in a lactate test's page: changing it in one place changes it in all.
+- Zones can now come from a VO2 max test too, when it has VT1 and VT2: Z2 ends at VT1 and Z4 at VT2, the same rule as LT1 and LT2. Power > Your zones
+  has it in Based on, and the texts in a lactate test's page, Scans & documents and Coach say which test is in use. VT1 and VT2 are close to LT1 and
+  LT2, not the same: a coach has to check the rule before the app uses it.
 - Training settings: the week is shown as a bar a day. Let CD Coach build my plan is a switch on the page, beside the goal.
 - Apps: the connected ones come first, then the ones to connect. Disconnecting asks first and says what stops.
 - Notifications: a column for Email and one for Push. The app doesn't say the channel of Weekly summary, Morning report and CD Coach updates: here it

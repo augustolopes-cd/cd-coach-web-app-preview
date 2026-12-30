@@ -213,7 +213,7 @@
         '<span class="' + (hrList ? 'w-[100px]' : 'w-[86px]') + ' flex-none text-right font-text-default-semibold sm:w-24 max-xs:col-start-4 max-xs:row-[1/3] max-xs:w-auto">' + z[3] + '</span></li>';
     }).join('');
   }
-  // The limits, and where they come from (the FTP or a lactate test), are in zones.js. With a test that has LT1 and LT2, the
+  // The limits, and where they come from (the FTP, a lactate test or a VO2 max test), are in zones.js. With a test that gives zones, the
   // rider chooses here too: "Based on", beside the title
   var Z = window.cdZones, NAMES = ['Active recovery', 'Endurance', 'Tempo', 'Threshold', 'VO2 max', 'Anaerobic', 'Neuromuscular'];
   var COLORS = ['--color-zone-gray', '--color-zone-blue', '--color-zone-emerald', '--color-zone-amber', '--color-zone-orange', '--color-zone-red', '--color-chart-power'];
@@ -227,28 +227,34 @@
   // choosing never moves the page
   function twoLines() {
     document.querySelectorAll('[data-zones-text]').forEach(function (el) {
-      var box = document.createElement('div'), test = el.cloneNode();
-      box.className = 'grid'; el.replaceWith(box); box.append(el, test);
-      [el, test].forEach(function (p) { p.classList.add('col-start-1', 'row-start-1'); });
-      lines.push({ key: el.dataset.zonesText, ftp: el, lactate: test });
+      var box = document.createElement('div'), l = { key: el.dataset.zonesText, ftp: el, lactate: el.cloneNode(), vo2: el.cloneNode() };
+      box.className = 'grid'; el.replaceWith(box); box.append(l.ftp, l.lactate, l.vo2);
+      [l.ftp, l.lactate, l.vo2].forEach(function (p) { p.classList.add('col-start-1', 'row-start-1'); });
+      lines.push(l);
     });
   }
   function renderZones() {
     zoneList('power-zones', Z.power(), ' w');
     zoneList('hr-zones', Z.heart(), ' bpm');
     if (!fromEl) return;
-    if (!lines.length && Z.test()) twoLines(); // the first test can come later (an upload)
-    var from = Z.source(), t = Z.test(), has = t && window.cdLab.usable(t);
-    fromEl.hidden = !t;
-    fromEl.querySelectorAll('[data-from]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.from === from)); });
+    var from = Z.source(), kinds = ['lactate', 'vo2'], any = Z.test('lactate') || Z.test('vo2');
+    if (!lines.length && any) twoLines(); // the first test can come later (an upload)
+    fromEl.hidden = !any;
+    fromEl.querySelectorAll('[data-from]').forEach(function (b) {
+      b.hidden = b.dataset.from !== 'ftp' && !Z.test(b.dataset.from);
+      b.setAttribute('aria-pressed', String(b.dataset.from === from));
+    });
     lines.forEach(function (l) {
-      l.lactate.hidden = !has || !has[l.key]; // a test with heart rate alone leaves the power zones, and their line, as they are
-      var on = Z.from(l.key) === 'lactate';
-      l.ftp.classList.toggle('invisible', on); l.lactate.classList.toggle('invisible', !on);
-      if (l.lactate.hidden) return;
-      var due = window.cdLab.due(t), newer = window.cdLab.offered();
-      l.lactate.innerHTML = '<span>Based on your lactate test of ' + window.cdLab.date(t.date) + '</span>' + (due && due.over ? '. <span>It is ' + due.months + ' months old: time to test again.</span>'
-        : newer && newer !== t ? '. <span>You have a newer one, of ' + window.cdLab.date(newer.date) + '.</span>' : '');
+      l.ftp.classList.toggle('invisible', Z.from(l.key) !== 'ftp');
+      kinds.forEach(function (kind) {
+        var t = Z.test(kind), has = t && window.cdLab.usable(t), el = l[kind];
+        el.hidden = !has || !has[l.key]; // a test with heart rate alone leaves the power zones, and their line, as they are
+        el.classList.toggle('invisible', Z.from(l.key) !== kind);
+        if (el.hidden) return;
+        var due = window.cdLab.due(t), newer = window.cdLab.offered(kind);
+        el.innerHTML = '<span>' + (kind === 'vo2' ? 'Based on your VO2 max test of ' : 'Based on your lactate test of ') + window.cdLab.date(t.date) + '</span>' + (due && due.over ? '. <span>It is ' + due.months + ' months old: time to test again.</span>'
+          : newer && newer !== t ? '. <span>You have a newer one, of ' + window.cdLab.date(newer.date) + '.</span>' : '');
+      });
     });
   }
   renderZones();

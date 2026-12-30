@@ -101,8 +101,7 @@
       var wkg = S.weight ? number(S.ftp / S.weight, 1) : null, total = S.week.reduce(function (a, b) { return a + b; }, 0), max = Math.max.apply(null, S.week.concat(60));
       return card('Training details', edit('training', 'Edit training settings'), facts([
           ['FTP', V(S.ftp, 'w')], ['W/kg', V(wkg)], ['Critical power', V(S.cp, 'w')], ['W\'', V(S.w && number(S.w, S.w % 1 ? 1 : 0), 'kJ')],
-          ['Cycling max HR', V(S.maxhr, 'bpm')], ['Cycling LTHR', V(S.lthr, 'bpm')], ['Resting HR', V(S.rest, 'bpm')]], 'is-numbers') +
-          '<div class="hdivider" role="presentation"></div><div class="pf-zones">' + zones('Power zones', 'Coggan 7-zone', power(), 'w') + zones('HR zones', 'Coggan 5-zone', heart(), 'bpm') + '</div>') +
+          ['Cycling max HR', V(S.maxhr, 'bpm')], ['Cycling LTHR', V(S.lthr, 'bpm')], ['Resting HR', V(S.rest, 'bpm')]], 'is-numbers')) + zonesCard() +
         card('Week availability', edit('week', 'Edit availability'), '<ul class="pf-week">' + S.week.map(function (m, i) {
           return '<li' + (m ? '' : ' class="is-off"') + '><span class="font-label text-body-muted"><span class="sr-only">' + DAYS[i] + '</span><span aria-hidden="true">' + DAYS[i].slice(0, 3) + '</span></span>' +
             '<span class="pf-bar" aria-hidden="true"><i style="height:' + Math.round(m / max * 100) + '%"></i></span>' + (m ? '<span class="font-text-default-semibold tabular-nums" translate="no">' + dur(m) + '</span>' : '<span class="font-text-default text-body-muted"><span class="sr-only">Rest</span><span aria-hidden="true">–</span></span>') + '</li>';
@@ -159,14 +158,35 @@
     }
   };
 
-  // Zones: the ones in use (zones.js: the FTP's or the lactate test's), or from the numbers changed here
-  var FIRST = DATA[WHO] || DATA.augusto;
-  function split(whole, ends, shares) { return shares.map(function (s, i) { return { from: i ? Math.round(whole * ends[i - 1]) + 1 : 0, to: i < ends.length ? Math.round(whole * ends[i]) : null, share: s }; }); }
-  function power() { return S.ftp === FIRST.ftp && window.cdZones ? window.cdZones.power() : split(S.ftp, [.55, .75, .9, 1.05, 1.2, 1.5], ['< 55%', '56–75%', '76–90%', '91–105%', '106–120%', '121–150%', '> 150%']); }
-  function heart() { return !S.lthr ? null : S.lthr === FIRST.lthr && window.cdZones ? window.cdZones.heart() : split(S.lthr, [.81, .89, .94, 1], ['< 81%', '81–89%', '90–94%', '95–100%', '> 100%']); }
+  // Zones: where they come from is the rider's choice, the same one as in Power and in a lactate test's page (zones.js). With
+  // no test that gives zones there is nothing to choose: only the zones. The FTP and LTHR are the ones changed here
+  var Z = window.cdZones, L = window.cdLab;
+  function sources() { // the latest test of each kind, and the one in use when it is an older one
+    var used = Z.inUse(), out = [];
+    ['lactate', 'vo2'].forEach(function (k) { [L.offered(k), used && used.kind === k ? used : null].forEach(function (t) { if (t && out.indexOf(t) < 0) out.push(t); }); });
+    return out;
+  }
+  function zonesCard() {
+    var tests = sources(), used = Z.inUse(), u = used && L.limits(used), vt = used && used.kind === 'vo2';
+    var opt = function (id, name, text, note, href) {
+      return '<div class="pf-from"><label><input class="radio" type="radio" name="pf-from" value="' + id + '"' + ((used ? used.id : 'ftp') === id ? ' checked' : '') + '><span class="flex min-w-0 flex-col gap-1"><span class="font-text-default-semibold" id="pf-from-' + id + '">' + name + '</span><span class="font-text-small text-body-muted">' + text + '</span>' + (note ? small(note).replace(/^<p/, '<span').replace(/p>$/, 'span>') : '') + '</span></label>' +
+        (href ? '<a class="btn btn-md btn-ghost" href="' + href + '" id="pf-see-' + id + '" aria-labelledby="pf-see-' + id + ' pf-from-' + id + '">See test</a>' : '') + '</div>';
+    };
+    var choice = !tests.length ? '' : '<fieldset class="pf-froms"><legend class="font-label text-body-muted">Based on</legend>' +
+      opt('ftp', 'FTP and threshold heart rate', '<span translate="no">' + S.ftp + ' w' + (S.lthr ? ' · ' + S.lthr + ' bpm' : '') + '</span>') +
+      tests.map(function (t) {
+        var x = L.limits(t), a = L.threshold(t, 'lt1'), b = L.threshold(t, 'lt2'), n = t.kind === 'vo2' ? 'VT' : 'LT', due = L.due(t), val = function (l) { return x.power ? l.at + ' w' : l.hr + ' bpm'; };
+        return opt(t.id, t.kind === 'vo2' ? 'VO2 max test' : 'Lactate test', '<span>' + L.date(t.date) + '</span><span translate="no"> · ' + (n + '1 ' + val(a)).replace(/ /g, '\u00a0') + ' · ' + (n + '2 ' + val(b)).replace(/ /g, '\u00a0') + '</span>',
+          due && due.over ? 'It is ' + due.months + ' months old: time to test again.' : '', location.pathname.indexOf('profile.html') < 0 ? '#lab-test/' + t.id : 'lab-test.html?test=' + t.id);
+      }).join('') + '</fieldset>';
+    var say = !u ? ['Each zone is a share of your FTP or of your threshold heart rate.'] : [vt ? 'Z2 ends at VT1 and Z4 at VT2.' : 'Z2 ends at LT1 and Z4 at LT2.',
+      u.power && u.heart ? 'For power, Z5 and up still come from your FTP.' : u.heart ? 'Your power zones still come from your FTP.' : 'Your heart rate zones still come from your threshold heart rate.'];
+    return card('Training zones', '', choice + small(say.map(function (x) { return '<span>' + x + '</span>'; }).join(' ')) + (choice ? '<div class="hdivider" role="presentation"></div>' : '') +
+      '<div class="pf-zones">' + zones('Power zones', u && u.power ? '' : 'Coggan 7-zone', Z.power(S.ftp), 'w') + zones('HR zones', u && u.heart ? '' : 'Coggan 5-zone', (u && u.heart) || S.lthr ? Z.heart(S.lthr) : null, 'bpm') + '</div>');
+  }
   var COLORS = ['--color-zone-gray', '--color-zone-blue', '--color-zone-emerald', '--color-zone-amber', '--color-zone-orange', '--color-zone-red', '--color-chart-power'];
   function zones(title, model, rows, unit) {
-    return '<div class="flex min-w-0 flex-col gap-2"><h3 class="flex flex-wrap items-baseline gap-x-2 font-text-default-semibold"><span>' + title + '</span> <span class="font-text-small text-body-muted">' + model + '</span></h3>' +
+    return '<div class="flex min-w-0 flex-col gap-2"><h3 class="flex flex-wrap items-baseline gap-x-2 font-text-default-semibold"><span>' + title + '</span>' + (model ? ' <span class="font-text-small text-body-muted">' + model + '</span>' : '') + '</h3>' +
       (rows ? '<ul class="pf-zone-rows">' + rows.map(function (z, i) {
         return '<li><i style="background:var(' + COLORS[i] + ')"></i><span class="font-text-small-semibold text-body-muted" translate="no">Z' + (i + 1) + '</span><span class="font-text-small text-body-muted" translate="no">' + z.share.replace('<', '&lt;') + '</span><span class="font-text-small-semibold tabular-nums" translate="no">' + z.from + (z.to === null ? '+' : '–' + z.to) + ' ' + unit + '</span></li>';
       }).join('') + '</ul>' : small('Set LTHR above to see absolute bpm.')) + '</div>';
@@ -353,6 +373,16 @@
       keep();
     } else if (b) { var a = b.dataset.pf.split(':'); ACT[a[0]](b, a[1]); }
   });
+  // Where the zones come from. The choice can also change elsewhere (Power, the test's page), and so can the tests
+  box.addEventListener('change', function (e) { if (e.target.name === 'pf-from') Z.use(e.target.value); });
+  ['cd-zones', 'cd-lab', 'cd-deleted'].forEach(function (n) {
+    document.addEventListener(n, function () {
+      if (current !== 'training') return;
+      var had = document.activeElement && document.activeElement.name === 'pf-from';
+      draw();
+      if (had) { var r = body.querySelector('[name="pf-from"]:checked'); if (r) r.focus({ preventScroll: true }); }
+    });
+  });
   // The code: RIDE4 adds four weeks, any other isn't known (prototype)
   box.addEventListener('input', function (e) { if (e.target.id === 'pf-code') { e.target.form.querySelector('button').disabled = !e.target.value.trim(); e.target.classList.remove('is-error'); box.querySelector('#pf-code-out').textContent = ''; } });
   box.addEventListener('submit', function (e) {
@@ -400,6 +430,7 @@
       }).join('') + '</ul></nav><div class="pf-dialog-main"><h3 class="font-title-3-mobile lg:font-title-3" tabindex="-1" data-pf-title></h3></div></div>';
     document.body.appendChild(modal);
     modal.querySelector('nav').addEventListener('click', function (e) { var b = e.target.closest('[data-section]'); if (b && b.dataset.section !== current) pick(b.dataset.section); });
+    modal.addEventListener('click', function (e) { if (e.target.closest('a[href^="#"]')) window.cdCloseDialog(modal); }); // a link to a test: the page under it
     modal.addEventListener('close', function () { clearTimeout(busy); window.cdBusy(box, false, { now: true }); view.appendChild(box); });
   }
   function pick(key) {

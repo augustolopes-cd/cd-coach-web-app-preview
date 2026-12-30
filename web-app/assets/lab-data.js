@@ -252,8 +252,8 @@
     return { power: watts ? (same ? pw : cuts(a.at, b.at, 0.80, 0.91)) : null, heart: beats ? (same ? pb : cuts(a.hr, b.hr, 0.88, 0.93)) : null, printed: same };
   }
   // The rider can train by the latest one that gives zones, or stay with the one they already chose (zones.js)
-  function offered() { return tests('lactate').filter(limits)[0] || null; }
-  function usable(t) { return t === offered() || (window.cdZones && window.cdZones.inUse() === t) ? limits(t) : null; }
+  function offered(kind) { return tests(kind).filter(limits)[0] || null; } // kind: lactate or vo2 (VT1 and VT2, by the same rule)
+  function usable(t) { return t === offered(t.kind) || (window.cdZones && window.cdZones.inUse() === t) ? limits(t) : null; }
   var NAMES = ['Recovery', 'Endurance', 'Tempo', 'Threshold', 'VO2 max'];
   // The rows of the test's table: the report's zones as they come; with none in it, ours, when they can be worked out
   function zoneRows(t) {
