@@ -414,7 +414,7 @@
     if (s) a.insertAdjacentHTML('afterbegin', CD_ICON(s[2], 'side-tab-icon'));
   });
 
-  // ---------- Profile in a modal (Admin tools > Experiments, off by default) ----------
+  // ---------- Profile in a modal (Admin tools > Experiments, on by default) ----------
   // From 1024px, in the artifact: the sections in a list on the left, the same content on the right, over the page the rider
   // is on. The address stays that page's. The content is the page's own, moved here while the modal is open.
   var wide = window.matchMedia('(min-width: 1024px)');

@@ -578,7 +578,8 @@
   // Notifications (Admin tools, off by default): the bell in the header and its list
   try { document.documentElement.dataset.notifications = localStorage.getItem('cd-notifications') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.notifications = 'off'; }
   try { document.documentElement.dataset.chatGroups = localStorage.getItem('cd-chat-groups-on') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.chatGroups = 'off'; } // Admin tools > Chat groups
-  try { if (window.__cdRouter && localStorage.getItem('cd-profile-modal') === 'on') document.documentElement.dataset.profileModal = 'on'; } catch (e) {} // Admin tools > Profile in a modal
+  if (window.__cdRouter) document.documentElement.dataset.profileModal = 'on'; // Admin tools > Profile in a modal: on until it is turned off
+  try { if (window.__cdRouter && localStorage.getItem('cd-profile-modal') === 'off') document.documentElement.dataset.profileModal = 'off'; } catch (e) {}
   try { if (localStorage.getItem('cd-chat-font') === 'serif') document.documentElement.dataset.chatFont = 'serif'; } catch (e) {} // Admin tools > Serif chat text
   function applyBorder() {
     var shown = document.documentElement.dataset.avatarBorders === 'on' ? border : 'squircle';
@@ -1715,7 +1716,7 @@
     var GROUPS = {}, DEEP = {}; // DEEP: a third level, inside a list (WIP features > What's new, Get started: their windows; Onboarding: its steps)
     // What is in the prototype only, in three lists, each for one question. Something new goes in one of them, and leaves it once decided:
     // it becomes part of the app, or is deleted.
-    // Experiments: does it stay or not? Only switches, off by default
+    // Experiments: does it stay or not? Only switches, off by default (Profile in a modal is on)
     var EXPERIMENTS = { group: 'experiments', label: 'Experiments', items: [
       { feature: 'side-nav', label: 'Side navigation', wide: true }
     ].concat(window.__cdRouter ? [{ feature: 'profile-modal', label: 'Profile in a modal', wide: true }] : [], [ // it opens over the page you are on: only where every page is in one
