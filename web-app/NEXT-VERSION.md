@@ -16,6 +16,7 @@ then this file starts empty again.
 **Profile (new page)**
 - Profile, in the account menu, opens a page of its own (it went to Overview before). The content is the app's Profile, in our design, with a sidebar
   like the Passport's (tabs on phones): Personal details, Training settings, Apps, Notifications, Subscription and Account.
+  The content is in the middle of the page, 768px wide, as in Your memories.
 - Each card has one Edit, which opens a form (a sheet on phones). W/kg and the zones are worked out from the numbers.
 - Training settings: the week is shown as a bar a day. Let CD Coach build my plan is a switch on the page, beside the goal.
 - Apps: the connected ones come first, then the ones to connect. Disconnecting asks first and says what stops.

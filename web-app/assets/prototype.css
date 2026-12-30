@@ -2886,7 +2886,8 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 :root:not([data-area="profile"]) .profile-side, :root[data-area="profile"] [data-sidebar] .app-only { display: none !important; }
 .pf-who { display: flex; align-items: center; gap: --spacing(4); }
 .pf-body { display: flex; flex-direction: column; gap: --spacing(6); }
-.pf-who, .pf-body { width: 100%; max-width: 880px; }
+/* In the middle of the page, as wide as a chat and Your memories */
+.pf-who, .pf-body { width: 100%; max-width: 768px; margin-inline: auto; }
 .pf-card { display: flex; flex-direction: column; gap: --spacing(4); padding: --spacing(4); @media (width >= 640px) { padding: --spacing(6); } }
 .pf-head { display: flex; align-items: center; justify-content: space-between; gap: --spacing(4); min-height: 36px; > h2 { min-width: 0; } > :last-child:not(h2) { flex: none; } }
 /* A name over its value: two columns on phones, three from 640px */
