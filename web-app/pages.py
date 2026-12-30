@@ -76,8 +76,8 @@ HEAD = '''<!doctype html>
       : (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.dataset.theme = theme;
     try { if (localStorage.getItem('cd-nav') === 'side') document.documentElement.dataset.nav = 'side'; } catch (e) {} // Side navigation (Admin tools)
-    // From another tab: the page waits hidden until its loader is there (openPage in app.js)
-    try { var tab = '%s', was = sessionStorage.getItem('cd-tab') || ''; if (tab && (tab.split('/')[0] !== was.split('/')[0] || (tab.split('/')[1] && tab !== was))) document.documentElement.dataset.opening = ''; } catch (e) {}
+    // From another page: this one waits hidden until its loader is there (openPage in app.js)
+    try { if (/^(app|overview|calendar|events|coach)$/.test(document.documentElement.dataset.app) && sessionStorage.getItem('cd-page') !== location.pathname + location.search) document.documentElement.dataset.opening = ''; } catch (e) {}
   })();
 </script>
 <link rel="stylesheet" href="assets/tw.css">
@@ -157,7 +157,7 @@ def pages():
         assert len(names) == len(START) + len(scripts), page
         out += '\n' + ''.join('<script src="assets/%s.js"></script>\n' % s for s in names) + '</body>\n</html>\n'
         with open(os.path.join(ROOT, page), 'w', encoding='utf-8') as f:
-            f.write(HEAD % ('app" data-area="profile' if app == 'profile' else app, title, links, app + '/' + (view if view == current else '') if app in ('app', 'overview', 'calendar', 'events', 'coach') else '') + out)
+            f.write(HEAD % ('app" data-area="profile' if app == 'profile' else app, title, links) + out)
     print('wrote %d pages from artifact.html' % len(PAGES))
 
 

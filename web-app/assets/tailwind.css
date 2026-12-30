@@ -220,7 +220,7 @@ a[data-card]:active .icon-btn[aria-hidden="true"] { background-color: color-mix(
  * (data-busy="hide", laid out so nothing moves), the loader sits in the middle of that space (of the part you can see,
  * on a long page), then the content fades in, without moving (data-busy="in"). */
 [data-busy="hide"], [data-busy="hide"] * { visibility: hidden !important; transition: none !important; } /* all of it and at once: parts with their own visibility too */
-:root[data-opening] main > :not(.page-top, [data-busy-keep]), :root[data-opening] main > :not(.page-top, [data-busy-keep]) * { visibility: hidden !important; } /* the first page, while it is drawn (openPage in app.js) */
+:root[data-opening] main > :not(.page-top, [data-busy-keep]), :root[data-opening] main > :not(.page-top, [data-busy-keep]) *, :root[data-opening] [data-coach-list] * { visibility: hidden !important; } /* the first page, while it is drawn (openPage in app.js) */
 .busy-loader { position: absolute; z-index: 3; translate: -50% -50%; pointer-events: none; animation: load-in var(--duration-base) var(--ease-enter) both; }
 [data-busy="in"] { animation: load-in var(--duration-enter) var(--ease-enter) both; }
 /* A page: in the middle of the content area (pageSpot in app.js), and it stays there if the page scrolls */

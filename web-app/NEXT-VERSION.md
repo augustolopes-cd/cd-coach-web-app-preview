@@ -8,8 +8,11 @@ then this file starts empty again.
 **Loading**
 - Opening a main tab (Overview, Calendar, Passport, Events, Coach), or the app, shows the loader for a moment: 600ms, then the page fades in. What stays:
   the header, the tab bar, the sidebar, the page's title, Events' row on phones and Coach's message field.
-- The tabs inside a main tab do the same: the Passport's sidebar, Coach's New chat, Your memories and chats, All and Favourites in Events. Pages that
-  aren't tabs (a metric's details, a bike fit, a lab test, a race) open at once, and so do Map and List in Events on phones.
+- The pages inside a main tab do the same: the Passport's and their details (a metric, a bike fit, a lab test), Coach's New chat, Your memories and
+  chats, All and Favourites in Events. So do the Profile's sections, and going back to any of these pages. A race opens at once, because the map folds
+  up to it, and so do Map and List in Events on phones.
+- Coach's chat list has a loader of its own, small, in the middle of its space in the sidebar, when Coach opens. New chat and Your memories stay. On
+  phones the list is in the drawer, and is ready when that opens.
 - A page's loader is always in the middle of the content area, on desktop, tablets and phones, whatever the page has in it. Before, it was in the middle
   of the parts that were loading. Design System > Loading.
 - After any loader, the content only fades in. Before, it also rose 8px. The same in the workout window.
@@ -36,7 +39,7 @@ then this file starts empty again.
   with the switch off, on phones and on tablets, nothing changes.
 
 **For the developer's notes**
-- The 600ms on the tabs are the prototype's (`openPage` in `app.js`, `OPEN_MS`): in the app, the loader stays while the data arrives. The place of
+- The 600ms on the pages are the prototype's (`openPage` in `app.js`, `OPEN_MS`): in the app, the loader stays while the data arrives. The place of
   the loader is `pageSpot`. The loader's design is still a work in progress (Design System > Loading).
 - Profile (`assets/profile.js`): the personal details, critical power, W', dates, connected apps and answers are examples. A change is kept for the browser tab and
   doesn't reach the other pages (the FTP in the header, Power). The code RIDE4 adds four weeks. Payments, connecting an app, passwords, emails and

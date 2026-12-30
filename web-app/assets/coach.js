@@ -450,11 +450,7 @@
       return coachTurn((chat.ride && !i ? rideCard() : '') + msgHTML(m.msg), m.at) + (i === chat.msgs.length - 1 ? suggestHTML(m.msg.suggest) : '');
     }).join('');
     requestAnimationFrame(function () { window.scrollTo(0, chat ? document.scrollingElement.scrollHeight : 0); });
-    if (!listLoaded) { listLoaded = true; window.cdSimBusy && [document.querySelector('[data-coach-list]'), document.querySelector('[data-coach-drawer-list]')].forEach(function (l) { window.cdSimBusy(l, { mode: 'card' }, 900); }); }
   }
-  // Admin tools > Simulate loading: the chat list loads once, when the page opens. The chats, Your memories and a new chat
-  // show the page's loader always (openPage in app.js).
-  var listLoaded = false;
   window.__coachRender = render;
 
   // ---------- Sending and the streamed answer ----------
