@@ -15513,13 +15513,12 @@ window.CAMISOLA_MAP = { GEO: { 'Porto': [41.150, -8.611], 'Albufeira': [37.089, 
 <style>
 /* Race results: what the app's own classes don't have. Sizes in the app's 4px steps */
 [data-option="Atual"] :is(.rr-nav, .rr-new), html:not([data-option="Atual"]) .rr-old { display: none; }
-.rr-now { display: flex; gap: 16px; font-variant-numeric: tabular-nums; }
-.rr-now > div { display: flex; flex-direction: column-reverse; gap: 2px; }
-.rr-now > div + div { padding-left: 16px; border-left: 1px solid var(--color-line-strong); }
-.rr-now dt { font: 500 13px/20px var(--font-sans); color: var(--color-body-muted); }
-.rr-now dd { font: 600 24px/32px var(--font-sans); color: var(--color-body); white-space: nowrap; }
-.rr-now small, .rr-facts small { font: 600 14px/20px var(--font-sans); color: var(--color-body-subtle); }
+.rr-facts small { font: 600 14px/20px var(--font-sans); color: var(--color-body-subtle); }
 .rr-facts > dl > div { display: flex; flex-direction: column-reverse; }
+
+/* The season and how to see its races, at the end of the title's row. On phones the year alone */
+.rr-season { font-variant-numeric: tabular-nums; }
+@media (width < 640px) { .rr-word { display: none; } }
 
 /* A race's position: the number, and of how many */
 .rr-pos { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--color-body-muted); }
@@ -15532,7 +15531,7 @@ window.CAMISOLA_MAP = { GEO: { 'Porto': [41.150, -8.611], 'Albufeira': [37.089, 
 [data-card] .rr-none { font: 600 16px/28px var(--font-sans); color: var(--color-body); }
 
 /* The list */
-.rr-row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 124px 72px 136px 20px; align-items: center; gap: 16px; padding-block: 12px; border-bottom: 1px solid var(--color-line);
+.rr-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 124px 72px 136px 20px; align-items: center; gap: 16px; padding-block: 12px; border-bottom: 1px solid var(--color-line);
   font: 500 14px/20px var(--font-sans); font-variant-numeric: tabular-nums; color: var(--color-body-muted); }
 .rr-list > li:last-child > .rr-row { border-bottom: 0; }
 .rr-th { padding-block: 4px 8px; font: 600 12px/16px var(--font-sans); color: var(--color-body-subtle); }
@@ -15547,7 +15546,7 @@ a.rr-row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 @media (hover: hover) { a.rr-row:hover .rr-go, a.rr-row:hover .rr-when { color: var(--color-body); } }
 .rr-table { container-type: inline-size; }
 .rr-table > .show-more { margin-bottom: -16px; }
-@container (width < 700px) { .rr-row { grid-template-columns: 96px minmax(0, 1fr) 116px 64px 20px; gap: 12px; } .rr-row > :nth-child(5) { display: none; } }
+@container (width < 700px) { .rr-row { grid-template-columns: 56px minmax(0, 1fr) 116px 64px 20px; gap: 12px; } .rr-row > :nth-child(5) { display: none; } }
 /* On phones: the race and its position, then where and when */
 @container (width < 560px) {
   .rr-th { display: none; }
@@ -15561,12 +15560,6 @@ a.rr-row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
   .rr-pos { flex-direction: row; }
 }
 
-/* The chart: a podium is a full dot, the others empty */
-.rr-chart { position: relative; width: 100%; min-height: 228px; touch-action: pan-y; }
-.rr-chart:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 8px; }
-.rr-dot { fill: var(--color-surface-elevated); stroke: var(--color-chart-primary); }
-.rr-x { transform: none; }
-
 /* A race */
 .rr-dl > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 10px; border-bottom: 1px solid var(--color-line); font: 500 14px/20px var(--font-sans); }
 .rr-dl > div:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -15577,17 +15570,19 @@ a.rr-row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 .rr-more { align-self: center; width: auto; margin-top: 8px; }
 .rr-what i { font-style: normal; }
 @container (width < 320px) { .rr-what i { display: none; } } /* the narrowest phones: the route without its country, so the distance fits */
+@container (width < 560px) { .rr-list > li:first-child > .rr-row { padding-top: 2px; } .rr-list > li:last-child > .rr-row { padding-bottom: 2px; } } /* no column names over it: the card's own padding is enough */
 
 </style>
 <script>
 window.CD_OPTIONS_NAME = "race-results";
-window.CD_OPTIONS = ['A', 'B', 'C'];
+window.CD_OPTIONS = ['B'];
 // Racing in the Passport: the history of the rider's races, for now only from MyWhoosh. Body composition is Body here.
-//   A  a list, in one card with its totals and the period   B  a card a race, by month   C  a chart of every race, and the list
-// The page of a race (#race/<id>) is the same in the three. "Atual" is the app as it is, without the page.
+// B, chosen from three (A, a list in one card, and C, a chart with the list, are in the history): the races of one season, with
+// its totals. As cards, one a race, by month; or as a list, all in one card. The season is the year, in a select.
+// A race opens its page (#race/<id>). "Atual" is the app as it is, without the page.
 // The events, routes, distances and climbing are MyWhoosh's. The rider's results and how many raced are examples.
 (function () {
-  var root = document.documentElement, WHO = window.CD_PROFILE || 'augusto', TODAY = '2026-11-23'; // the example data's today
+  var root = document.documentElement, WHO = window.CD_PROFILE || 'augusto';
   var pt = function () { return window.cdI18n && cdI18n.lang() === 'pt'; };
   var L = function (en, p) { return pt() ? p : en; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -15597,8 +15592,7 @@ window.CD_OPTIONS = ['A', 'B', 'C'];
   var MONTHS = ['January February March April May June July August September October November December'.split(' '), 'Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro'.split(' ')];
   var date = function (iso) { var d = iso.split('-'); return app(+d[2] + ' ' + MON[+d[1] - 1] + ' ' + d[0]); };
   var day = function (iso) { var d = iso.split('-'); return app(+d[2] + ' ' + MON[+d[1] - 1]); };
-  var month = function (iso) { var d = iso.split('-'); return MONTHS[pt() ? 1 : 0][+d[1] - 1] + ' ' + d[0]; };
-  var days = function (a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); };
+  var month = function (iso) { var d = iso.split('-'); return MONTHS[pt() ? 1 : 0][+d[1] - 1]; }; // without the year: the season says it
   var ago = function (iso) { return app(window.cdLab.ago(iso)); };
   var dec = function (v, n) { var s = v.toFixed(n); return pt() ? s.replace('.', ',') : s; };
   var clock = function (s) { var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60, p = function (n) { return (n < 10 ? '0' : '') + n; }; return h ? h + ':' + p(m) + ':' + p(x) : m + ':' + p(x); };
@@ -15638,7 +15632,19 @@ window.CD_OPTIONS = ['A', 'B', 'C'];
     ['2026-03-31', ITT, 'area', 8, 25, 2142, 108, 239, 172, 244, 259, 288],
     ['2026-02-17', CRIT, 'mompox', 19, 44, 1731, 22, 222, 168, 227, 271, 346],
     ['2025-11-06', ROAD, 'corse', 13, 39, 2893, 71, 224, 170, 233, 272, 333],
-    ['2025-10-14', CRIT, 'la', 27, 51, 1531, 38, 216, 169, 221, 266, 342]
+    ['2025-10-28', HILL, 'ascend', 6, 27, 731, 38, 259, 176, null, 274, 322],
+    ['2025-10-14', CRIT, 'la', 27, 51, 1531, 38, 216, 169, 221, 266, 342],
+    ['2025-09-25', ITT, 'area', 11, 23, 2198, 151, 229, 172, 235, 252, 284],
+    ['2025-09-09', ROAD, 'corse', 15, 37, 2931, 92, 221, 169, 230, 269, 331],
+    ['2025-07-08', HILL, 'ascend', 3, 25, 722, 21, 262, 177, null, 278, 325],
+    ['2025-06-12', CRIT, 'thimphu', 21, 42, 1668, 27, 218, 168, 224, 267, 338],
+    ['2025-05-20', ROAD, 'bruges', 24, 45, 2769, 83, 209, 167, 216, 261, 334],
+    ['2025-04-15', HILL, 'ascend', 7, 30, 744, 46, 254, 175, null, 270, 318],
+    ['2025-03-06', CRIT, 'mompox', null, 46, null, null, 211, 171, 219, 262, 335, { status: 'dnf' }],
+    ['2025-02-11', ROAD, 'corse', 19, 40, 2987, 118, 215, 168, 223, 263, 327],
+    ['2024-11-19', CRIT, 'mompox', 31, 48, 1802, 64, 203, 170, 210, 255, 329],
+    ['2024-10-24', ROAD, 'corse', 26, 41, 3064, 171, 206, 169, 214, 256, 321],
+    ['2024-10-08', HILL, 'ascend', 12, 28, 779, 71, 243, 176, null, 261, 309]
   ].map(function (a) {
     var x = a[12] || {}, kg = a[0] > '2026-08' ? 60.4 : 61.2;
     return { id: a[0], date: a[0], name: a[1], route: R[a[2]], pos: a[3], of: a[4], time: a[5], gap: a[6], w: a[7], kg: a[7] / kg, hr: a[8], p20: a[9], p5: a[10], p1: a[11],
@@ -15668,29 +15674,29 @@ window.CD_OPTIONS = ['A', 'B', 'C'];
     return [[list.length, list.length === 1 ? L('Race', 'Corrida') : L('Races', 'Corridas')], [pods, pods === 1 ? L('Podium', 'Pódio') : L('Podiums', 'Pódios')],
       wins ? [wins, wins === 1 ? L('Win', 'Vitória') : L('Wins', 'Vitórias')] : best && [best.pos + '<small>' + L(' of ', ' de ') + best.of + '</small>', L('Best position', 'Melhor posição'), best]].filter(Boolean);
   }
-  function now(list) {
-    return '<dl class="rr-now">' + totals(list).map(function (t) { return '<div><dt>' + t[1] + '</dt><dd>' + t[0] + '</dd></div>'; }).join('') + '</dl>';
+
+  // ---------- The season and the view ----------
+  // The season is the year; the first is the latest with races. The select is there when there is more than one
+  var SEASONS = RACES.map(function (r) { return r.date.slice(0, 4); }).filter(function (y, i, all) { return all.indexOf(y) === i; }), season = SEASONS[0];
+  var inSeason = function () { return RACES.filter(function (r) { return r.date.slice(0, 4) === season; }); };
+  var how = 'cards', HOW = [['cards', 'overview', 'Cards', 'Cartões'], ['list', 'list', 'List', 'Lista']];
+  try { if (localStorage.getItem('cd-racing-view') === 'list') how = 'list'; } catch (e) {}
+  function tools() {
+    return (SEASONS.length > 1 ? '<button class="tab-outline races-pick rr-season" type="button" id="rr-season" aria-label="' + L('Season', 'Época') + ' ' + season + '"><span><span class="rr-word">' + L('Season', 'Época') + ' </span><span data-select-value>' + season + '</span></span>' + CD_ICON('chevron-down', 'text-body-subtle') + '</button>' : '') +
+      '<div class="races-views" role="group" aria-label="' + L('Cards or list', 'Cartões ou lista') + '">' + HOW.map(function (h) {
+        return '<button type="button" data-rr-how="' + h[0] + '" aria-pressed="' + (h[0] === how) + '" aria-label="' + L(h[2], h[3]) + '" title="' + L(h[2], h[3]) + '">' + CD_ICON(h[1]) + '</button>'; }).join('') + '</div>';
+  }
+  function ready() { // the select's list: a popover on desktop, a sheet on phones and tablets (select.js)
+    var btn = view.querySelector('#rr-season'); if (!btn) return;
+    cdSelect(btn, { title: L('Season', 'Época'), options: SEASONS.map(function (y) { return { value: y, label: y }; }), value: season, onPick: function (y) {
+      season = y; open = false; btn.setAttribute('aria-label', L('Season', 'Época') + ' ' + y); body(); } });
   }
 
-  // ---------- The period ----------
-  var range = '1y', RANGES = [['90d', '90 days', '90 dias'], ['1y', '1 year', '1 ano'], ['all', 'All-time', 'Sempre']];
-  var inRange = function () { return RACES.filter(function (r) { return range === 'all' || days(r.date, TODAY) <= (range === '1y' ? 365 : 90); }); };
-  function head(title) {
-    return '<div class="card-head"><div class="card-name"><h2 class="font-label text-body-muted">' + title + '</h2><p>' + L('From MyWhoosh', 'Do MyWhoosh') + '</p></div><div class="line-tabs" role="group" aria-label="' + L('Time period', 'Período') + '">' +
-      RANGES.map(function (o) { return '<button class="line-tab" type="button" data-rr-range="' + o[0] + '" aria-pressed="' + (o[0] === range) + '">' + L(o[1], o[2]) + '</button>'; }).join('') + '<i aria-hidden="true"></i></div></div>';
-  }
-  function mark() { // the piece of the line under the chosen tab
-    view.querySelectorAll('.line-tabs').forEach(function (set) {
-      var on = set.querySelector('[aria-pressed="true"]'), i = set.querySelector('i'), pad = on && parseFloat(getComputedStyle(on).paddingLeft);
-      if (on && on.offsetWidth) { i.style.left = on.offsetLeft + pad + 'px'; i.style.width = on.offsetWidth - 2 * pad + 'px'; }
-    });
-  }
-
-  // ---------- The list (A and C) ----------
+  // ---------- As a list ----------
   var SHOWN = 10, open = false;
   function rows(list) {
     var li = list.map(function (r) {
-      return '<li><a class="rr-row" href="' + LINK(r) + '" aria-label="' + esc(said(r)) + '"><span class="rr-when">' + date(r.date) + '</span>' +
+      return '<li><a class="rr-row" href="' + LINK(r) + '" aria-label="' + esc(said(r)) + '"><span class="rr-when">' + day(r.date) + '</span>' +
         '<span class="rr-what"><b>' + r.name + '</b><span>' + where(r).replace(/, .*/, '<i>$&</i>') + ' · ' + km(r) + '</span></span>' +
         '<span class="rr-place">' + position(r) + '</span><span class="rr-time">' + (has(r.time) ? clock(r.time) : '') + '</span>' +
         '<span class="rr-power">' + r.w + ' w · ' + dec(r.kg, 1) + ' w/kg</span><span class="rr-go" aria-hidden="true">' + CD_ICON('chevron-right') + '</span></a></li>';
@@ -15701,21 +15707,13 @@ window.CD_OPTIONS = ['A', 'B', 'C'];
       (more ? '<button class="show-more" type="button" aria-expanded="' + open + '" data-rr-more><span>' + (open ? L('Show less', 'Mostrar menos') : L('Show ' + more + ' more', 'Mostrar mais ' + more)) + '</span>' + CD_ICON('chevron-down') + '</button>' : '');
   }
 
-  // ---------- A: the list ----------
-  function drawA() {
-    var list = inRange();
-    return '<section class="card relative flex flex-col gap-4 p-4" data-panel>' + head(L('Your races', 'As tuas corridas')) + now(list) + '<div class="rr-table">' + rows(list) + '</div></section>';
-  }
-
-  // ---------- B: a card a race, by month ----------
+  // ---------- As cards, by month ----------
   var CARD = 'card relative flex flex-col gap-3 p-4 text-inherit transition-transform duration-(--duration-base) ease-enter hover:scale-(--scale-hover) active:scale-(--scale-press) active:duration-(--duration-instant) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transform-none motion-reduce:transition-none';
-  function drawB() {
+  function cards(list) {
     var by = [];
-    RACES.forEach(function (r) { var m = r.date.slice(0, 7), g = by[by.length - 1]; if (!g || g.m !== m) by.push(g = { m: m, list: [] }); g.list.push(r); });
+    list.forEach(function (r) { var m = r.date.slice(0, 7), g = by[by.length - 1]; if (!g || g.m !== m) by.push(g = { m: m, list: [] }); g.list.push(r); });
     var shown = open ? by : by.slice(0, 4), left = by.slice(4).reduce(function (n, g) { return n + g.list.length; }, 0);
-    return '<section class="page-facts rr-facts" aria-label="' + L('All your races', 'Todas as tuas corridas') + '"><dl>' + totals(RACES).map(function (t, i) {
-      return '<div><dt class="font-caption-default text-body-muted">' + t[1] + (i ? '' : L(' on MyWhoosh', ' no MyWhoosh')) + '</dt><dd class="font-title-3-mobile">' + t[0] + '</dd></div>'; }).join('') + '</dl></section>' +
-      shown.map(function (g) {
+    return shown.map(function (g) {
         return '<section class="flex flex-col gap-4"><div class="section-head"><h2 class="font-title-4-mobile lg:font-title-4">' + month(g.list[0].date) + '</h2><p class="font-text-small text-body-muted">' +
           (g.list.length === 1 ? L('1 race', '1 corrida') : g.list.length + L(' races', ' corridas')) + '</p></div><div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">' + g.list.map(function (r) {
             return '<a class="' + CARD + '" data-card href="' + LINK(r) + '" aria-label="' + esc(said(r)) + '"><div class="flex h-5 min-w-0 items-center gap-2 pr-5"><h3 class="min-w-0 truncate font-label text-body-muted">' + r.name + '</h3>' +
@@ -15725,48 +15723,14 @@ window.CD_OPTIONS = ['A', 'B', 'C'];
       }).join('') + (open || !left ? '' : '<button class="btn btn-lg btn-secondary rr-more" type="button" data-rr-more>' + L('Show ' + left + ' more', 'Mostrar mais ' + left) + '</button>');
   }
 
-  // ---------- C: every race on a chart, and the list ----------
-  // Up is better: the share of those who raced that the rider finished in ("Top 6%"), since 5th of 20 and 5th of 60 aren't the same
-  var at = -1, points = [];
-  function drawC() {
-    var list = inRange();
-    return '<section class="card relative flex flex-col gap-4 p-4" data-panel>' + head(L('Your positions', 'As tuas posições')) + now(list) +
-      '<div class="rr-chart" tabindex="0" role="img" data-rr-chart></div></section>' +
-      '<section class="card relative flex flex-col gap-2 p-4" data-panel><h2 class="font-label text-body-muted">' + L('History', 'Histórico') + ' (' + list.length + ')</h2><div class="rr-table">' + rows(list) + '</div></section>';
+  // ---------- The page ----------
+  function facts3(list) {
+    return '<section class="page-facts rr-facts" aria-label="' + L('Season ', 'Época ') + season + '"><dl>' + totals(list).map(function (t, i) {
+      return '<div><dt class="font-caption-default text-body-muted">' + t[1] + (i ? '' : L(' on MyWhoosh', ' no MyWhoosh')) + '</dt><dd class="font-title-3-mobile">' + t[0] + '</dd></div>'; }).join('') + '</dl></section>';
   }
-  function chart(pick) {
-    var el = view.querySelector('[data-rr-chart]'); if (!el || !el.clientWidth) return;
-    var list = inRange().filter(function (r) { return has(r.pos); }).reverse(), W = el.clientWidth, small = W < 560, H = small ? 228 : 260, T = 20, B = H - 36, X0 = 12, X1 = W - (small ? 62 : 80);
-    if (!list.length) { el.innerHTML = ''; return; }
-    if (!has(pick) || pick < 0 || pick >= list.length) pick = list.length - 1;
-    at = pick;
-    var from = list[0].date, span = Math.max(1, days(from, TODAY));
-    var X = function (r) { return X0 + (X1 - X0) * days(from, r.date) / span; }, Y = function (p) { return T + (B - T) * p / 100; };
-    points = list.map(function (r) { return [X(r), Y(r.pos / r.of * 100)]; });
-    var ticks = [[0, L('1st', '1.º')], [25, 'Top 25%'], [50, 'Top 50%'], [75, 'Top 75%']];
-    var svg = '<svg class="dt-svg" width="' + W + '" height="' + H + '" aria-hidden="true">' + ticks.map(function (t) { return '<line class="pc-grid" x1="' + X0 + '" x2="' + X1 + '" y1="' + Y(t[0]) + '" y2="' + Y(t[0]) + '"/>'; }).join('') +
-      '<line class="pc-hover" x1="' + points[at][0] + '" x2="' + points[at][0] + '" y1="4" y2="' + (B + 4) + '"/>' +
-      list.map(function (r, i) { return '<circle class="pc-dot' + (podium(r) ? '' : ' rr-dot') + '" cx="' + points[i][0].toFixed(1) + '" cy="' + points[i][1].toFixed(1) + '" r="' + (i === at ? 7 : 5) + '"/>'; }).join('') + '</svg>';
-    var labels = ticks.map(function (t) { return '<span class="pc-ylabel" style="left:' + (X1 + 14) + 'px;top:' + (Y(t[0]) - 8) + 'px">' + t[1] + '</span>'; }).join('');
-    // a label where a month starts, as many as fit
-    var last = -99, d = new Date(from + 'T00:00:00Z'); d.setUTCDate(1);
-    if (span < 5) d = new Date(TODAY);
-    for (; d.toISOString().slice(0, 10) <= TODAY; d.setUTCMonth(d.getUTCMonth() + 1)) {
-      var iso = d.toISOString().slice(0, 10), x = X({ date: iso < from ? from : iso });
-      if (x - last < (small ? 52 : 60) || x > X1 - 10) continue;
-      last = x; labels += '<span class="dt-xlabel dt-xlabel--start rr-x" style="left:' + x.toFixed(1) + 'px;top:' + (B + 16) + 'px">' + (pt() ? MONTHS[1][d.getUTCMonth()].slice(0, 3).toLowerCase() + '.' : MON[d.getUTCMonth()]) + '</span>';
-    }
-    var r = list[at];
-    el.style.height = H + 'px';
-    el.innerHTML = svg + labels + '<div class="tooltip pc-tooltip dt-tooltip" role="status"><span class="t1">' + date(r.date) + '</span><span class="t2">' + ofField(r.pos, r.of) + ' · Top ' + top(r) + '%</span><span class="t3">' + r.name + ', ' + r.route[0] + '</span></div>';
-    el.setAttribute('aria-label', L('Your position in ' + list.length + ' races. Use the arrow keys to move between them.', 'A tua posição em ' + list.length + ' corridas. Usa as setas para passar de uma para outra.'));
-    var tip = el.querySelector('.tooltip'), tw = tip.offsetWidth, th = tip.offsetHeight, p = points[at], best = null, score = Infinity;
-    [[p[0] - tw - 14, p[1] - th / 2], [p[0] + 14, p[1] - th / 2], [p[0] - tw - 14, p[1] + 14], [p[0] + 14, p[1] + 14], [p[0] - tw - 14, p[1] - th - 10], [p[0] + 14, p[1] - th - 10], [p[0] - tw / 2, p[1] + 18], [p[0] - tw / 2, p[1] - th - 16]].forEach(function (c, i) {
-      var l = Math.max(0, Math.min(c[0], X1 + 8 - tw)), t = Math.max(0, Math.min(c[1], B - th)), s = i / 100;
-      points.forEach(function (q, n) { if (q[0] > l - 8 && q[0] < l + tw + 8 && q[1] > t - 8 && q[1] < t + th + 8) s += n === at ? 100 : 1; }); // what it covers
-      if (s < score) { score = s; best = [l, t]; }
-    });
-    tip.style.left = best[0] + 'px'; tip.style.top = best[1] + 'px';
+  function body() {
+    var list = inSeason();
+    view.querySelector('.rr-body').innerHTML = facts3(list) + (how === 'list' ? '<section class="card relative flex flex-col gap-2 p-4" data-panel aria-label="' + L('Races', 'Corridas') + '"><div class="rr-table">' + rows(list) + '</div></section>' : cards(list));
   }
 
   // ---------- A race ----------
@@ -15809,10 +15773,11 @@ window.CD_OPTIONS = ['A', 'B', 'C'];
   function draw() {
     if (!mine() || opt === 'Atual') return;
     var id = location.hash.split('/')[1], r = key() === 'race' && RACES.filter(function (x) { return x.id === id; })[0];
+    if (r) season = r.date.slice(0, 4); // Go back goes to its season
     view.classList.toggle('dt', !!r);
     view.innerHTML = '<div class="page-top">' + (r ? '<a class="icon-btn icon-btn-accent" href="#races" aria-label="' + L('Go back', 'Voltar') + '">' + CD_ICON('chevron-left') + '</a><h1>' + r.name + '</h1>'
-      : '<h1 data-title-icon="races">' + CD_ICON('trophy', 'title-icon') + L('Racing', 'Corridas') + '</h1>') + '</div>' + (r ? race(r) : !RACES.length ? none() : '<div class="rr-body flex flex-col gap-4">' + { A: drawA, B: drawB, C: drawC }[opt]() + '</div>');
-    mark(); chart(at);
+      : '<h1 data-title-icon="races">' + CD_ICON('trophy', 'title-icon') + L('Racing', 'Corridas') + '</h1>' + (RACES.length ? tools() : '')) + '</div>' + (r ? race(r) : !RACES.length ? none() : '<div class="rr-body flex flex-col gap-4"></div>');
+    if (!r && RACES.length) { body(); ready(); }
   }
   function show() { // after the app's own router, which doesn't know this page
     if (key() === 'body-composition' && opt !== 'Atual') document.title = 'Passport · ' + L('Body', 'Corpo') + ' - CD Coach';
@@ -15827,34 +15792,26 @@ window.CD_OPTIONS = ['A', 'B', 'C'];
     var bar = document.querySelector('[data-sidebar]'), cur = nav.firstElementChild;
     if (bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, cur.offsetLeft - bar.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2);
   }
-  window.addEventListener('hashchange', function () { if (key() === 'races') { at = -1; } show(); });
+  window.addEventListener('hashchange', show);
   var back = false; // "Atual" was chosen here: the next option comes back here
   window.addEventListener('cd-option', function (e) {
-    opt = e.detail; open = false; at = -1;
+    opt = e.detail;
     if (opt === 'Atual') { if (mine()) { back = true; location.hash = '#you'; } return; }
     if (back) { back = false; if (key() === 'you') { location.hash = '#races'; return; } }
     show();
   });
   view.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-rr-range]'), m = e.target.closest('[data-rr-more]');
-    if (t) { range = t.dataset.rrRange; at = -1; open = false; draw(); view.querySelector('[data-rr-range="' + range + '"]').focus({ preventScroll: true }); }
+    var h = e.target.closest('[data-rr-how]'), m = e.target.closest('[data-rr-more]');
+    if (h && h.dataset.rrHow !== how) {
+      how = h.dataset.rrHow; open = false; body();
+      try { localStorage.setItem('cd-racing-view', how); } catch (x) {}
+      view.querySelectorAll('[data-rr-how]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.rrHow === how)); });
+    }
     if (m) {
-      var n = view.querySelectorAll('.rr-row[href], [data-card]').length; open = !open; draw();
+      var n = view.querySelectorAll('.rr-row[href], [data-card]').length; open = !open; body();
       var to = open ? view.querySelectorAll('.rr-row[href], [data-card]')[n] : view.querySelector('[data-rr-more]'); if (to) to.focus({ preventScroll: open });
     }
   });
-  function near(e) {
-    var el = e.target.closest && e.target.closest('[data-rr-chart]'); if (!el) return;
-    var b = el.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, i = -1, s = Infinity;
-    points.forEach(function (p, n) { var d = Math.pow(p[0] - x, 2) + Math.pow(p[1] - y, 2) / 6; if (d < s) { s = d; i = n; } });
-    if (i !== at) chart(i);
-  }
-  view.addEventListener('pointermove', near); view.addEventListener('pointerdown', near);
-  view.addEventListener('keydown', function (e) {
-    if (!e.target.matches('[data-rr-chart]') || !/^Arrow(Left|Right)$/.test(e.key)) return;
-    e.preventDefault(); chart(Math.max(0, Math.min(points.length - 1, at + (e.key === 'ArrowLeft' ? -1 : 1))));
-  });
-  new ResizeObserver(function () { if (!view.hidden) { mark(); chart(at); } }).observe(view);
   new MutationObserver(function () { side(); show(); }).observe(root, { attributes: true, attributeFilter: ['lang'] });
   side();
   if (!location.hash) location.replace('#races'); // the options open where they are

@@ -1,12 +1,11 @@
 /* Race results: what the app's own classes don't have. Sizes in the app's 4px steps */
 [data-option="Atual"] :is(.rr-nav, .rr-new), html:not([data-option="Atual"]) .rr-old { display: none; }
-.rr-now { display: flex; gap: 16px; font-variant-numeric: tabular-nums; }
-.rr-now > div { display: flex; flex-direction: column-reverse; gap: 2px; }
-.rr-now > div + div { padding-left: 16px; border-left: 1px solid var(--color-line-strong); }
-.rr-now dt { font: 500 13px/20px var(--font-sans); color: var(--color-body-muted); }
-.rr-now dd { font: 600 24px/32px var(--font-sans); color: var(--color-body); white-space: nowrap; }
-.rr-now small, .rr-facts small { font: 600 14px/20px var(--font-sans); color: var(--color-body-subtle); }
+.rr-facts small { font: 600 14px/20px var(--font-sans); color: var(--color-body-subtle); }
 .rr-facts > dl > div { display: flex; flex-direction: column-reverse; }
+
+/* The season and how to see its races, at the end of the title's row. On phones the year alone */
+.rr-season { font-variant-numeric: tabular-nums; }
+@media (width < 640px) { .rr-word { display: none; } }
 
 /* A race's position: the number, and of how many */
 .rr-pos { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--color-body-muted); }
@@ -19,7 +18,7 @@
 [data-card] .rr-none { font: 600 16px/28px var(--font-sans); color: var(--color-body); }
 
 /* The list */
-.rr-row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 124px 72px 136px 20px; align-items: center; gap: 16px; padding-block: 12px; border-bottom: 1px solid var(--color-line);
+.rr-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 124px 72px 136px 20px; align-items: center; gap: 16px; padding-block: 12px; border-bottom: 1px solid var(--color-line);
   font: 500 14px/20px var(--font-sans); font-variant-numeric: tabular-nums; color: var(--color-body-muted); }
 .rr-list > li:last-child > .rr-row { border-bottom: 0; }
 .rr-th { padding-block: 4px 8px; font: 600 12px/16px var(--font-sans); color: var(--color-body-subtle); }
@@ -34,7 +33,7 @@ a.rr-row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 @media (hover: hover) { a.rr-row:hover .rr-go, a.rr-row:hover .rr-when { color: var(--color-body); } }
 .rr-table { container-type: inline-size; }
 .rr-table > .show-more { margin-bottom: -16px; }
-@container (width < 700px) { .rr-row { grid-template-columns: 96px minmax(0, 1fr) 116px 64px 20px; gap: 12px; } .rr-row > :nth-child(5) { display: none; } }
+@container (width < 700px) { .rr-row { grid-template-columns: 56px minmax(0, 1fr) 116px 64px 20px; gap: 12px; } .rr-row > :nth-child(5) { display: none; } }
 /* On phones: the race and its position, then where and when */
 @container (width < 560px) {
   .rr-th { display: none; }
@@ -48,12 +47,6 @@ a.rr-row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
   .rr-pos { flex-direction: row; }
 }
 
-/* The chart: a podium is a full dot, the others empty */
-.rr-chart { position: relative; width: 100%; min-height: 228px; touch-action: pan-y; }
-.rr-chart:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 8px; }
-.rr-dot { fill: var(--color-surface-elevated); stroke: var(--color-chart-primary); }
-.rr-x { transform: none; }
-
 /* A race */
 .rr-dl > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 10px; border-bottom: 1px solid var(--color-line); font: 500 14px/20px var(--font-sans); }
 .rr-dl > div:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -64,3 +57,4 @@ a.rr-row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 .rr-more { align-self: center; width: auto; margin-top: 8px; }
 .rr-what i { font-style: normal; }
 @container (width < 320px) { .rr-what i { display: none; } } /* the narrowest phones: the route without its country, so the distance fits */
+@container (width < 560px) { .rr-list > li:first-child > .rr-row { padding-top: 2px; } .rr-list > li:last-child > .rr-row { padding-bottom: 2px; } } /* no column names over it: the card's own padding is enough */
