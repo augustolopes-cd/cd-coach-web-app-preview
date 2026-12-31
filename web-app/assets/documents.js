@@ -1,8 +1,8 @@
 // Scans & documents (Figma: Passport - Documents): every PDF the rider has uploaded, newest first.
 // InBody scan reports (one per scan) and bike fit reports, for the profile in use. Download is a placeholder in the prototype.
 // A file attached in "Upload document" is added to the top of the list. A lab test's report also gets its values checked
-// (lab-check.js): until the rider saves them there is no test, and its card here has the button to do it.
-// Each card has a More menu (delete.js): Delete asks first, then the card goes. Phones: Download moves into the menu too.
+// (lab-check.js): until the rider saves them there is no test, and its row here has the button to do it.
+// A list, not cards: a document doesn't open. Each row has a More menu (delete.js): Delete asks first, then the row goes. Phones: Download moves into the menu too.
 // Deleting a bike fit report deletes its fit (Bike fit), and deleting the fit deletes its report.
 (function () {
   var list = document.querySelector('[data-docs]');
@@ -57,27 +57,26 @@
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var DL = CD_ICON('download');
   var gone = function (d) { return window.cdDeleted && (cdDeleted.has('doc', d.id) || (d.fit && cdDeleted.has('fit', d.fit)) || (d.lab && cdDeleted.has('lab', d.lab))); };
-  function card(doc, isNew) {
-    return '<article class="card relative flex flex-col gap-4 p-4 pr-16 sm:pr-[calc(var(--spacing-download-reserve)+48px)]' + (isNew ? ' animate-[doc-in_var(--duration-slow)_var(--ease-enter)]' : '') + '" data-doc="' + esc(doc.id) + '">' +
-      '<div class="flex items-center gap-2' + (/test$/.test(doc.type) ? ' max-sm:flex-col max-sm:items-start max-sm:gap-1' : '') + '"><h2 class="font-label text-body-muted">' + doc.type + '</h2><span class="h-4 w-px flex-none bg-line-strong' + (/test$/.test(doc.type) ? ' max-sm:hidden' : '') + '"></span><span class="font-caption-default-semibold">Uploaded ' + (doc.when || ago(doc.date)) + '</span></div>' +
-      '<p class="font-title-4-mobile [overflow-wrap:anywhere] lg:font-title-4" translate="no">' + esc(doc.name) + '</p>' +
-      (doc.wait ? '<div class="flex flex-col items-start gap-3"><p class="font-text-default text-body-muted">' + (doc.wait === 'fill' ? 'We couldn’t find any results in this report, so there is no test to show.' : 'You haven’t saved the values read from this report, so there is no test to show.') + '</p>' +
-        (window.cdLabCheck ? '<button class="btn btn-md btn-secondary" type="button" aria-haspopup="dialog" data-doc-check>' + (doc.wait === 'fill' ? 'Fill in values' : 'Check values') + '</button>' : '') + '</div>' : '') +
-      // Download and More side by side at the bottom right; phones: More alone at the top right, Download inside it
-      '<div class="absolute top-4 right-4 flex items-center gap-2 sm:top-auto sm:bottom-4">' +
-        '<a class="btn btn-md btn-primary btn-icon-end max-sm:hidden" href="#" aria-label="Download ' + esc(doc.name) + '">Download ' + DL + '</a>' +
-        '<span class="del-more relative"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for ' + esc(doc.name) + '" data-doc-more>' + CD_ICON('more', 'text-body-subtle') + '</button></span></div></article>';
+  // A row: the file's name, its kind, when it was uploaded, Download and More. Nothing opens, so it isn't a card. A lab test's
+  // report that isn't a test yet says so under its name, with the button to fix it
+  function row(doc) {
+    return '<li class="doc-row" data-doc="' + esc(doc.id) + '"><p class="doc-row-name" translate="no">' + esc(doc.name) + '</p>' +
+      '<div class="doc-row-info"><span>' + doc.type + '</span><span>Uploaded ' + (doc.when || ago(doc.date)) + '</span></div>' +
+      '<div class="doc-row-act"><a class="btn btn-md btn-secondary btn-icon-end max-sm:hidden" href="#" aria-label="Download ' + esc(doc.name) + '">Download ' + DL + '</a>' +
+        '<span class="del-more relative"><button class="icon-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for ' + esc(doc.name) + '" data-doc-more>' + CD_ICON('more', 'text-body-subtle') + '</button></span></div>' +
+      (doc.wait ? '<div class="doc-row-note"><p>' + (doc.wait === 'fill' ? 'We couldn’t find any results in this report, so there is no test to show.' : 'You haven’t saved the values read from this report, so there is no test to show.') + '</p>' +
+        (window.cdLabCheck ? '<button class="btn btn-md btn-secondary" type="button" aria-haspopup="dialog" data-doc-check>' + (doc.wait === 'fill' ? 'Fill in values' : 'Check values') + '</button>' : '') + '</div>' : '') + '</li>';
   }
   function render() {
     docs = docs.filter(function (d) { return !gone(d); });
-    list.innerHTML = docs.length ? docs.map(function (d) { return card(d); }).join('') :
+    list.innerHTML = docs.length ? '<div class="card px-4 py-1"><ul class="doc-list">' + docs.map(row).join('') + '</ul></div>' :
       '<div class="empty-state-panel"><p class="font-title-4-mobile text-body lg:font-title-4">No documents yet</p>' +
       '<p class="max-w-[46ch] font-text-small text-body-muted">Your InBody scans, bike fits and lab tests are kept here after you upload them, so you can download them at any time.</p>' +
       '<button class="btn btn-lg btn-secondary mt-2" type="button" data-open="upload-modal">Upload document</button></div>';
   }
   render();
 
-  // More: Download (phones, where the card has no Download button) and Delete, which asks first
+  // More: Download (phones, where the row has no Download button) and Delete, which asks first
   var phone = window.matchMedia('(max-width: 639px)');
   list.addEventListener('click', function (e) {
     var check = e.target.closest('[data-doc-check]');
@@ -96,7 +95,7 @@
       onDelete: function () { remove(doc); }
     });
   }
-  // The card shrinks away, then focus moves to the next card's More (or the previous one, or the page title)
+  // The row shrinks away, then focus moves to the next card's More (or the previous one, or the page title)
   function remove(doc) {
     var el = list.querySelector('[data-doc="' + CSS.escape(doc.id) + '"]'), next = el && (el.nextElementSibling || el.previousElementSibling);
     var done = function () {
@@ -136,7 +135,7 @@
     // A bike fit keeps app.js's line (it may update a fit on the same bike), a moment longer to read it
     var st = modal.querySelector('[data-dz-status]'); if (st && !scan && t !== 'bikefit') st.textContent = f.name + ' added to your documents.';
     render();
-    list.firstElementChild.classList.add('animate-[doc-in_var(--duration-slow)_var(--ease-enter)]');
+    list.querySelector('[data-doc]').classList.add('animate-[doc-in_var(--duration-slow)_var(--ease-enter)]');
     setTimeout(function () { window.cdCloseDialog(modal); }, t === 'bikefit' ? 2400 : scan ? 1400 : 700); // a moment longer to read the scan's or the fit's line
   };
   input.addEventListener('change', function () { add(input.files[0]); });

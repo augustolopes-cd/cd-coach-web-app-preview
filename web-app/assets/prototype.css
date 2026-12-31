@@ -972,12 +972,27 @@
   .bf-li.is-selected { background: var(--color-surface-raised); box-shadow: var(--shadow-card); }
   .bf-li-label { flex: 1 1 0; min-width: 0; @apply font-text-small-semibold; }
   .bf-li-val { min-width: 72px; text-align: right; @apply font-text-default-semibold; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  /* Document card (Scans & Documents and the bike fit "Original document"): type, when it was uploaded, file name, Download.
+  /* Document card (the bike fit's and the lab test's "Original document"): type, when it was uploaded, file name, Download.
      Desktop: a Primary button at the bottom right. Phones: an icon button at the top right (like the card arrow). */
   @keyframes doc-in { from { opacity: 0; transform: translateY(-8px); } }
-  /* Deleting a document (delete.js): the card fades and folds away, closing the gap under it, then the list redraws */
-  @keyframes doc-out { to { opacity: 0; transform: scale(.98); height: 0; padding-top: 0; padding-bottom: 0; margin-bottom: calc(var(--spacing) * -4); } }
-  .card.is-deleting { overflow: hidden; pointer-events: none; animation: doc-out var(--duration-slow) var(--ease-exit) forwards; }
+  /* Scans & documents: every file in one list, in a card. A document doesn't open, so a row has no hover. The name with its kind and
+     when it was uploaded under it; from 880px of list they are in columns. Beside them Download and More */
+  .doc-list { container-type: inline-size; }
+  .doc-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: --spacing(4); padding-block: --spacing(3); border-bottom: 1px solid var(--color-line);
+    &:last-child { border-bottom: 0; } }
+  .doc-row-name { @apply font-text-default-semibold; overflow-wrap: anywhere; }
+  .doc-row-info { display: flex; flex-wrap: wrap; overflow: hidden; @apply font-text-small; color: var(--color-body-muted);
+    > span { margin-left: -9px; padding: 0 17px 0 8px; border-left: 1px solid var(--color-line-strong); } } /* a line between the two; the one that starts a line of text is cut */
+  .doc-row-act { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: --spacing(2); }
+  .doc-row-note { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: --spacing(2) --spacing(4); margin-top: --spacing(2); @apply font-text-small; color: var(--color-body-muted); }
+  @container (width >= 880px) {
+    .doc-row { grid-template-columns: minmax(0, 1fr) 128px 176px auto; min-height: 56px; padding-block: --spacing(2); }
+    .doc-row-info { display: contents; @apply font-text-default; > span { margin: 0; padding: 0; border: 0; } }
+    .doc-row-act { grid-column: 4; grid-row: 1; }
+  }
+  /* Deleting a document (delete.js): the row fades and folds away, then the list redraws */
+  @keyframes doc-out { to { opacity: 0; height: 0; padding-block: 0; } }
+  .doc-row.is-deleting { min-height: 0; overflow: hidden; pointer-events: none; animation: doc-out var(--duration-slow) var(--ease-exit) forwards; }
 
   @media (max-width: 1023px) {
     /* The drawing starts behind the title and switch instead of under a hard edge */

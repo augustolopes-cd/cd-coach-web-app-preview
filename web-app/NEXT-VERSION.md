@@ -65,6 +65,13 @@ then this file starts empty again.
 - Body composition is now called Body (Corpo), in the sidebar and as the page's title.
 - Design System: Race > Medal, the medals' colours in Colors, Tabs > Views of a page, and the trophy in Icons.
 
+**Scans & documents**
+- One list instead of a card for each file: a document doesn't open, and the cards looked as if they did. A row has the file's name, its kind, when it
+  was uploaded, Download and More. The name comes first now, and the page is about half as tall.
+- Download is a Secondary button, not Primary: it repeats in every row, and the page's main action is Upload document.
+- On tablets and phones the kind and the date are under the name. On phones Download is in More, as before.
+- A lab test's report without its values keeps its message and its button, under the name. Design System > Card > List of files.
+
 **Fixes**
 - Upload document and Upload scan: cancelling the choice of a file closed the whole window. Now only the file picker closes. The same for Change photo
   in the Profile window.
