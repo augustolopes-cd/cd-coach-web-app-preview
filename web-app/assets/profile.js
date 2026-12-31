@@ -43,7 +43,7 @@
     { id: 'rouvy', name: 'Rouvy', gives: ['Your planned rides for the next 7 days are added to your Rouvy workouts automatically'], ask: 'Disconnect Rouvy? Planned rides will stop being sent to Rouvy.' },
     { id: 'withings', name: 'Withings', gives: ['Weight and body composition from your Withings scale'], ask: 'Disconnect Withings? Readings already synced stay in your Passport.' },
     { id: 'mywhooshinfo', name: 'MyWhooshInfo', gives: ['Your race results, matched to the right ride'], ask: 'Disconnect MyWhooshInfo? Your race results will stop arriving.' },
-    { id: 'timing', name: CD_TIMING, as: true, gives: ['Your outdoor race results, past and new, matched to the right ride'], ask: 'Disconnect ' + CD_TIMING + '? Your outdoor results and medals leave Racing. They come back if you connect it again.' }
+    { id: 'timing', name: CD_TIMING, beta: true, as: true, gives: ['Your outdoor race results, past and new, matched to the right ride'], ask: 'Disconnect ' + CD_TIMING + '? Your outdoor results and medals leave Racing. They come back if you connect it again.' }
   ];
   // The pages on the website. The prototype doesn't have their addresses, so they all open its first page: in the app they are the footer's
   var SITE = 'https://cyclingdistrict.coach', EMAIL = 'platform@cyclingdistrict.com';
@@ -96,7 +96,7 @@
   var site = function (text, cls, end) { return '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + SITE + '" target="_blank" rel="noopener">' + text + (end || '') + '</a>'; }; // a page on the website, in a new tab
   var siteRow = function (text) { return '<li class="pf-row pf-site">' + site('<span>' + text + '</span>', 'font-text-default-semibold', CD_ICON('external', 'text-body-subtle')) + '</li>'; };
   var sw = function (id, on, name) { return '<button class="switch" type="button" role="switch" aria-checked="' + on + '" aria-label="' + name + '" data-pf-switch="' + id + '"><span></span></button>'; };
-  var CONNECTED = '<span class="tag tag-success">Connected</span>';
+  var CONNECTED = '<span class="tag tag-success">Connected</span>', BETA = '<span class="tag tag-accent-soft whitespace-nowrap">Beta</span>'; // Beta: as in the Passport's sidebar
 
   // ---------- The sections ----------
   var DRAW = {
@@ -127,10 +127,10 @@
       var gives = function (a) { return '<ul class="pf-gives">' + a.gives.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ul>'; };
       var guide = site('Apps & devices', 'btn btn-md btn-ghost btn-icon-end', CD_ICON('external')); // beside the apps still to connect, or the connected ones when there are no more
       return (on.length ? card('Connected apps', off.length ? '' : guide, '<ul class="pf-list">' + on.map(function (a) {
-          return row({ name: a.name, brand: 1, tag: CONNECTED, text: gives(a) + (a.as ? small('Linked as ' + esc(S.first + ' ' + S.last)) : '') + (a.via ? '<p class="mt-2 font-label text-body-muted">Also syncing via Intervals.icu</p><p class="flex flex-wrap gap-1" translate="no">' + a.via.map(function (v) { return '<span class="tag tag-neutral">' + v + '</span>'; }).join('') + '</p>' : ''),
+          return row({ name: a.name, brand: 1, tag: (a.beta ? BETA : '') + CONNECTED, text: gives(a) + (a.as ? small('Linked as ' + esc(S.first + ' ' + S.last)) : '') + (a.via ? '<p class="mt-2 font-label text-body-muted">Also syncing via Intervals.icu</p><p class="flex flex-wrap gap-1" translate="no">' + a.via.map(function (v) { return '<span class="tag tag-neutral">' + v + '</span>'; }).join('') + '</p>' : ''),
             end: a.manage ? '<a class="btn btn-md btn-secondary" href="' + a.manage + '" target="_blank" rel="noopener">Manage</a>' : button('disconnect:' + a.id, 'Disconnect', 'ghost', ' aria-label="Disconnect ' + a.name + '"') });
         }).join('') + '</ul>') : '') +
-        (off.length ? card('Connect more apps', guide, '<ul class="pf-list">' + off.map(function (a) { return row({ name: a.name, brand: 1, text: gives(a), end: button('connect:' + a.id, 'Connect', 'secondary', ' aria-label="Connect ' + a.name + '"') }); }).join('') + '</ul>') : '') +
+        (off.length ? card('Connect more apps', guide, '<ul class="pf-list">' + off.map(function (a) { return row({ name: a.name, brand: 1, tag: a.beta ? BETA : '', text: gives(a), end: button('connect:' + a.id, 'Connect', 'secondary', ' aria-label="Connect ' + a.name + '"') }); }).join('') + '</ul>') : '') +
         card('Calendar subscription', S.calendar ? '<span class="tag tag-success">On</span>' : button('calendar-on', 'Connect', 'secondary', ' aria-label="Connect your calendar"'),
           small('See your workouts and races in your Google, Apple or Outlook calendar') + (S.calendar ? '<div class="field"><label class="field-label" for="pf-cal">Paste this link into your calendar</label><div class="flex gap-2"><input class="input min-w-0 flex-1" id="pf-cal" readonly translate="no" value="https://example.com/calendar/' + WHO + '.ics">' + button('copy', 'Copy') + '</div></div>' +
             small('Anyone with this link can see your training plan.') + '<div class="flex justify-end">' + button('calendar-off', 'Turn off', 'ghost') + '</div>' : ''));

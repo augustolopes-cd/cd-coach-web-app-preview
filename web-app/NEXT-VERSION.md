@@ -65,7 +65,7 @@ then this file starts empty again.
   for its name. With neither, the page offers to connect them. Without the race timing, Outdoor and Palmarès say what it brings, with the button to connect it.
 - Connecting the race timing: the rider signs in and allows it on the service's own page, once, so CD Coach never has the password. Then CD Coach looks for their
   races and shows how many it found, how many are matched to a ride, and the first medals. With none under that account, it offers to use another one. In
-  Profile > Apps the row says whose account it is. Disconnecting takes the outdoor results and the medals out of Racing; connecting again brings them back.
+  Profile > Apps the row has the Beta tag, connected or not, and says whose account it is. Disconnecting takes the outdoor results and the medals out of Racing; connecting again brings them back.
 - A result from a day without a ride in CD Coach is shown too, without the effort.
 - Body composition is now called Body (Corpo), in the sidebar and as the page's title.
 - Design System: Race > Medal, the medals' colours in Colors, Tabs > Views of a page, and the trophy in Icons.
