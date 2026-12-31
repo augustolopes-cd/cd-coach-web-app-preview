@@ -13307,7 +13307,7 @@ document.querySelectorAll('[data-training]').forEach(function (root, nth) {
 // The outdoor ones come from the race timing connected in Profile > Apps (profiles.js, cdApps): without it, Outdoor and Palmarès offer to connect it.
 // The indoor events, routes, distances and climbing are MyWhoosh's; the outdoor ones are real editions (day, town, km, climbing; Tavira's
 // climbing isn't published: an example). The rider's results and how many raced are examples, and so is the shape of the climbs
-// on a medal: in the app it comes from the ride. Demo data for Augusto; the other profiles have no races: an empty state
+// on a medal: in the app it comes from the ride or, without one that day, from the race's official route. Demo data for Augusto; the other profiles have no races: an empty state
 (function () {
   // ---------- A medal ----------
   // In 3D: assets/medal-3d.js, which build.py makes from medal-3d/. It is large (three.js), so it is only asked for when Racing opens (solid).

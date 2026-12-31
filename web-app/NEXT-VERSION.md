@@ -113,7 +113,8 @@ then this file starts empty again.
   app: the rest of the app says "prova". The app also has "Go to Body composition" (`passport.bodyScan.empty.metricCta`), with the page's old name.
 - The race timing (`timing` in `assets/profile.js`, `CD_TIMING` in `assets/profiles.js`): the match is by account, never by name, as names repeat. To confirm with the service:
   a page where the rider allows it (as Strava's), and results that carry the athlete's account. The first step of the window stands in for that page. It is connected in
-  Augusto's profile; the others have no races. To decide: the climbs on a medal when there is no ride that day, as their shape comes from the ride.
+  Augusto's profile; the others have no races. The climbs on a medal come from the ride; when there is no ride
+  that day, from the race's official route, if the service has it.
 - The medals in 3D (`assets/medal-3d.js`, about 800 KB, 210 KB compressed) are made with three.js from `medal-3d/`. The file is only loaded when Racing opens (or
   Design System > Race). To change them: `npm install three@0.188.0 esbuild@0.28.2`, edit `medal-3d/`, then `python3 build.py`. What is on the back is also on
   the page, as text. Each medal is drawn once and stays still: nothing is drawn while nothing moves.
