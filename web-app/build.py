@@ -121,8 +121,10 @@ def events():
 
 def medal():
     """assets/medal-3d.js, from medal-3d/: the medals of Racing, in one file with three.js."""
-    modules = os.path.join(ROOT, '..', 'node_modules')
-    if not all(os.path.isdir(os.path.join(modules, m)) for m in ('three', 'esbuild')):
+    # npm install puts them beside this file (the developer's repository) or one folder up (the preview's, where this is web-app/)
+    modules = next((d for d in (os.path.join(ROOT, 'node_modules'), os.path.join(ROOT, '..', 'node_modules'))
+                    if all(os.path.isdir(os.path.join(d, m)) for m in ('three', 'esbuild'))), None)
+    if not modules:
         print('medal-3d: no esbuild or three here (npm install), so assets/medal-3d.js stays as it is')
         return
     subprocess.run([os.path.join(modules, '.bin', 'esbuild'), 'medal-3d/main.js', '--bundle', '--minify', '--format=iife', '--target=es2020', '--legal-comments=eof', '--log-level=warning',

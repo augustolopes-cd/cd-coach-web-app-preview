@@ -578,8 +578,6 @@
   // Notifications (Admin tools, off by default): the bell in the header and its list
   try { document.documentElement.dataset.notifications = localStorage.getItem('cd-notifications') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.notifications = 'off'; }
   try { document.documentElement.dataset.chatGroups = localStorage.getItem('cd-chat-groups-on') === 'on' ? 'on' : 'off'; } catch (e) { document.documentElement.dataset.chatGroups = 'off'; } // Admin tools > Chat groups
-  if (window.__cdRouter) document.documentElement.dataset.profileModal = 'on'; // Admin tools > Profile in a modal: on until it is turned off
-  try { if (window.__cdRouter && localStorage.getItem('cd-profile-modal') === 'off') document.documentElement.dataset.profileModal = 'off'; } catch (e) {}
   try { if (localStorage.getItem('cd-chat-font') === 'serif') document.documentElement.dataset.chatFont = 'serif'; } catch (e) {} // Admin tools > Serif chat text
   function applyBorder() {
     var shown = document.documentElement.dataset.avatarBorders === 'on' ? border : 'squircle';
@@ -817,6 +815,7 @@
     }
     d.tabIndex = -1;
     cdWireDialog(d);
+    window.cdOnTop(d);
     // Every bottom sheet closes with the X in its top right corner, like the modals (its Close button is hidden)
     if (d.classList.contains('sheet') && !d.querySelector('.sheet-x'))
       d.insertAdjacentHTML('afterbegin', '<button class="icon-btn modal-close sheet-x" type="button" data-close aria-label="Close">' + CD_ICON('close', 'text-body-subtle') + '</button>');
@@ -852,6 +851,28 @@
     });
     setTimeout(done, 300); // fallback if animationend never fires
   }
+  // Back (or Forward) with a window open closes the window, and the page stays. The browser has already changed the address by then, so it is
+  // put back, and the pages don't hear of either change. Each address has its number in history.state (cdAt): that tells a step in
+  // the history from a link, which has none yet, and how far to go back. A race's sheet in Events is part of the address (cdByAddress): there, Back is a page's
+  (function () {
+    var at = (history.state && history.state.cdAt) || 0, undoing = 0, order = 0; // undoing: 1 on the way back to the window's address, 2 there
+    var mark = function () { try { history.replaceState(Object.assign({}, history.state, { cdAt: at }), ''); } catch (e) {} };
+    var top = function () { return [].filter.call(document.querySelectorAll('dialog[open]:not(.is-closing)'), function (d) { return d.cdOrder; }).sort(function (a, b) { return b.cdOrder - a.cdOrder; })[0]; };
+    window.cdOnTop = function (d) { d.cdOrder = ++order; };
+    mark();
+    window.addEventListener('popstate', function () {
+      var n = history.state && history.state.cdAt, d;
+      if (typeof n !== 'number') return; // a link
+      if (undoing === 1) { if (n === at) { undoing = 2; setTimeout(function () { if (undoing === 2) undoing = 0; }, 100); } return; } // 100ms: when both addresses are the same, no hashchange ends it
+      undoing = 0; // Back again, quickly
+      d = n !== at && top();
+      if (d && !d.cdByAddress) { undoing = 1; closeModal(d); history.go(at - n); } else at = n;
+    });
+    window.addEventListener('hashchange', function (e) {
+      if (undoing) { e.stopImmediatePropagation(); if (undoing === 2) undoing = 0; return; }
+      if (e.isTrusted && !(history.state && typeof history.state.cdAt === 'number')) { at++; mark(); }
+    }, true);
+  })();
   // Tooltips (an info icon linked to its role="tooltip"): hover or keyboard focus shows them (desktop); a tap opens or
   // closes the same bubble in the same place, on every screen. A tap anywhere else, or Esc, closes it. Chart tooltips
   // are their own thing and follow the pointer.
@@ -1653,7 +1674,7 @@
       if (forced) { // drop ?theme= so the saved choice applies from now on
         forced = null;
         params.delete('theme');
-        history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash);
+        history.replaceState(history.state, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash);
         document.querySelectorAll('a[href*="theme="]').forEach(function (a) {
           a.setAttribute('href', a.getAttribute('href').replace(/[?&]theme=(light|dark)/, ''));
         });
@@ -1716,13 +1737,11 @@
     var GROUPS = {}, DEEP = {}; // DEEP: a third level, inside a list (WIP features > What's new, Get started: their windows; Onboarding: its steps)
     // What is in the prototype only, in three lists, each for one question. Something new goes in one of them, and leaves it once decided:
     // it becomes part of the app, or is deleted.
-    // Experiments: does it stay or not? Only switches, off by default (Profile in a modal is on)
+    // Experiments: does it stay or not? Only switches, off by default
     var EXPERIMENTS = { group: 'experiments', label: 'Experiments', items: [
-      { feature: 'side-nav', label: 'Side navigation', wide: true }
-    ].concat(window.__cdRouter ? [{ feature: 'profile-modal', label: 'Profile in a modal', wide: true }] : [], [ // it opens over the page you are on: only where every page is in one
-      { feature: 'avatar-borders', label: 'Avatar borders' },
+      { feature: 'side-nav', label: 'Side navigation', wide: true }, { feature: 'avatar-borders', label: 'Avatar borders' },
       { feature: 'chat-groups', label: 'Chat groups' }, { feature: 'chat-serif', label: 'Serif chat text' }
-    ]) };
+    ] };
     // WIP features: what is still being designed. The Workout example is in the web app only: listed where its dialog exists (workout.js)
     var WIP = { group: 'wip', label: 'WIP features', items: [
       { deep: 'whats-new', label: 'What\u2019s new', items: [{ open: 'whats-new-modal', label: 'One feature (version 1)' }, { open: 'whats-new-modal-2', label: 'One feature (version 2)' },
@@ -1798,7 +1817,6 @@
       if (f === 'get-started') return root.dataset.getStarted !== 'off';
       if (f === 'vo2-ask') return root.dataset.vo2Ask !== 'off';
       if (f === 'side-nav') return root.dataset.nav === 'side';
-      if (f === 'profile-modal') return root.dataset.profileModal === 'on';
       return root.dataset.avatarBorders === 'on';
     }
     function toggleFeature(f) {
@@ -1807,12 +1825,6 @@
         try { localStorage.setItem('cd-nav', nav ? 'side' : 'top'); } catch (e) {}
         window.cdSideNav(nav);
         try { if (vw) vw.cdSideNav(nav); } catch (e) {}
-        sync();
-        return;
-      }
-      if (f === 'profile-modal') { // profile.js opens it
-        root.dataset.profileModal = featureOn(f) ? 'off' : 'on';
-        try { localStorage.setItem('cd-profile-modal', root.dataset.profileModal); } catch (e) {}
         sync();
         return;
       }

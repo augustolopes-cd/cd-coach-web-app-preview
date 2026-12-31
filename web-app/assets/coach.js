@@ -472,7 +472,7 @@
       // The first message starts a chat: it goes to the top of the list, titled from the question
       chat = { id: 'chat-' + Date.now().toString(36), title: text.length > 42 ? text.slice(0, 40).trim() + '…' : text, msgs: [] };
       chats.unshift(chat);
-      history.replaceState(null, '', href(chat.id)); // no hashchange: the page stays as it is
+      history.replaceState(history.state, '', href(chat.id)); // no hashchange: the page stays as it is
       setTitle(chat);
       renderList();
       thread.innerHTML = '';

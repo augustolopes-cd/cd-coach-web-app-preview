@@ -390,7 +390,7 @@
   }
 
   // ---------- A race: beside the list, under the map folded up around it; below 1024px, in a bottom sheet with a map of its own ----------
-  const dlg = document.createElement('dialog');
+  const dlg = document.createElement('dialog'); dlg.cdByAddress = true; // it is open while the address is a race's
   dlg.className = 'modal race-modal'; dlg.setAttribute('aria-labelledby', 'race-title');
   document.body.appendChild(dlg);
   const detail = document.createElement('article'); detail.className = 'race-detail';

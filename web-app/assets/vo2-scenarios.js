@@ -97,7 +97,7 @@
     var here = ROUTER ? h[0] === 'detail' && h[1] === 'vo2' : /\bdetail\.html$/.test(location.pathname) && q.get('m') === 'vo2', id = here ? (ROUTER ? h[2] : q.get('case')) : null;
     if (id && !V.has()) { location.replace(ALL); return; } // the examples are made from the rider's rides
     if (id && at(id) >= 0) { if (V.pick(id) && window.cdRenderCards) window.cdRenderCards(); }
-    else if (here && at(V.scenario()) >= 0) { id = V.scenario(); history.replaceState(null, '', link(id)); }
+    else if (here && at(V.scenario()) >= 0) { id = V.scenario(); history.replaceState(history.state, '', link(id)); }
     if (bar || id) draw(here ? at(id) : -1);
   }
   window.addEventListener('hashchange', route);

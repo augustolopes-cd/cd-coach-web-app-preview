@@ -644,7 +644,7 @@ window.cdPlaceSub(sub, item, 'left');   // or 'right'</code></pre>
           <span role="cell"><button class="btn btn-md btn-primary" type="button" disabled>Download</button></span>
           <span role="cell"><button class="btn btn-sm btn-primary" type="button" disabled>Save</button></span>
         </div>
-        <p>In the Passport: Large Primary for Upload, Medium Primary for Download, Large Secondary for Admin tools and the action of an empty state. Hover and press are part of the recipe; try them above.</p>
+        <p>In the Passport: Large Primary for Upload, Medium Primary for the Download of a lab test’s report, Medium Secondary where it repeats in a list (Scans &amp; documents), Large Secondary for Admin tools and the action of an empty state. Hover and press are part of the recipe; try them above.</p>
       </section>
 
       <section class="ds-section" aria-labelledby="ds-btn-icon">
@@ -837,7 +837,7 @@ tour.value(); tour.end();</code></pre>
         <h1 class="page-title">Card</h1>
         <div class="hdivider" role="presentation"></div>
       </div>
-      <p class="ds-lead">The surface that holds content: metric cards, panels, document cards and empty states. The recipe <code>card</code> is only the look (Background/Surface, Radius/16, Card Style); each card adds its own padding and layout.</p>
+      <p class="ds-lead">The surface that holds content: metric cards, panels, lists of files and empty states. The recipe <code>card</code> is only the look (Background/Surface, Radius/16, Card Style); each card adds its own padding and layout.</p>
 
       <section class="ds-section" aria-labelledby="ds-card-kinds">
         <h2 class="section-title" id="ds-card-kinds">Kinds</h2>
@@ -925,7 +925,7 @@ tour.value(); tour.end();</code></pre>
         <div class="ds-table" role="table" aria-label="Card specs">
           <div class="ds-tr ds-th" role="row"><span role="columnheader">Part</span><span role="columnheader">Class</span><span role="columnheader">Look</span><span role="columnheader">Notes</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Surface</b></span><span class="ds-usage" role="cell"><code>card</code></span><span class="ds-usage" role="cell">Background/Surface · Radius/16 · Card Style</span><span class="ds-usage" role="cell">The only elevation in the DS.</span></div>
-          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Padding</b></span><span class="ds-usage" role="cell"><code>p-4</code></span><span class="ds-usage" role="cell">16px</span><span class="ds-usage" role="cell">Metric cards, panels and document cards in the Passport.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Padding</b></span><span class="ds-usage" role="cell"><code>p-4</code></span><span class="ds-usage" role="cell">16px</span><span class="ds-usage" role="cell">Metric cards, panels and the list of files in the Passport.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Gap</b></span><span class="ds-usage" role="cell"><code>gap-4</code></span><span class="ds-usage" role="cell">16px between title and content</span><span class="ds-usage" role="cell">12px in metric and report cards.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Title</b></span><span class="ds-usage" role="cell"><code>font-label</code></span><span class="ds-usage" role="cell">Label/M · Text/Secondary</span><span class="ds-usage" role="cell">14/20, in sentence case, the same on phones.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Arrow</b></span><span class="ds-usage" role="cell"><code>card-arrow</code></span><span class="ds-usage" role="cell">Chevron, 20px · Text/Subtle, Text/Black on hover</span><span class="ds-usage" role="cell">Metric and report cards. The whole card is the link, so it is not a button.</span></div>
@@ -1177,11 +1177,28 @@ tour.value(); tour.end();</code></pre>
         <p class="ds-note">In Figma the feature title is Bold (700); the theme has no bold title, so it uses Heading/L (Semi Bold).</p>
       </section>
 
+      <section class="ds-section" aria-labelledby="ds-modal-profile">
+        <h2 class="section-title" id="ds-modal-profile">Profile</h2>
+        <p>On desktop (from 1024px), Profile is a window over the page you are on, with its sections in a list. On phones and tablets it is a page, with the sections in tabs.</p>
+        <div class="ds-table" role="table" aria-label="Profile's window parts">
+          <div class="ds-tr ds-th" role="row"><span role="columnheader">Part</span><span role="columnheader">Class</span><span role="columnheader">Look</span><span role="columnheader">Notes</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Panel</b></span><span class="ds-usage" role="cell"><code>modal pf-dialog</code></span><span class="ds-usage" role="cell">1080 × 800, or 32px from the edges in a smaller window · no padding</span><span class="ds-usage" role="cell">Always the same size, so nothing moves from one section to another.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Header</b></span><span class="ds-usage" role="cell"><code>pf-dialog-head</code></span><span class="ds-usage" role="cell">64px · title Body/L/Semi Bold, 16px · 1px Border/Subtle under it</span><span class="ds-usage" role="cell">Lower than the other modals’, as Coach’s Your memories.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Sections</b></span><span class="ds-usage" role="cell"><code>pf-dialog-side</code></span><span class="ds-usage" role="cell">240px · the Passport’s sidebar rows · 1px Border/Subtle beside it</span><span class="ds-usage" role="cell">The window’s own background.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Content</b></span><span class="ds-usage" role="cell"><code>pf-dialog-main</code></span><span class="ds-usage" role="cell">24px of padding and between the cards · only this part scrolls</span><span class="ds-usage" role="cell">Cards on Background/Raised, as in the workout window.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Facts</b></span><span class="ds-usage" role="cell"><code>pf-facts</code></span><span class="ds-usage" role="cell">Two columns, four with room · the name over its value</span><span class="ds-usage" role="cell">Read only: the card’s Edit opens the form.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Rows</b></span><span class="ds-usage" role="cell"><code>pf-list</code> <code>pf-row</code></span><span class="ds-usage" role="cell">Text on the left, one action on the right · 1px Border/Subtle between rows</span><span class="ds-usage" role="cell">Apps, Account, Help.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Week</b></span><span class="ds-usage" role="cell"><code>pf-week</code> <code>pf-bar</code></span><span class="ds-usage" role="cell">A bar a day, 72px high at most · Radius/8</span><span class="ds-usage" role="cell">How long each day has for training.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Channels</b></span><span class="ds-usage" role="cell"><code>pf-note</code></span><span class="ds-usage" role="cell">A column for Email and one for Push · <code>switch</code></span><span class="ds-usage" role="cell">With no room for the columns, the switches go under the text, each with its channel’s name.</span></div>
+        </div>
+      </section>
+
       <section class="ds-section" aria-labelledby="ds-modal-behaviour">
         <h2 class="section-title" id="ds-modal-behaviour">Behaviour</h2>
         <ul class="ds-list">
           <li><b>Opening:</b> any button with <code>data-open="id"</code> opens that dialog. It rises 8px and fades in (180ms).</li>
           <li><b>Closing:</b> the close button, a click on the backdrop or Esc, the same for every modal and sheet, those made by a script included (the delete confirm, the workout window). It fades out (140ms) before closing. With a menu open inside it (the workout's More), Esc closes the menu first. Closing a confirm without its button does nothing (nothing is deleted).</li>
+          <li><b>Back in the browser:</b> closes the window on top, and the page under it stays. Pressed again, it goes to the page before. A race in Events is part of the address, so there Back goes to the map or the list.</li>
           <li><b>Closing a form with work in it:</b> when it isn’t saved anywhere, every way out asks first (Leave without saving?), and says what is kept and what isn’t. The button that stays is the Primary one. <code>dialog.cdAsk</code>: a function that returns true when it asks.</li>
           <li><b>Phones and tablets:</b> a bottom sheet: it slides up from the bottom (320ms) and back down (240ms); the title is centred in Text/Secondary over its line, with the X in the corner; 40px of padding at the bottom.</li>
           <li><b>Focus:</b> stays inside the modal while it is open and goes back to the button that opened it.</li>
@@ -1427,7 +1444,7 @@ tour.value(); tour.end();</code></pre>
         <div class="ds-stage">
           <figure class="ds-specimen"><span class="inline-flex items-center gap-2"><label class="cursor-pointer font-text-default-semibold" for="ds-sw-1">Show rider</label><button class="switch-sm" id="ds-sw-1" type="button" role="switch" aria-checked="true" data-ds-switch><span></span></button></span><figcaption><code>switch-sm</code> · 32 × 20 · on · also in dropdown rows (Admin tools on desktop)</figcaption></figure>
           <figure class="ds-specimen"><span class="inline-flex items-center gap-2"><label class="cursor-pointer font-text-default-semibold" for="ds-sw-2">Show rider</label><button class="switch-sm" id="ds-sw-2" type="button" role="switch" aria-checked="false" data-ds-switch><span></span></button></span><figcaption><code>switch-sm</code> · off</figcaption></figure>
-          <figure class="ds-specimen"><span class="inline-flex items-center gap-2"><label class="cursor-pointer font-text-default-semibold" for="ds-sw-3">Notifications</label><button class="switch" id="ds-sw-3" type="button" role="switch" aria-checked="true" data-ds-switch><span></span></button></span><figcaption><code>switch</code> · 44 × 24 · in sheet rows (Admin tools on phones)</figcaption></figure>
+          <figure class="ds-specimen"><span class="inline-flex items-center gap-2"><label class="cursor-pointer font-text-default-semibold" for="ds-sw-3">Notifications</label><button class="switch" id="ds-sw-3" type="button" role="switch" aria-checked="true" data-ds-switch><span></span></button></span><figcaption><code>switch</code> · 44 × 24 · in sheet rows (Admin tools on phones) and in the Profile’s cards</figcaption></figure>
         </div>
       </section>
 
@@ -1439,6 +1456,7 @@ tour.value(); tour.end();</code></pre>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Track, on</b></span><span class="ds-usage" role="cell"><code>aria-checked="true"</code></span><span class="ds-usage" role="cell">Action/Primary/Default</span><span class="ds-usage" role="cell">The state is read from the attribute: no extra class.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Knob</b></span><span class="ds-usage" role="cell">the only child <code>&lt;span&gt;</code></span><span class="ds-usage" role="cell">16 or 20px · white · small shadow</span><span class="ds-usage" role="cell">The one shadow besides Card Style, agreed with the developers.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Label</b></span><span class="ds-usage" role="cell"><code>&lt;label for&gt;</code></span><span class="ds-usage" role="cell">Body/M/Semi Bold, 8px before the switch</span><span class="ds-usage" role="cell">Clicking the label toggles it too.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Touch area</b></span><span class="ds-usage" role="cell">both sizes</span><span class="ds-usage" role="cell">at least 40 × 40 on touch screens</span><span class="ds-usage" role="cell">The switch looks the same: the taps around it count too.</span></div>
         </div>
       </section>
 
@@ -2357,7 +2375,6 @@ distance.value(); // a number, or null</code></pre>
           <li><b>Experiments:</b> does it stay or not? Only switches, off by default. Once decided it leaves this list: it becomes part of the app, or is deleted.
             <ul class="ds-list">
               <li><b>Side navigation:</b> on desktop (from 1024px), the main navigation in a narrow sidebar with icons, in place of the top menu. Off by default.</li>
-              <li><b>Profile in a modal:</b> on desktop (from 1024px), Profile opens in a window over the page you are on, in place of a page of its own. Off by default. Only in this single-page version, not in the separate pages.</li>
               <li><b>Avatar borders:</b> turns the avatar borders experiment on or off (below).</li>
               <li><b>Chat groups:</b> the rider’s groups in Coach’s chat list: New group, Move to group, dragging a chat, and From Coach (Chat). Off by default.</li>
               <li><b>Serif chat text:</b> Coach’s messages in Source Serif 4 (Chat). Off by default.</li>
@@ -2457,7 +2474,7 @@ distance.value(); // a number, or null</code></pre>
           <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="trend-fall"></span><figcaption><b>Trend, falling</b><span><code>trend-fall</code> · 24px</span><span>Text/Secondary</span><span class="ds-icon-use">What is expected next, on a metric’s page: going down. Going up is Trend.</span></figcaption></figure>
           <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="trend-level"></span><figcaption><b>Trend, level</b><span><code>trend-level</code> · 24px</span><span>Text/Secondary</span><span class="ds-icon-use">What is expected next, on a metric’s page: holding steady.</span></figcaption></figure>
           <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="scale"></span><figcaption><b>Scale</b><span><code>scale</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Body.</span></figcaption></figure>
-          <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="trophy"></span><figcaption><b>Trophy</b><span><code>trophy</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Racing, and a podium in it.</span></figcaption></figure>
+          <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="trophy"></span><figcaption><b>Trophy</b><span><code>trophy</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Racing, and a podium in it: beside the position indoor, and with what it is (Bronze · Masters B) under it outdoor.</span></figcaption></figure>
           <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="sleep"></span><figcaption><b>Sleep</b><span><code>sleep</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Energy.</span></figcaption></figure>
           <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="bike"></span><figcaption><b>Bike</b><span><code>bike</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Bike fits. Rides in a Coach answer and the ride-ready notification.</span></figcaption></figure>
           <figure class="ds-icon"><span class="ds-icon-box" data-ds-draw="flask"></span><figcaption><b>Flask</b><span><code>flask</code> · 24px</span><span>Text/Muted · Text/Purple when current</span><span class="ds-icon-use">Lab tests.</span></figcaption></figure>

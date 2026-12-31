@@ -29,7 +29,7 @@
   var DRIVE = [['joy', 'I ride for the joy of it (health and balance)'], ['challenge', 'I like a challenge, but keep it sustainable'], ['limits', 'I\'m competitive and like to test my limits'], ['goals', 'I have specific performance goals to hit']];
   var WHERE = [['indoor', 'Mostly indoors (gym or home)'], ['outdoor', 'Mostly outdoors'], ['mixed', 'A mix of both']];
   var ISSUES = [['none', 'No physical issues'], ['injury', 'A recent injury'], ['surgery', 'A recent surgery or medical procedure'], ['joints', 'Joint or knee problems'], ['back', 'Back pain or issues'], ['heart', 'Heart condition'], ['asthma', 'Asthma'], ['pregnancy', 'Pregnancy or postpartum']];
-  var GOALS = [['race', 'Preparing for an important race'], ['ftp', 'Increasing FTP'], ['weight', 'Weight loss'], ['fitter', 'I just want to get fitter'], ['custom', 'Something else - describe your personal goal']];
+  var GOALS = [['race', 'Preparing for an important race'], ['ftp', 'Increasing FTP'], ['weight', 'Weight loss'], ['fitter', 'I just want to get fitter'], ['custom', 'Something else']];
   var SEX = [['female', 'Female'], ['male', 'Male'], ['other', 'Other / prefer not to say']];
   var DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   var label = function (list, v) { var x = list.filter(function (o) { return o[0] === v; })[0]; return x ? x[1] : ''; };
@@ -83,9 +83,11 @@
   var NONE = '<span class="text-body-muted" translate="no">–</span>';
   var V = function (v, unit) { return v === null || v === '' ? NONE : '<span translate="no">' + esc(v) + (unit ? ' ' + unit : '') + '</span>'; };
   var button = function (act, text, kind, more) { return '<button class="btn btn-md btn-' + (kind || 'secondary') + '" type="button" data-pf="' + act + '"' + (more || '') + '>' + text + '</button>'; };
+  // In the window a section's title is an h3 under Profile, so what is in it goes two levels down
+  var H = function (n) { return 'h' + (n + (modal && modal.open ? 2 : 0)); };
   var card = function (title, action, body, cls) {
     var id = 'pf-' + title.toLowerCase().replace(/[^a-z]+/g, '-');
-    return '<section class="card pf-card' + (cls ? ' ' + cls : '') + '" aria-labelledby="' + id + '"><div class="pf-head"><h2 class="font-title-4-mobile lg:font-title-4" id="' + id + '">' + title + '</h2>' + (action || '') + '</div>' + body + '</section>';
+    return '<section class="card pf-card' + (cls ? ' ' + cls : '') + '" aria-labelledby="' + id + '"><div class="pf-head"><' + H(2) + ' class="font-title-4-mobile lg:font-title-4" id="' + id + '">' + title + '</' + H(2) + '>' + (action || '') + '</div>' + body + '</section>';
   };
   var edit = function (act, name) { return button(act, 'Edit', 'secondary', ' aria-haspopup="dialog" aria-label="' + name + '"'); };
   var facts = function (rows, cls) { return '<dl class="pf-facts' + (cls ? ' ' + cls : '') + '">' + rows.map(function (r) { return '<div><dt class="font-label text-body-muted">' + r[0] + '</dt><dd class="font-text-default">' + r[1] + '</dd></div>'; }).join('') + '</dl>'; };
@@ -132,11 +134,11 @@
         }).join('') + '</ul>') : '') +
         (off.length ? card('Connect more apps', guide, '<ul class="pf-list">' + off.map(function (a) { return row({ name: a.name, brand: 1, tag: a.beta ? BETA : '', text: gives(a), end: button('connect:' + a.id, 'Connect', 'secondary', ' aria-label="Connect ' + a.name + '"') }); }).join('') + '</ul>') : '') +
         card('Calendar subscription', S.calendar ? '<span class="tag tag-success">On</span>' : button('calendar-on', 'Connect', 'secondary', ' aria-label="Connect your calendar"'),
-          small('See your workouts and races in your Google, Apple or Outlook calendar') + (S.calendar ? '<div class="field"><label class="field-label" for="pf-cal">Paste this link into your calendar</label><div class="flex gap-2"><input class="input min-w-0 flex-1" id="pf-cal" readonly translate="no" value="https://example.com/calendar/' + WHO + '.ics">' + button('copy', 'Copy') + '</div></div>' +
+          small('See your workouts and races in your Google, Apple or Outlook calendar') + (S.calendar ? '<div class="field"><label class="field-label" for="pf-cal">Paste this link into your calendar</label><div class="flex flex-wrap gap-2"><input class="input min-w-0 flex-[1_1_180px]" id="pf-cal" readonly translate="no" value="https://example.com/calendar/' + WHO + '.ics">' + button('copy', 'Copy') + '</div></div>' +
             small('Anyone with this link can see your training plan.') + '<div class="flex justify-end">' + button('calendar-off', 'Turn off', 'ghost') + '</div>' : ''));
     },
     notifications: function () {
-      var cell = function (n, ch, name) { return '<div class="pf-cell">' + (n[3].indexOf(ch) >= 0 ? sw(n[0] + '.' + ch, S.notes[n[0]][ch], n[1] + ': ' + name) : '<span class="text-body-subtle" aria-hidden="true">–</span>') + '</div>'; };
+      var cell = function (n, ch, name) { return '<div class="pf-cell' + (n[3].indexOf(ch) >= 0 ? '' : ' is-none') + '">' + (n[3].indexOf(ch) >= 0 ? '<span class="pf-channel font-label text-body-muted" aria-hidden="true">' + name + '</span>' + sw(n[0] + '.' + ch, S.notes[n[0]][ch], n[1] + ': ' + name) : '<span class="text-body-subtle" aria-hidden="true">–</span>') + '</div>'; };
       return '<section class="card pf-card" aria-label="Notifications">' + small('Choose how the coach reaches you for each event. You can change these any time.') +
         '<div class="pf-notes"><div class="pf-note pf-note-head font-label text-body-muted" aria-hidden="true"><span></span><span class="pf-cell">Email</span><span class="pf-cell">Push</span></div>' +
         NOTES.map(function (n) { return '<div class="pf-note" role="group" aria-label="' + n[1] + '"><div class="flex min-w-0 flex-col gap-1"><p class="font-text-default-semibold">' + n[1] + '</p>' + small(n[2]) + '</div>' + cell(n, 'email', 'Email') + cell(n, 'push', 'Push') + '</div>'; }).join('') + '</div></section>';
@@ -145,15 +147,15 @@
       var trial = S.sub.status === 'trial';
       return card('Your plan', trial ? button('subscribe', 'View plans', 'primary') : button('manage', 'Manage subscription'), facts([
           ['Status', '<span class="tag ' + (trial ? 'tag-info' : 'tag-success') + '">' + (trial ? 'Trial' : 'Active') + '</span>']].concat(trial ? [] : [['Plan', 'Yearly']], [[trial ? 'Trial ends' : 'Renews', date(S.sub.until)]])) +
-          '<p class="font-text-small text-body-muted" role="status" data-pf-sub hidden></p>') +
+          '<p class="font-text-small text-body-muted" role="status" data-pf-note hidden></p>') +
         card('Redeem a code', '', small('Got a coupon? Enter it below to add free weeks to your subscription. Discount codes are applied at checkout.') +
-          '<form class="field" data-pf-code novalidate><label class="field-label" for="pf-code">Got a coupon?</label><div class="flex gap-2"><input class="input min-w-0 flex-1" id="pf-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter your code" aria-describedby="pf-code-out"><button class="btn btn-lg btn-secondary" disabled>Apply</button></div><p id="pf-code-out" role="status"></p></form>');
+          '<form class="field" data-pf-code novalidate><label class="field-label" for="pf-code">Code</label><div class="flex flex-wrap gap-2"><input class="input min-w-0 flex-[1_1_180px]" id="pf-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter your code" aria-describedby="pf-code-out"><button class="btn btn-lg btn-secondary" disabled>Apply</button></div><p id="pf-code-out" role="status"></p></form>');
     },
     account: function () {
       var only = [S.password, S.google, S.apple].filter(Boolean).length < 2;
       var login = function (id, name) {
         var stuck = S[id] && only;
-        return row({ name: name, brand: 1, tag: S[id] ? CONNECTED : '', text: small(stuck ? 'Cannot unlink - set a password first so you keep a way to sign in.' : 'Link your ' + name + ' account for faster sign-in.'),
+        return row({ name: name, brand: 1, tag: S[id] ? CONNECTED : '', text: small(stuck ? 'Cannot unlink - set a password first so you keep a way to sign in.' : S[id] ? 'You can sign in with ' + name + '.' : 'Link your ' + name + ' account for faster sign-in.'),
           end: S[id] ? (stuck ? '' : button('unlink:' + id, 'Unlink account', 'ghost', ' aria-label="Unlink ' + name + '"')) : button('link:' + id, 'Link ' + name + ' account') });
       };
       return card('How you sign in', '', '<ul class="pf-list is-stack">' +
@@ -163,7 +165,8 @@
         card('Language and theme', '', '<div class="pf-two">' + ['language', 'theme'].map(function (k) {
           return '<div class="field"><span class="field-label" id="pf-' + k + '-label">' + (k === 'theme' ? 'Theme' : 'Language') + '</span><button class="input field-date" id="pf-' + k + '" type="button" aria-labelledby="pf-' + k + '-label pf-' + k + '-value"><span id="pf-' + k + '-value" data-select-value></span>' + CD_ICON('chevron-down', 'text-body-subtle') + '</button></div>';
         }).join('') + '</div>') +
-        card('Delete account', button('delete', 'Delete account', 'delete', ' aria-haspopup="dialog"'), small('Permanently deletes your account and all of your data. This cannot be undone.'));
+        card('Delete account', button('delete', 'Delete account', 'delete', ' aria-haspopup="dialog"'), small('Permanently deletes your account and all of your data. This cannot be undone.') +
+          '<p class="font-text-small text-body-muted" data-pf-note hidden></p>');
     },
     help: function () {
       return card('Guides', '', '<ul class="pf-list">' + GUIDES.map(siteRow).join('') + '</ul>') +
@@ -201,7 +204,7 @@
   }
   var COLORS = ['--color-zone-gray', '--color-zone-blue', '--color-zone-emerald', '--color-zone-amber', '--color-zone-orange', '--color-zone-red', '--color-chart-power'];
   function zones(title, model, rows, unit) {
-    return '<div class="flex min-w-0 flex-col gap-2"><h3 class="flex flex-wrap items-baseline gap-x-2 font-text-default-semibold"><span>' + title + '</span>' + (model ? ' <span class="font-text-small text-body-muted">' + model + '</span>' : '') + '</h3>' +
+    return '<div class="flex min-w-0 flex-col gap-2"><' + H(3) + ' class="flex flex-wrap items-baseline gap-x-2 font-text-default-semibold"><span>' + title + '</span>' + (model ? ' <span class="font-text-small text-body-muted">' + model + '</span>' : '') + '</' + H(3) + '>' +
       (rows ? '<ul class="pf-zone-rows">' + rows.map(function (z, i) {
         return '<li><i style="background:var(' + COLORS[i] + ')"></i><span class="font-text-small-semibold text-body-muted" translate="no">Z' + (i + 1) + '</span><span class="font-text-small text-body-muted" translate="no">' + z.share.replace('<', '&lt;') + '</span><span class="font-text-small-semibold tabular-nums" translate="no">' + z.from + (z.to === null ? '+' : '–' + z.to) + ' ' + unit + '</span></li>';
       }).join('') + '</ul>' : small('Set LTHR above to see absolute bpm.')) + '</div>';
@@ -253,7 +256,7 @@
       saved = v;
       window.cdCloseDialog(d);
     });
-    d.addEventListener('close', function () { if (saved) { o.done(saved, d); keep(); draw(opener && opener.dataset.pf); say(o.said || 'Changes saved.'); } setTimeout(function () { d.remove(); }, 0); });
+    d.addEventListener('close', function () { if (saved) { o.done(saved, d); keep(); draw(opener && opener.dataset.pf); say(o.said || 'Changes saved.'); if (o.after) o.after(); } setTimeout(function () { d.remove(); }, 0); });
     if (o.ready) o.ready(d);
     if (o.change) o.change(d, get);
     window.cdOpenDialog(d, opener);
@@ -283,7 +286,7 @@
     var text = function (t) { return '<p class="font-text-default text-body-muted">' + t + '</p>'; };
     var STEP = {
       theirs: function () {
-        step('Now on ' + T + '\'s page', text('You sign in there and allow CD Coach to read your results. It only takes once, and CD Coach never sees your password.') + small('This is a prototype: in the app, this step is ' + T + '\'s own page.'), [['close', 'Don\'t allow', 'ghost'], ['look', 'Allow', 'primary']]);
+        step('Now on ' + T + '\'s page', text('You sign in there and allow CD Coach to read your results. You only do it once, and CD Coach never sees your password.') + small('This is a prototype: in the app, this step is ' + T + '\'s own page.'), [['close', 'Don\'t allow', 'ghost'], ['look', 'Allow', 'primary']]);
       },
       look: function () {
         if (S.apps.indexOf('timing') < 0) S.apps.push('timing');
@@ -329,7 +332,7 @@
     details: function (b) {
       form({ title: 'Edit details', two: true, wide: true, fields: [
         { k: 'first', label: 'First name', value: S.first, auto: 'given-name', error: 'Enter your first name' }, { k: 'last', label: 'Last name', value: S.last, auto: 'family-name', error: 'Enter your last name' },
-        { k: 'dob', label: 'Date of birth', type: 'date', value: S.dob.split('-').reverse().join('/'), hint: 'DD/MM/YYYY', error: 'Enter your date of birth' }, { k: 'sex', label: 'Sex', type: 'select', value: S.sex || 'other', options: SEX },
+        { k: 'dob', label: 'Date of birth', type: 'date', value: S.dob.split('-').reverse().join('/'), hint: 'DD/MM/YYYY', error: 'Enter a valid date, as DD/MM/YYYY' }, { k: 'sex', label: 'Sex', type: 'select', value: S.sex || 'other', options: SEX },
         { k: 'height', label: 'Height', type: 'number', unit: 'cm', value: S.height, error: 'Enter a height between 100 and 230' }, { k: 'weight', label: 'Weight', type: 'number', decimals: 1, unit: 'kg', value: S.weight, error: 'Enter a weight between 30 and 200' },
         { k: 'country', label: 'Country', value: S.country, auto: 'country-name' }, { k: 'city', label: 'City', value: S.city, auto: 'address-level2' }, { k: 'phone', label: 'Phone number', type: 'tel', value: S.phone, auto: 'tel' }],
         check: function (v) { return [!v.first && 'first', !v.last && 'last', !dobIso(v.dob) && 'dob', out(v.height, 100, 230) && 'height', out(v.weight, 30, 200) && 'weight'].filter(Boolean); },
@@ -339,13 +342,13 @@
       var bpm = 'Enter a value between 25 and 240';
       form({ title: 'Edit training settings', two: true, wide: true, intro: small('W/kg and your zones are worked out from these numbers.'), fields: [
         { k: 'ftp', label: 'FTP', type: 'number', unit: 'w', value: S.ftp, error: 'Enter an FTP between 50 and 600' }, { k: 'maxhr', label: 'Cycling max HR', type: 'number', unit: 'bpm', value: S.maxhr, error: bpm },
-        { k: 'cp', label: 'Critical power', type: 'number', unit: 'w', value: S.cp }, { k: 'lthr', label: 'Cycling LTHR', type: 'number', unit: 'bpm', value: S.lthr, error: bpm },
-        { k: 'w', label: 'W\'', type: 'number', decimals: 1, unit: 'kJ', value: S.w }, { k: 'rest', label: 'Resting HR', type: 'number', unit: 'bpm', value: S.rest, error: bpm }],
-        check: function (v) { return [(!v.ftp || out(v.ftp, 50, 600)) && 'ftp'].concat(['maxhr', 'lthr', 'rest'].map(function (k) { return out(v[k], 25, 240) && k; })).filter(Boolean); }, done: take }, b);
+        { k: 'cp', label: 'Critical power', type: 'number', unit: 'w', value: S.cp, error: 'Enter a value between 50 and 600' }, { k: 'lthr', label: 'Cycling LTHR', type: 'number', unit: 'bpm', value: S.lthr, error: bpm },
+        { k: 'w', label: 'W\'', type: 'number', decimals: 1, unit: 'kJ', value: S.w, error: 'Enter a value between 1 and 100' }, { k: 'rest', label: 'Resting HR', type: 'number', unit: 'bpm', value: S.rest, error: bpm }],
+        check: function (v) { return [(!v.ftp || out(v.ftp, 50, 600)) && 'ftp', out(v.cp, 50, 600) && 'cp', out(v.w, 1, 100) && 'w'].concat(['maxhr', 'lthr', 'rest'].map(function (k) { return out(v[k], 25, 240) && k; })).filter(Boolean); }, done: take }, b);
     },
     week: function (b) {
       var week = S.week.map(function (m) { return { on: m > 0, min: m || 60 }; });
-      form({ title: 'Edit availability', wide: true, intro: small('Tick the days you could train and how long. Disabled days = rest days.'),
+      form({ title: 'Edit availability', wide: true, intro: small('Turn on the days you could train and set how long. The others are rest days.'),
         html: '<div class="onb-box pf-days">' + DAYS.map(function (n, i) {
           return '<div class="onb-day" data-i="' + i + '"><span class="flex min-w-0 flex-1 items-center gap-2"><button class="switch-sm" id="pf-day-' + i + '" type="button" role="switch" aria-labelledby="pf-day-' + i + '-l"><span></span></button><label class="flex-1 cursor-pointer py-2 font-text-default" for="pf-day-' + i + '" id="pf-day-' + i + '-l">' + n + '</label></span><span class="font-text-small text-body-muted" data-rest>Rest</span>' +
             '<span class="flex items-center gap-1" role="group" aria-labelledby="pf-day-' + i + '-l" data-time><button class="icon-btn" type="button" data-m="-30" aria-label="30 minutes less">' + CD_ICON('minus') + '</button><span class="min-w-16 text-center font-text-default-semibold tabular-nums" aria-live="polite" translate="no" data-value></span><button class="icon-btn" type="button" data-m="30" aria-label="30 minutes more">' + CD_ICON('plus') + '</button></span></div>';
@@ -397,7 +400,7 @@
       form({ title: 'Delete account', save: 'Delete my account', said: 'This is a prototype: nothing was deleted.', intro: '<p class="font-text-default text-body-muted">This permanently deletes your account and everything in it: your activities, wellness history, training plans and coach conversations. It cannot be undone and we cannot recover it afterwards.</p>' +
           (S.sub.status === 'active' ? '<p class="font-text-default text-body-muted">Your subscription will be cancelled straight away and you won\'t be charged again.</p>' : ''),
         fields: [{ k: 'sure', label: 'Type DELETE to confirm.', error: 'Type DELETE to confirm.' }], ready: function (d) { d.querySelector('[type="submit"]').className = 'btn btn-lg btn-delete'; },
-        check: function (v) { return v.sure === 'DELETE' ? [] : ['sure']; }, done: function () {} }, b);
+        check: function (v) { return v.sure === 'DELETE' ? [] : ['sure']; }, done: function () {}, after: function () { note('This is a prototype: nothing was deleted.'); } }, b);
     },
     connect: function (b, id) { if (id === 'timing') { timing(b); return; } S.apps.push(id); keep(); draw(); heading().focus({ preventScroll: true }); say('Connected'); },
     disconnect: function (b, id) { var a = APPS.filter(function (x) { return x.id === id; })[0], i = a.ask.indexOf('?') + 1; ask(a.ask.slice(0, i), a.ask.slice(i + 1), 'Disconnect', b, function () { S.apps = S.apps.filter(function (x) { return x !== id; }); }); },
@@ -406,9 +409,9 @@
     'calendar-on': function () { S.calendar = true; keep(); draw('copy'); },
     'calendar-off': function (b) { ask('Turn off the calendar subscription?', 'Calendars subscribed to it will stop updating.', 'Turn off', b, function () { S.calendar = false; }); },
     copy: function (b) { var i = box.querySelector('#pf-cal'); i.select(); if (navigator.clipboard) navigator.clipboard.writeText(i.value).catch(function () {}); b.textContent = 'Copied'; say('Copied'); setTimeout(function () { b.textContent = 'Copy'; }, 2000); },
-    manage: function () { later(); }, subscribe: function () { later(); }
+    manage: function () { note('In the app, this opens the payment page.'); }, subscribe: function () { note('In the app, this opens the payment page.'); }
   };
-  function later() { var p = box.querySelector('[data-pf-sub]'); p.textContent = 'In the app, this opens the payment page.'; p.hidden = false; }
+  function note(text) { var p = box.querySelector('[data-pf-note]'); p.textContent = text; p.hidden = false; } // under what was pressed
 
   // ---------- Drawing ----------
   var body = box.querySelector('[data-profile-body]'), title = view.querySelector('h1'), who = box.querySelector('[data-profile-who]'), current = '';
@@ -454,7 +457,7 @@
     if (good) { var t = new Date(S.sub.until + 'T12:00:00'); t.setDate(t.getDate() + 28); S.sub.until = t.toISOString().slice(0, 10); keep(); draw(); i = box.querySelector('#pf-code'); }
     var p = box.querySelector('#pf-code-out');
     p.className = good ? 'font-text-small text-good' : 'field-error';
-    p.textContent = good ? 'Done - your next renewal is now ' + date(S.sub.until) + '.' : 'We don\'t recognise that code.';
+    p.textContent = good ? (S.sub.status === 'trial' ? 'Done - your trial now ends on ' : 'Done - your next renewal is now ') + date(S.sub.until) + '.' : 'We don\'t recognise that code.';
     if (!good) i.classList.add('is-error');
     i.focus();
   });
@@ -477,12 +480,12 @@
     if (s) a.insertAdjacentHTML('afterbegin', CD_ICON(s[2], 'side-tab-icon'));
   });
 
-  // ---------- Profile in a modal (Admin tools > Experiments, on by default) ----------
-  // From 1024px, in the artifact: the sections in a list on the left, the same content on the right, over the page the rider
+  // ---------- On desktop, a window ----------
+  // From 1024px, in the artifact (the separate profile.html is always a page): the sections in a list on the left, the same content on the right, over the page the rider
   // is on. The address stays that page's. The content is the page's own, moved here while the modal is open.
   var wide = window.matchMedia('(min-width: 1024px)');
   var busy = 0;
-  function modalOn() { return !!router && root.dataset.profileModal === 'on' && wide.matches; }
+  function modalOn() { return !!router && wide.matches; }
   function build() {
     modal = document.createElement('dialog');
     modal.className = 'modal pf-dialog';
@@ -526,12 +529,15 @@
   }, true);
   // Its own address (a link from elsewhere): over Overview
   function fromAddress(key) {
-    history.replaceState(null, '', '#overview');
+    history.replaceState(history.state, '', '#overview');
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     openModal(key);
   }
-  // A window made narrower goes to the page
-  wide.addEventListener('change', function () { if (modal && modal.open && !wide.matches) { modal.close(); location.hash = '#profile/' + current; } });
+  // A browser window made narrower goes to the page, and made wider to the window (a tablet turned on its side), unless a form is open
+  wide.addEventListener('change', function () {
+    if (!wide.matches) { if (modal && modal.open) { modal.close(); location.hash = '#profile/' + current; } }
+    else if (router && !view.hidden && !document.querySelector('dialog[open]')) fromAddress(current);
+  });
 
   // Numbers and dates follow the language
   new MutationObserver(function () { if (current && !document.querySelector('dialog[open]:not(.pf-dialog)')) draw(); }).observe(root, { attributes: true, attributeFilter: ['lang'] });

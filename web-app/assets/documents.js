@@ -129,7 +129,7 @@
       onDelete: function () { remove(doc); }
     });
   }
-  // The row shrinks away, then focus moves to the next card's More (or the previous one, or the page title)
+  // The row shrinks away, then focus moves to the next row's More (or the previous one, or the page title)
   function remove(doc) {
     var el = list.querySelector('[data-doc="' + CSS.escape(doc.id) + '"]'), all = [].slice.call(list.querySelectorAll('[data-doc]')), at = all.indexOf(el), next = el && (all[at + 1] || all[at - 1]);
     var done = function () {

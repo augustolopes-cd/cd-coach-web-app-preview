@@ -24,9 +24,13 @@ then this file starts empty again.
   the browser stops for a moment to draw the content, and with a fast start the fade was over by then. The same with reduced motion.
 
 **Profile (new page)**
-- Profile, in the account menu, opens a page of its own (it went to Overview before). The content is the app's Profile, in our design, with a sidebar
-  like the Passport's (tabs on phones): Personal details, Training settings, Apps, Notifications, Subscription, Account and Help.
-  The content is in the middle of the page, 768px wide, as in Your memories.
+- Profile, in the account menu, has a design of its own (it went to Overview before). The content is the app's Profile: Personal details, Training settings,
+  Apps, Notifications, Subscription, Account and Help.
+- On desktop (from 1024px) it is a window over the page the rider is on, with the sections in a list on the left. The list is the Passport's sidebar: the same width
+  and rows, on the window's own background. The window looks like the other modals (Background/Elevated, no border), with the workout window's cards in it
+  (Background/Raised). On those cards, in Dark, Secondary and Delete buttons are a step lighter than the card, as on the other cards, with no outline, and so is
+  a field's list. Its header is lower than the other modals': 64px with a 16px title, as Your memories, not 88px and 24px.
+- On phones and tablets it is a page, with the sections in tabs. A window made wider or narrower (a tablet turned on its side) goes from one to the other.
 - Personal details: the photo is the normal round avatar, 64px. The frame (squircle and ring) stays only in the Passport. Change photo and Delete are buttons beside the photo. On You and Power they stay in the photo's menu.
 - Each card has one Edit, which opens a form (a sheet on phones). W/kg and the zones are worked out from the numbers.
 - Training settings > Training zones: a card of its own. With a lactate test or a VO2 max test that gives zones, the rider chooses what the zones are
@@ -37,10 +41,11 @@ then this file starts empty again.
   LT2, not the same: a coach has to check the rule before the app uses it.
 - Training settings: the week is shown as a bar a day. Let CD Coach build my plan is a switch on the page, beside the goal.
 - Apps: the connected ones come first, then the ones to connect. Disconnecting asks first and says what stops.
-- Notifications: a column for Email and one for Push. The app doesn't say the channel of Weekly summary, Morning report and CD Coach updates: here it
+- Notifications: a column for Email and one for Push. On the narrowest phones, or with a larger browser text, the switches go under the text, each with its channel's name. The app doesn't say the channel of Weekly summary, Morning report and CD Coach updates: here it
   is email, push and email, from their texts. To be confirmed.
 - Account puts together what the app has in Profile (email), Apps (Google, Apple), Password (with Delete account) and Language, and adds the theme. The last way to
   sign in can't be unlinked. Delete account asks to type DELETE.
+- Forms say what is wrong with a value: the date of birth has to be a real date, critical power goes from 50 to 600 w and W' from 1 to 100 kJ.
 - Help has what helped in the footer, which the design no longer has: the guides (Knowledge base, FAQ, How to talk to your Coach, Cycling terms explained,
   Menstrual cycle), the contact email, the mobile app's downloads, and Terms and Privacy at the end. The account menu has a new line, Help, that
   opens it, on phones too. Apps & devices is in Apps, beside the apps to connect.
@@ -55,20 +60,21 @@ then this file starts empty again.
   time. The season is chosen in the title's row. In Portuguese: Provas, Época.
 - Results: the season's totals, then a card a race, by month, or a list; the choice is remembered. All, Indoor or Outdoor choose which races,
   and the totals change with them: a virtual podium and one on the road are never added up. Each race has the icon and the colour it has in Events. Indoor leads with the position,
-  outdoor with the time. A podium has the trophy.
+  outdoor with the time. A podium has the trophy: indoor beside the position; outdoor in a line under it that says what it is (Bronze · Masters B), as the position is of
+  everyone and the podium can be of the age group. On phones, the list has only the time outdoor. When a line doesn't fit, the place is cut, never the distance.
 - Palmarès: a medal for each outdoor race finished, over the whole career, with its name, how far, its climbs, and a year on the rim for each edition. It has the
   category's colour; gold, silver and bronze only for the first three, of all or of the age group.
 - The medals are in 3D: heavy metal, with the climbs in layers of enamel and the time of each edition on the back. They spin in and lean to the pointer or,
   on phones, with the scroll. On its race's page a medal turns by dragging, and a tap shows its back. Without WebGL, a flat medal.
 - A race has a page of its own: its facts, the result and the rider's effort and, outdoor, the medal and the other editions.
 - Where the races come from: MyWhooshInfo for the indoor ones and, new, a race timing service for the outdoor ones, both in Profile > Apps. "OutRacing" is a made-up
-  name that stands in for it. With neither, the page offers to connect them. Without the race timing, Outdoor and Palmarès say what it brings, with the button to connect it.
+  name that stands in for it. A rider with no races sees an offer to connect them. Without the race timing, the indoor results stay, and Outdoor and Palmarès say what it brings, with the button to connect it.
 - Connecting the race timing: the rider signs in and allows it on the service's own page, once, so CD Coach never has the password. Then CD Coach looks for their
   races and shows how many it found, how many are matched to a ride, and the first medals. With none under that account, it offers to use another one. In
-  Profile > Apps the row has the Beta tag, connected or not, and says whose account it is. Disconnecting takes the outdoor results and the medals out of Racing; connecting again brings them back.
+  Profile > Apps the row has the Beta tag, connected or not, and says whose account it is. Disconnecting takes the outdoor results and the medals out of Racing; connecting again brings them back. When one of those races is open, its page gives way to Racing.
 - A result from a day without a ride in CD Coach is shown too, without the effort.
 - Body composition is now called Body (Corpo), in the sidebar and as the page's title.
-- Design System: Race > Medal, the medals' colours in Colors, Tabs > Views of a page, and the trophy in Icons.
+- Design System: Race > Medal, the medals' colours in Colors, Tabs > Views of a page, and the trophy in Icons. Modal > Profile has the Profile's window.
 
 **Scans & documents**
 - One list instead of a card for each file: a document doesn't open, and the cards looked as if they did. A row has the file's name, its kind, when it
@@ -88,19 +94,19 @@ then this file starts empty again.
   card (the menus in Scans & documents, the photo's in Power). In Light nothing changes. Design System > Dropdown.
 - iPhone and iPad (iOS and iPadOS 26), with the app on the Home Screen: what had scrolled away showed behind the clock, in the status bar. Now that
   strip has the header's colour, or the frame's with Side navigation on.
+- Back in the browser with a window open closes the window, and the page stays. Before, the page behind it changed and the window stayed open. With one
+  window over another, it closes one at a time. The same for the sheets on phones. A form that asks before closing still asks. Design System > Modal > Behaviour.
+- The tab of the browser has the race's name on a race's page, and in Portuguese Racing is Provas there too.
+- Switches: 40 × 40 to tap on touch screens, the large ones too. They look the same.
+- Portuguese: "Email", "aplicação" and "prova" are written the same way in all of the Profile, some of them in the app's own texts (`locales/wording.json`).
 - Events: in Dark, Train with Coach has no outline. It is a step lighter than the grey behind it, like the buttons on the other cards.
 
 **Prototype only**
-- Admin tools > Experiments > Profile in a modal, on by default: on desktop (from 1024px), Profile opens in a window over the page you are on, with
-  the same seven sections in a list on the left. The list is the Passport's sidebar: the same width and rows, on the window's own
-  background. A field's list, in Dark, is a step lighter than the cards. The window looks like the other modals (Background/Elevated, no border), with the workout
-  window's cards in it (Background/Raised). On those cards, in Dark, Secondary and Delete buttons are a step lighter than the card, as on the other
-  cards, with no outline. Its header is lower, to try: 64px with a 16px title, as Your memories, not 88px and 24px. On phones and tablets it stays a page. Only in the single-page version (the preview page), not in the
-  separate pages.
 - Admin tools: WIP features had 14 things of different kinds, and is now three lists, each for one question. Experiments, does it stay or not: Side
   navigation, Avatar borders, Chat groups, Serif chat text. WIP features, what is still being designed: What's new, Get started, Onboarding, Workout
   example, Notifications. Example states, how it looks when…: Lab tests, Upload a lab test, VO2 max scenarios, VO2 max question.
-  Simulate loading was taken out: the pages always show their loader now. Design System > Prototype > Admin tools.
+  Simulate loading was taken out: the pages always show their loader now. What only it showed opens at once: a chart's range, the notifications, the weekly recap.
+  Design System > Prototype > Admin tools.
 - Admin tools > Experiments > Side navigation, off by default: on desktop (from 1024px), the main navigation goes from the top menu to a narrow
   sidebar with icons, and the page sits in a panel with a frame around it. In Events, the page's name is beside All and Favourites. It is a test:
   with the switch off, on phones and on tablets, nothing changes.
@@ -128,5 +134,16 @@ then this file starts empty again.
   `top: 0` is below that strip, and `env(safe-area-inset-top)` is 0. The system fills it with the header's colour only sometimes (on iPad it stopped
   after Side navigation was turned on), so the header goes on upwards, 100px above the window, and covers it: `.menu::before`, and `.page-edge` with
   Side navigation. The header also lost its `backdrop-filter`, which never showed because it is opaque: with one, the system doesn't fill the strip.
-- When this version is closed, `DEVELOPER-NOTES.md` names five things by their old place, Admin tools > WIP features: VO2 max question, Lab tests and
-  Upload a lab test are now in Example states, Chat groups is in Experiments, and Simulate loading is gone.
+- Profile's window (`pf-dialog`): the address stays the page's under it. In the prototype it is only in the single-page version (the preview page); the separate `profile.html` is always
+  the page. The window's sections are the page's, moved into it while it is open, so their titles go two levels down (`H` in `profile.js`).
+- Back with a window open (`cdOnTop` and the block under `closeModal` in `app.js`): each address has a number in `history.state` (`cdAt`), so any `replaceState` keeps
+  the state it finds. In the app, the router can do the same.
+- The medals' packages (`three`, `esbuild`) are looked for in `node_modules` beside `build.py`, or one folder up.
+- When this version is closed, in `DEVELOPER-NOTES.md`:
+  - Admin tools > WIP features is the old place of VO2 max question (line 78), Lab tests (198) and Upload a lab test (277), now in Example states, of Chat groups (511), now
+    in Experiments, and of Simulate loading (489), which is gone.
+  - 568 and 773-777: `dropdown` also asks the theme for Background/Raised, not only for a minimum width.
+  - 162: the sidebar's order (Racing, and Body for Body composition).
+  - 174-190, 238-239 and 257: the training zones. "Only a lactate test" sets them is no longer true: the FTP, a lactate test or a VO2 max test, chosen by the rider.
+  - 925: the document card is a list now.
+- In the same way, `README.md`: `zones.js` (line 39), and its tables need `profile.html`, `racing.html`, `race.html`, `profile.js`, `racing.js` and `medal-3d/`. `.gitignore` needs `node_modules/`.

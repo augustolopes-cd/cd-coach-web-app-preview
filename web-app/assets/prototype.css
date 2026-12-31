@@ -2651,11 +2651,11 @@ td.is-between:last-child { border-radius: 0 20px 20px 0; }
 @media (prefers-reduced-motion: reduce) { .cal-pop, .sel-pop { transition: none; } .cal-pop:popover-open, .sel-pop:popover-open { animation: none; } }
 
 /* ---------- Touch screens: at least 40px to tap (reviews, 2026-12-21) ----------
-   The small controls keep their look and take the taps around them too: Medium buttons, small switches, the "…" of a chat, the
+   The small controls keep their look and take the taps around them too: Medium buttons, switches, the "…" of a chat, the
    chat's title, the tools under an answer (8px apart here, so their areas don't cross), the info icons and the logo */
 @media (pointer: coarse) {
-  :is(.btn-md:not(.absolute), .switch-sm, .coach-tool, .coach-title-btn, .info-tip-btn, .bf-info-btn) { position: relative; }
-  :is(.btn-md, .switch-sm, .coach-tool, .coach-title-btn, .info-tip-btn, .bf-info-btn, .logo, .coach-more)::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, --spacing(10)); height: max(100%, --spacing(10)); transform: translate(-50%, -50%); }
+  :is(.btn-md:not(.absolute), .switch, .switch-sm, .coach-tool, .coach-title-btn, .info-tip-btn, .bf-info-btn) { position: relative; }
+  :is(.btn-md, .switch, .switch-sm, .coach-tool, .coach-title-btn, .info-tip-btn, .bf-info-btn, .logo, .coach-more)::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, --spacing(10)); height: max(100%, --spacing(10)); transform: translate(-50%, -50%); }
   .coach-tools { gap: --spacing(2); }
   .coach-group-toggle { position: relative; } .coach-group-toggle::after { content: ""; position: absolute; inset: --spacing(-2) 0 0; } /* a group's name: 32px, up into the space over it */
 }
@@ -2743,7 +2743,7 @@ td.is-between:last-child { border-radius: 0 20px 20px 0; }
 /* The totals touch the tabs' line; an empty state doesn't: as far from it as from the page's sides */
 .racing-tabs:not([hidden]) + * > .empty-state-panel { margin-top: --spacing(4); @media (width >= 1024px) { margin-top: --spacing(6); } }
 .racing-facts { margin-top: 0; border-top: 0; }
-:is(.racing-facts, .doc-facts) > dl > div { display: flex; flex-direction: column-reverse; } /* a number over its name */
+:is(.racing-facts, .doc-facts) > dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; } /* a number over its name, the numbers on one line when a name takes two */
 .racing-facts small, .racing-facts .racing-of { @apply font-text-default-semibold; color: var(--color-body-subtle); }
 .racing-facts b { @apply font-title-3-mobile; color: var(--color-body); }
 /* A position: the number, and of how many; a podium has the trophy. On a card it is what leads */
@@ -2751,6 +2751,10 @@ td.is-between:last-child { border-radius: 0 20px 20px 0; }
 .racing-pos b { font-weight: 600; color: var(--color-body); }
 .racing-pos svg { align-self: center; width: 18px; height: 18px; margin-left: 2px; color: var(--color-chart-primary); }
 .racing-none { color: var(--color-body-muted); white-space: nowrap; }
+/* What a podium is, under the position: gold, silver or bronze, and of whom */
+.racing-won { display: flex; align-items: center; gap: 4px; @apply font-caption-default; color: var(--color-body-muted); > svg { flex: none; width: 16px; height: 16px; color: var(--color-chart-primary); } }
+/* Where, how far and how high, on one line: with no room the place is cut, never the numbers */
+.racing-about { display: flex; min-width: 0; white-space: nowrap; > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; } > :last-child { flex: none; } }
 [data-card] > div > .racing-pos { @apply font-text-default-semibold; line-height: 28px; color: var(--color-body-subtle); & b { @apply font-title-3-mobile; line-height: 28px; } & svg { width: 20px; height: 20px; margin-left: 4px; } }
 [data-card] > div > .racing-none { @apply font-title-4-mobile; line-height: 28px; color: var(--color-body); }
 .racing-more { align-self: center; margin-top: --spacing(2); }
@@ -2758,7 +2762,7 @@ td.is-between:last-child { border-radius: 0 20px 20px 0; }
    (outdoor, its time) over where and when */
 .racing-table { container-type: inline-size; }
 .racing-table > .show-more { margin-bottom: calc(var(--spacing) * -4); }
-.racing-row { display: grid; grid-template-columns: 22px 56px minmax(0, 1fr) 116px 72px 136px 20px; align-items: center; gap: --spacing(4); padding-block: --spacing(3); border-bottom: 1px solid var(--color-line); @apply font-label; font-variant-numeric: tabular-nums; color: var(--color-body-muted); }
+.racing-row { display: grid; grid-template-columns: 22px 3.5rem minmax(0, 1fr) 8.25rem 4.5rem 8.5rem 20px; align-items: center; gap: --spacing(4); padding-block: --spacing(3); border-bottom: 1px solid var(--color-line); @apply font-label; font-variant-numeric: tabular-nums; color: var(--color-body-muted); }
 .racing-list > li:last-child > .racing-row { border-bottom: 0; }
 .racing-head { padding-block: --spacing(1) --spacing(2); @apply font-caption-default-semibold; color: var(--color-body-subtle); }
 .racing-what { display: flex; flex-direction: column; min-width: 0; }
@@ -2768,12 +2772,12 @@ td.is-between:last-child { border-radius: 0 20px 20px 0; }
 .racing-go { color: var(--color-body-subtle); > svg { width: 20px; height: 20px; } }
 a.racing-row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; border-radius: var(--radius-8); }
 @media (hover: hover) { a.racing-row:hover :is(.racing-go, .racing-when) { color: var(--color-body); } }
-@container (width < 700px) { .racing-row { grid-template-columns: 22px 56px minmax(0, 1fr) 112px 64px 20px; gap: --spacing(3); } .racing-power, .racing-head > :nth-child(6) { display: none; } }
-@container (width < 560px) {
+@container (width < 50rem) { .racing-row { grid-template-columns: 22px 3.5rem minmax(0, 1fr) 8.25rem 4rem 20px; gap: --spacing(3); } .racing-power, .racing-head > :nth-child(6) { display: none; } }
+@container (width < 35rem) {
   .racing-head { display: none; }
   .racing-row { grid-template-columns: 22px minmax(0, 1fr) auto; gap: 2px --spacing(3); }
   .racing-list > li:first-child > .racing-row { padding-top: 2px; }
-  .racing-list > li:last-child > .racing-row { padding-bottom: 2px; }
+  .racing-list:not(:has(+ .show-more)) > li:last-child > .racing-row { padding-bottom: 2px; }
   .racing-kind { grid-area: 1 / 1 / 3 / 1; }
   .racing-what { display: contents; }
   .racing-what > b { grid-area: 1 / 2; }
@@ -2783,7 +2787,7 @@ a.racing-row:focus-visible { outline: 2px solid var(--color-focus); outline-offs
   .racing-time, .racing-go, .is-out > .racing-place { display: none; }
   .is-out > .racing-time { font-weight: 600; color: var(--color-body); }
 }
-@container (width < 320px) { .racing-what .racing-world { display: none; } } /* the narrowest phones: the route without its country, so the distance fits */
+@container (width < 20rem) { .racing-what .racing-world { display: none; } } /* the narrowest phones: the route without its country, so the distance fits */
 /* A race: a name and its number on each line */
 .racing-dl > div { display: flex; justify-content: space-between; gap: --spacing(4); padding-block: 10px; border-bottom: 1px solid var(--color-line); @apply font-label; }
 .racing-dl > div:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -3021,7 +3025,7 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 /* In the middle of the page, as wide as a chat and Your memories */
 .pf-who, .pf-body { width: 100%; max-width: 768px; margin-inline: auto; }
 .pf-card { display: flex; flex-direction: column; gap: --spacing(4); padding: --spacing(4); @media (width >= 640px) { padding: --spacing(6); } }
-.pf-head { display: flex; align-items: center; justify-content: space-between; gap: --spacing(4); min-height: 36px; > h2 { min-width: 0; } > :last-child:not(h2) { flex: none; } }
+.pf-head { display: flex; align-items: center; justify-content: space-between; gap: --spacing(4); min-height: 36px; > :first-child { min-width: 0; } > :last-child:not(:first-child) { flex: none; } }
 /* A name over its value: two columns on phones, three from 640px */
 .pf-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: --spacing(4); margin: 0;
   > div { display: flex; flex-direction: column; gap: --spacing(1); min-width: 0; } dd { margin: 0; overflow-wrap: anywhere; }
@@ -3061,7 +3065,7 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 .pf-looking { display: flex; align-items: center; justify-content: center; gap: --spacing(3); min-height: 120px; }
 .pf-medals { display: grid; grid-template-columns: 5fr 7fr 5fr; align-items: center; gap: --spacing(4); max-width: 380px; margin-inline: auto; padding-block: --spacing(2) --spacing(4); }
 .pf-gives { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; @apply font-text-small; color: var(--color-body-muted); }
-/* Profile in a modal (Admin tools > Experiments): always the same size, so nothing moves from one section to another. The list
+/* Profile on desktop, a window: always the same size, so nothing moves from one section to another. The list
    stays and the content scrolls. The look is the other modals' own (the modal recipe: fill, shadow), but for a lower header, and
    the cards in it are the workout window's: Background/Raised */
 @media (width >= 1024px) {
@@ -3078,7 +3082,16 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 .pf-dialog-side { padding: --spacing(4); border-right: 1px solid var(--color-line); overflow-y: auto; .side-tab-icon { display: block; } .tab:not([aria-current="page"], :hover) { color: var(--color-body-muted); } }
 .pf-dialog-main { display: flex; flex-direction: column; gap: --spacing(6); min-height: 0; padding: --spacing(6); overflow-y: auto; overscroll-behavior: contain; > h3 { flex: none; outline: none; } > .pf-content { flex: 1 0 auto; } :is(.pf-who, .pf-body) { max-width: none; } }
 /* Notifications: a column for each channel */
-.pf-note { display: grid; grid-template-columns: minmax(0, 1fr) 60px 60px; gap: --spacing(2); align-items: start; padding-block: --spacing(4); & + & { border-top: 1px solid var(--color-line); } &:last-child { padding-bottom: 0; } @media (width >= 640px) { grid-template-columns: minmax(0, 1fr) 64px 64px; column-gap: --spacing(6); } }
+.pf-notes { container-type: inline-size; }
+.pf-note { display: grid; grid-template-columns: minmax(0, 1fr) 4.25rem 4.25rem; gap: --spacing(2); align-items: start; padding-block: --spacing(4); & + & { border-top: 1px solid var(--color-line); } &:last-child { padding-bottom: 0; } @media (width >= 640px) { column-gap: --spacing(6); } }
 .pf-note-head { padding-block: 0 --spacing(2); }
 .pf-cell { display: flex; justify-content: center; }
+.pf-channel { display: none; }
+@container (width < 19rem) { /* the narrowest phones, or a larger browser text: the switches under the text, each with its channel's name */
+  .pf-note { display: flex; flex-wrap: wrap; gap: --spacing(3) --spacing(6); > :first-child { flex: 1 0 100%; min-width: 0; } }
+  .pf-note-head, .pf-cell.is-none { display: none; }
+  .pf-note-head + .pf-note { padding-top: 0; border-top: 0; }
+  .pf-cell { align-items: center; gap: --spacing(2); }
+  .pf-channel { display: block; }
+}
 .pf-options { min-width: 0; margin: 0; padding: 0; border: 0; > legend { margin-bottom: --spacing(2); padding: 0; } > div { display: grid; gap: --spacing(2); @media (width >= 640px) { grid-template-columns: repeat(2, minmax(0, 1fr)); } } }

@@ -406,9 +406,10 @@
   function doTitle() {
     var t = document.title;
     if (!t || (TITLE && t === TITLE.t)) return;
+    var on = [].filter.call(document.querySelectorAll('main'), function (m) { return !m.hidden; })[0] || null; // its words are the page's
     var changed = false, out = t.split(/( · | - )/).map(function (p, i) {
       if (i % 2) return p;
-      var x = tr(p, null, true); if (x != null && x !== p) changed = true; return x != null ? x : p;
+      var x = tr(p, on, true); if (x != null && x !== p) changed = true; return x != null ? x : p;
     }).join('');
     TITLE = changed ? { o: t, t: out } : null;
     if (changed) document.title = out;

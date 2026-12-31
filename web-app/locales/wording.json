@@ -207,6 +207,21 @@
       "Desativar a subscrição de calendário? Os calendários subscritos deixam de atualizar.",
       "Desativar a subscrição de calendário? Os calendários subscritos deixam de ser atualizados.",
       "“deixam de ser atualizados”: calendars don’t update, they are updated (as in the iOS confirmations)."
+    ],
+    "auth.email": [
+      "E-mail",
+      "Email",
+      "“Email” in every other place of the app (Profile, the sign-in on the website)."
+    ],
+    "notifications.channel.email": [
+      "E-mail",
+      "Email",
+      "The same: “Email”, as in Profile."
+    ],
+    "profile.apps.mywhooshinfo.racesBullet": [
+      "Os teus resultados de corrida, associados ao treino certo",
+      "Os teus resultados em provas, associados ao treino certo",
+      "“Prova” is the word for a race in the rest of the app, not “corrida”."
     ]
   }
 }

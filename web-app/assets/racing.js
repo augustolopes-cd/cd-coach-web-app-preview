@@ -163,12 +163,14 @@
   var km = function (r) { return r.km + ' km'; }, up = function (r) { return num(r.climb) + ' m'; };
   var dots = function (list) { return list.map(function (x) { return x.charAt(0) === '<' ? x : '<span>' + x + '</span>'; }).join(' · '); };
   var where = function (r) { return '<span translate="no">' + (r.out ? r.town : r.route + (r.route.indexOf(r.world) < 0 ? '<span class="racing-world">, ' + r.world + '</span>' : '')) + '</span>'; };
-  var about = function (r) { return dots([where(r), km(r)].concat(r.out ? up(r) : [])); };
-  // The position: the number, and of how many. The first three have the trophy. Outdoor, on a card, the time leads
+  var about = function (r) { return '<span class="racing-about">' + where(r) + '<span>\u00a0· ' + dots([km(r)].concat(r.out ? up(r) : [])) + '</span></span>'; }; // with no room, the place is cut, never the distance
+  // The position: the number, and of how many. The first three have the trophy. Outdoor, it says what for under the position, which is of all: the first
+  // three can be of the age group. On a card the time leads
   var place = function (p, n) { return '<span class="racing-of"><b>' + p + '</b> of ' + n + '</span>'; };
-  var cup = function (r) { return podium(r) ? ICON('trophy') : ''; };
-  function position(r) { return r.status ? '<span class="racing-none">' + STATUS[r.status] + '</span>' : '<span class="racing-pos">' + place(r.pos, r.of) + cup(r) + '</span>'; }
-  function finish(r) { return '<span class="racing-pos"><span class="racing-of"><b>' + clock(r.time) + '</b></span><span>' + r.pos + ' of ' + r.of + '</span>' + cup(r) + '</span>'; }
+  var cup = function (r) { return podium(r) && !r.out ? ICON('trophy') : ''; };
+  var won = function (r) { return metal(r) ? '<span class="racing-won">' + ICON('trophy') + earned(r) + '</span>' : ''; };
+  function position(r) { return r.status ? '<span class="racing-none">' + STATUS[r.status] + '</span>' : '<span class="racing-pos">' + place(r.pos, r.of) + cup(r) + '</span>' + won(r); }
+  function finish(r) { return '<span class="racing-pos"><span class="racing-of"><b>' + clock(r.time) + '</b></span><span>' + r.pos + ' of ' + r.of + '</span></span>' + won(r); }
 
   // ---------- The state ----------
   // The season (the first is the latest with races) and which races: kept for the browser tab. How they are shown is kept for good
@@ -215,15 +217,15 @@
   // By month. Outdoor races are few in a season, one or none a month: together, without the months (each card has its day)
   var CARD = 'card relative flex flex-col gap-3 p-4 text-inherit transition-transform duration-(--duration-base) ease-enter hover:scale-(--scale-hover) active:scale-(--scale-press) active:duration-(--duration-instant) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transform-none motion-reduce:transition-none';
   function cards(list) {
-    var by = [], months = S.what !== 'outdoor';
+    var by = [], months = S.what !== 'outdoor', h = months ? 'h3' : 'h2';
     list.forEach(function (r) { var m = months && r.date.slice(0, 7), g = by[by.length - 1]; if (!g || g.m !== m) by.push(g = { m: m, list: [] }); g.list.push(r); });
     var shown = open ? by : by.slice(0, 4), left = by.slice(4).reduce(function (n, g) { return n + g.list.length; }, 0);
     return shown.map(function (g) {
       return '<section class="flex flex-col gap-4"' + (months ? '>' : ' aria-label="Races">') + (!months ? '' : '<div class="section-head"><h2 class="font-title-4-mobile lg:font-title-4" translate="no">' + month(g.list[0].date) + '</h2><p class="font-text-small text-body-muted">' +
         (g.list.length === 1 ? '1 race' : g.list.length + ' races') + '</p></div>') + '<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">' + g.list.map(function (r) {
-          return '<a class="' + CARD + '" data-card href="' + LINK(r) + '"><div class="flex h-5 min-w-0 items-center gap-2 pr-5">' + badge(r) + '<h3 class="min-w-0 truncate font-label text-body-muted" translate="no">' + esc(r.name) + '</h3>' +
+          return '<a class="' + CARD + '" data-card href="' + LINK(r) + '"><div class="flex h-5 min-w-0 items-center gap-2 pr-5">' + badge(r) + '<' + h + ' class="min-w-0 truncate font-label text-body-muted" translate="no">' + esc(r.name) + '</' + h + '>' +
             '<span class="h-4 w-px flex-none bg-line-strong"></span><span class="flex-none whitespace-nowrap font-caption-default-semibold">' + day(r.date) + '</span></div>' +
-            '<div class="flex min-w-0 flex-col gap-1">' + (r.out ? finish(r) : position(r)) + '<p class="truncate font-caption-default text-body-muted">' + about(r) + '</p></div>' +
+            '<div class="flex min-w-0 flex-col gap-1">' + (r.out ? finish(r) : position(r)) + '<p class="font-caption-default text-body-muted">' + about(r) + '</p></div>' +
             '<span class="card-arrow" aria-hidden="true">' + ICON('chevron-right') + '</span></a>'; }).join('') + '</div></section>';
     }).join('') + (open || !left ? '' : '<button class="btn btn-lg btn-secondary racing-more" type="button" data-racing-more>Show ' + left + ' more</button>');
   }
@@ -300,7 +302,7 @@
     if (r.out) return big(clock(r.time), '', topOf(r)) + facts([['Position', of([r.pos, r.of])], [name(r.group[0]), of(r.group.slice(1))], gap, ['Avg speed', (r.km / r.time * 3600).toFixed(1) + ' km/h']]);
     return '<div class="flex items-center gap-2 whitespace-nowrap"><p class="racing-rank tabular-nums"><b>' + r.pos + '</b> of ' + r.of + '</p><span class="tag tag-outline">' + topOf(r) + '</span></div>' + facts([['Official time', clock(r.time)], gap, r.all && ['Position in all categories', of(r.all)], r.kom && ['KOM classification', of(r.kom)]]);
   }
-  function won(r) { // its medal and, when there is more than one, every edition finished
+  function reward(r) { // its medal and, when there is more than one, every edition finished
     var all = editions(r.ev), best = bestOf(all);
     return '<section class="card relative p-4 medal-card" data-panel>' + medal(all) + '<div class="flex min-w-0 flex-1 flex-col gap-3"><h2 class="font-label text-body-muted">Your medal</h2><div class="flex flex-col gap-1"><p class="font-title-3-mobile lg:font-title-3">' + (best ? earned(best) : 'Finisher') + '</p>' +
       '<p class="font-text-small text-body-muted">' + (all.length > 1 ? 'Each edition you finish adds its year to the medal.' : 'Finish it again and another year joins the medal.') + '</p></div>' +
@@ -312,11 +314,12 @@
     var r = RACES.filter(function (x) { return x.id === id; })[0];
     if (!r) { location.replace(HOME); return; }
     page.querySelector('[data-race-title]').textContent = r.name;
+    document.title = 'Passport · ' + r.name + ' - CD Coach';
     page.querySelector('[data-race-body]').innerHTML = '<section class="page-facts" aria-label="The race"><dl>' +
       (r.out ? fact('Route', name(r.route), KIND[r.kind]) : r.cat ? fact('Category', 'Category ' + r.cat, 'Qualifier race ' + r.q) : '') + fact('Distance', km(r), up(r) + ' of climbing') +
       (r.out ? fact('Place', name(r.town), 'Portugal') : fact('Route', name(r.route), name(r.world))) + fact('Date', day(r.date) + ' ' + year(r), window.cdLab.ago(r.date)) + '</dl></section>' +
       '<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">' + box('Race result', result(r)) +
-      box('Your effort', !r.w ? '<p class="font-text-small text-body-muted">CD Coach has no ride from this day, so there is no effort to show.</p>' : big(r.w, 'w', r.kg.toFixed(1) + ' w/kg') + facts([['Avg heart rate', r.hr + ' bpm'], has(r.p20) && ['Best 20 min', r.p20 + ' w'], ['Best 5 min', r.p5 + ' w'], ['Best 1 min', r.p1 + ' w']])) + '</div>' + (r.out ? won(r) : '');
+      box('Your effort', !r.w ? '<p class="font-text-small text-body-muted">CD Coach has no ride from this day, so there is no effort to show.</p>' : big(r.w, 'w', r.kg.toFixed(1) + ' w/kg') + facts([['Avg heart rate', r.hr + ' bpm'], has(r.p20) && ['Best 20 min', r.p20 + ' w'], ['Best 5 min', r.p5 + ' w'], ['Best 1 min', r.p1 + ' w']])) + '</div>' + (r.out ? reward(r) : '');
   }
 
   // ---------- What it does ----------
@@ -347,6 +350,10 @@
   }
   if (page) {
     window.__raceRender = race;
+    document.addEventListener('cd-apps', function () { // disconnected in Profile, over this page: a race that left Racing goes back to it
+      if (!ROUTER || page.hidden || RACES.some(function (r) { return r.id === location.hash.split('/')[1]; })) return;
+      history.replaceState(history.state, '', HOME); window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
     page.querySelector('[data-race-back]').addEventListener('click', function (e) { // to Results or Palmarès, wherever you came from
       var inApp = window.__cdPrev || (document.referrer && document.referrer.indexOf(location.origin) === 0);
       if (inApp && history.length > 1) { e.preventDefault(); history.back(); }
