@@ -1521,7 +1521,7 @@
     "avgPower": "Potência média",
     "noneIn": "Sem provas {{where}} em {{year}}",
     "none": "Ainda não há resultados",
-    "noneText": "Liga o MyWhooshInfo e as tuas provas do MyWhoosh chegam aqui, cada uma associada ao seu treino.",
+    "noneText": "Liga o MyWhooshInfo para as provas do MyWhoosh e o {{app}} para as outdoor. Cada resultado fica associado ao seu treino.",
     "career": "Carreira",
     "medal": "Medalha",
     "medals": "Medalhas",
@@ -1551,7 +1551,15 @@
     "best1": "Melhor 1 min",
     "dnf": "Não terminou",
     "annulled": "Anulado",
-    "notRanked": "A MyWhoosh retirou este resultado da classificação, por isso não é mostrada nenhuma posição. O teu treino e os seus dados não são afetados."
+    "notRanked": "A MyWhoosh retirou este resultado da classificação, por isso não é mostrada nenhuma posição. O teu treino e os seus dados não são afetados.",
+    "waiting": "Os teus resultados chegam aqui sozinhos, cada um associado ao seu treino.",
+    "connect": "Ligar {{app}}",
+    "noOutdoor": "Ainda não há provas outdoor",
+    "noOutdoorText": "Liga o {{app}} e os teus resultados em granfondos e outras provas chegam aqui, incluindo os antigos.",
+    "noMedals": "Ainda não há medalhas",
+    "noMedalsText": "Liga o {{app}} e cada prova outdoor que terminaste dá-te uma medalha, mesmo as de antes do CD Coach.",
+    "firstMedal": "Termina uma prova outdoor e a medalha chega aqui.",
+    "noRide": "O CD Coach não tem nenhum treino deste dia, por isso não há esforço para mostrar."
   },
   "sidebar": {
     "labTests": "Testes de lab"
@@ -1610,6 +1618,24 @@
     "talk": "Como falar com o teu Coach",
     "terms": "Termos de ciclismo explicados",
     "appsDevices": "Apps e dispositivos",
-    "sendEmail": "Enviar email"
+    "sendEmail": "Enviar email",
+    "timingGives": "Os teus resultados em provas outdoor, antigos e novos, associados ao treino certo",
+    "timingStop": "Os teus resultados outdoor e as medalhas saem de Provas. Voltam se o ligares outra vez.",
+    "timingOff": "Desligar {{app}}?",
+    "timingPage": "Agora, na página do {{app}}",
+    "timingAllow": "Entras lá e autorizas o CD Coach a ler os teus resultados. Só é preciso uma vez, e o CD Coach nunca vê a tua palavra-passe.",
+    "timingStandIn": "Isto é um protótipo: na app, este passo é a página do próprio {{app}}.",
+    "allow": "Autorizar",
+    "dontAllow": "Não autorizar",
+    "connecting": "A ligar {{app}}…",
+    "looking": "À procura das tuas provas",
+    "found_one": "{{count}} prova encontrada",
+    "found_other": "{{count}} provas encontradas",
+    "foundText": "De {{from}} a {{to}}, e {{rides}} já estão associadas ao seu treino.",
+    "seeMedals": "Ver as tuas medalhas",
+    "notFound": "Nenhuma prova encontrada",
+    "notFoundText": "Ainda não há resultados de {{name}}. Os próximos chegam sozinhos.",
+    "otherAccountText": "Inscreves-te nas provas com outra conta? Liga essa.",
+    "otherAccount": "Usar outra conta"
   }
 }

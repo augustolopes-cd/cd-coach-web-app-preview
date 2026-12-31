@@ -61,7 +61,12 @@ then this file starts empty again.
 - The medals are in 3D: heavy metal, with the climbs in layers of enamel and the time of each edition on the back. They spin in and lean to the pointer or,
   on phones, with the scroll. On its race's page a medal turns by dragging, and a tap shows its back. Without WebGL, a flat medal.
 - A race has a page of its own: its facts, the result and the rider's effort and, outdoor, the medal and the other editions.
-- With no races, the page offers to connect MyWhooshInfo. In Profile > Apps, it is connected in Augusto's profile, as the races come from there.
+- Where the races come from: MyWhooshInfo for the indoor ones and, new, a race timing service for the outdoor ones, both in Profile > Apps. "Race timing" is a stand-in
+  for its name. With neither, the page offers to connect them. Without the race timing, Outdoor and Palmarès say what it brings, with the button to connect it.
+- Connecting the race timing: the rider signs in and allows it on the service's own page, once, so CD Coach never has the password. Then CD Coach looks for their
+  races and shows how many it found, how many are matched to a ride, and the first medals. With none under that account, it offers to use another one. In
+  Profile > Apps the row says whose account it is. Disconnecting takes the outdoor results and the medals out of Racing; connecting again brings them back.
+- A result from a day without a ride in CD Coach is shown too, without the effort.
 - Body composition is now called Body (Corpo), in the sidebar and as the page's title.
 - Design System: Race > Medal, the medals' colours in Colors, Tabs > Views of a page, and the trophy in Icons.
 
@@ -106,6 +111,9 @@ then this file starts empty again.
   ride. Only Augusto's profile has races. The season is the calendar year.
 - Racing's names for a result are the app's own (`activityModal.race`), but in Portuguese Race result is "Resultado da prova" here and "Resultado da corrida" in the
   app: the rest of the app says "prova". The app also has "Go to Body composition" (`passport.bodyScan.empty.metricCta`), with the page's old name.
+- The race timing (`timing` in `assets/profile.js`, `CD_TIMING` in `assets/profiles.js`): the match is by account, never by name, as names repeat. To confirm with the service:
+  a page where the rider allows it (as Strava's), and results that carry the athlete's account. The first step of the window stands in for that page. It is connected in
+  Augusto's profile; the others have no races. To decide: the climbs on a medal when there is no ride that day, as their shape comes from the ride.
 - The medals in 3D (`assets/medal-3d.js`, about 800 KB, 210 KB compressed) are made with three.js from `medal-3d/`. The file is only loaded when Racing opens (or
   Design System > Race). To change them: `npm install three@0.188.0 esbuild@0.28.2`, edit `medal-3d/`, then `python3 build.py`. What is on the back is also on
   the page, as text. Each medal is drawn once and stays still: nothing is drawn while nothing moves.

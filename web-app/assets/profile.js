@@ -5,13 +5,13 @@
 // - Apps has only what brings or sends training data. How the rider signs in (email, password, Google, Apple) is in Account.
 // - Help has the footer's links that help someone who already rides with CD Coach (the design has no footer). The account menu opens it.
 // - What is connected comes first. Disconnecting asks first, and the last way to sign in can't be unlinked.
-// The state is S, per demo profile, kept for the browser tab (sessionStorage "cd-profile-page"). Prototype only: a change
-// here doesn't reach the other pages, and the personal details are made up.
+// The state is S, per demo profile, kept for the browser tab (sessionStorage "cd-profile-state"). Prototype only: a change
+// here doesn't reach the other pages, except the apps, which Racing follows, and the personal details are made up.
 (function () {
   var view = document.querySelector('[data-view="profile"]'), nav = document.querySelector('[data-profile-nav]');
   if (!view || !nav) return;
   var box = view.querySelector('[data-profile-content]'), modal = null; // what each section draws: in the page, or in the modal
-  var root = document.documentElement, router = window.__cdRouter, WHO = window.CD_PROFILE || 'augusto', KEY = 'cd-profile-page';
+  var root = document.documentElement, router = window.__cdRouter, WHO = window.CD_PROFILE || 'augusto', KEY = 'cd-profile-state';
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var pt = function () { return !!window.cdI18n && window.cdI18n.lang() === 'pt'; };
   var number = function (n, d) { return new Intl.NumberFormat(pt() ? 'pt-PT' : 'en-GB', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }).format(n); };
@@ -42,7 +42,8 @@
     { id: 'wahoo', name: 'Wahoo', gives: ['Your planned rides for the next 7 days are sent to your ELEMNT, BOLT or ROAM automatically'], ask: 'Disconnect Wahoo? Planned rides will stop being sent to your device.' },
     { id: 'rouvy', name: 'Rouvy', gives: ['Your planned rides for the next 7 days are added to your Rouvy workouts automatically'], ask: 'Disconnect Rouvy? Planned rides will stop being sent to Rouvy.' },
     { id: 'withings', name: 'Withings', gives: ['Weight and body composition from your Withings scale'], ask: 'Disconnect Withings? Readings already synced stay in your Passport.' },
-    { id: 'mywhooshinfo', name: 'MyWhooshInfo', gives: ['Your race results, matched to the right ride'], ask: 'Disconnect MyWhooshInfo? Your race results will stop arriving.' }
+    { id: 'mywhooshinfo', name: 'MyWhooshInfo', gives: ['Your race results, matched to the right ride'], ask: 'Disconnect MyWhooshInfo? Your race results will stop arriving.' },
+    { id: 'timing', name: CD_TIMING, as: true, gives: ['Your outdoor race results, past and new, matched to the right ride'], ask: 'Disconnect ' + CD_TIMING + '? Your outdoor results and medals leave Racing. They come back if you connect it again.' }
   ];
   // The pages on the website. The prototype doesn't have their addresses, so they all open its first page: in the app they are the footer's
   var SITE = 'https://cyclingdistrict.coach', EMAIL = 'platform@cyclingdistrict.com';
@@ -62,20 +63,21 @@
     augusto: { first: 'Augusto', last: 'Lopes', dob: '1982-03-15', sex: 'male', height: 175, weight: 60, country: 'Portugal', city: 'Lisbon', phone: '', email: 'augusto@example.com',
       ftp: 250, maxhr: 195, cp: 244, w: 18, lthr: 174, rest: 42, week: [90, 120, 120, 120, 90, 240, 240], goal: 'custom', prompt: 'I want to reach 5 w/kg next season', plan: true,
       tenure: '2y_5y', level: 'consistent', hours: 'gt_10', drive: 'limits', where: 'outdoor', issues: ['none'], other: '',
-      apps: ['intervals', 'strava', 'mywhooshinfo'], calendar: false, google: true, apple: false, password: true, notes: ON, sub: { status: 'active', until: '2027-06-01' } },
+      calendar: false, google: true, apple: false, password: true, notes: ON, sub: { status: 'active', until: '2027-06-01' } },
     lucia: { first: 'Lucia', last: 'Caminos', dob: '1995-05-20', sex: 'female', height: 185, weight: 65.3, country: 'Portugal', city: 'Porto', phone: '', email: 'lucia@example.com',
       ftp: 352, maxhr: 191, cp: 345, w: 21, lthr: 171, rest: 52, week: [60, 90, 90, 90, 0, 180, 120], goal: 'ftp', prompt: '', plan: true,
       tenure: 'gt_5y', level: 'competitive', hours: 'gt_10', drive: 'goals', where: 'indoor', issues: ['none'], other: '',
-      apps: ['strava', 'garmin'], calendar: true, google: false, apple: true, password: true, notes: ON, sub: { status: 'active', until: '2027-03-02' } },
+      calendar: true, google: false, apple: true, password: true, notes: ON, sub: { status: 'active', until: '2027-03-02' } },
     new: { first: 'Jason', last: 'Duval', dob: '2000-12-12', sex: '', height: null, weight: null, country: '', city: '', phone: '', email: 'jason@example.com',
       ftp: 230, maxhr: null, cp: null, w: null, lthr: null, rest: null, week: [0, 60, 0, 60, 0, 120, 0], goal: 'fitter', prompt: '', plan: false,
       tenure: 'lt_6m', level: 'start', hours: '2_5', drive: 'joy', where: 'mixed', issues: ['none'], other: '',
-      apps: [], calendar: false, google: true, apple: false, password: false, notes: { workout: { email: true, push: false }, weekly: { email: true }, plan: { email: true, push: false }, morning: { push: false }, updates: { email: false } }, sub: { status: 'trial', until: '2027-01-15' } }
+      calendar: false, google: true, apple: false, password: false, notes: { workout: { email: true, push: false }, weekly: { email: true }, plan: { email: true, push: false }, morning: { push: false }, updates: { email: false } }, sub: { status: 'trial', until: '2027-01-15' } }
   };
   var S = JSON.parse(JSON.stringify(DATA[WHO] || DATA.augusto)), store = {};
+  S.apps = window.cdApps(); // profiles.js
   try { store = JSON.parse(sessionStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
   if (store[WHO]) Object.keys(store[WHO]).forEach(function (k) { S[k] = store[WHO][k]; });
-  function keep() { store[WHO] = S; try { sessionStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  function keep() { store[WHO] = S; try { sessionStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} document.dispatchEvent(new CustomEvent('cd-apps')); } // Racing looks at the apps
 
   // ---------- Parts ----------
   var NONE = '<span class="text-body-muted" translate="no">–</span>';
@@ -125,7 +127,7 @@
       var gives = function (a) { return '<ul class="pf-gives">' + a.gives.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ul>'; };
       var guide = site('Apps & devices', 'btn btn-md btn-ghost btn-icon-end', CD_ICON('external')); // beside the apps still to connect, or the connected ones when there are no more
       return (on.length ? card('Connected apps', off.length ? '' : guide, '<ul class="pf-list">' + on.map(function (a) {
-          return row({ name: a.name, brand: 1, tag: CONNECTED, text: gives(a) + (a.via ? '<p class="mt-2 font-label text-body-muted">Also syncing via Intervals.icu</p><p class="flex flex-wrap gap-1" translate="no">' + a.via.map(function (v) { return '<span class="tag tag-neutral">' + v + '</span>'; }).join('') + '</p>' : ''),
+          return row({ name: a.name, brand: 1, tag: CONNECTED, text: gives(a) + (a.as ? small('Linked as ' + esc(S.first + ' ' + S.last)) : '') + (a.via ? '<p class="mt-2 font-label text-body-muted">Also syncing via Intervals.icu</p><p class="flex flex-wrap gap-1" translate="no">' + a.via.map(function (v) { return '<span class="tag tag-neutral">' + v + '</span>'; }).join('') + '</p>' : ''),
             end: a.manage ? '<a class="btn btn-md btn-secondary" href="' + a.manage + '" target="_blank" rel="noopener">Manage</a>' : button('disconnect:' + a.id, 'Disconnect', 'ghost', ' aria-label="Disconnect ' + a.name + '"') });
         }).join('') + '</ul>') : '') +
         (off.length ? card('Connect more apps', guide, '<ul class="pf-list">' + off.map(function (a) { return row({ name: a.name, brand: 1, text: gives(a), end: button('connect:' + a.id, 'Connect', 'secondary', ' aria-label="Connect ' + a.name + '"') }); }).join('') + '</ul>') : '') +
@@ -267,6 +269,52 @@
     d.addEventListener('close', function () { if (sure) { then(); keep(); draw(); heading().focus({ preventScroll: true }); } setTimeout(function () { d.remove(); }, 0); });
     window.cdOpenDialog(d, opener);
   }
+  // Race timing, from its row here or from Racing. The rider signs in and allows it on its own page, so CD Coach never has the password; that page
+  // is theirs, and here a note stands in for it. Then their races are looked for: with the first medals, or none under that account
+  function timing(opener) {
+    var d = document.createElement('dialog'), id = 'pf-link-' + ++uid, go = false, wait, T = CD_TIMING;
+    d.className = 'modal modal-form pf-link'; d.setAttribute('aria-labelledby', id);
+    document.body.appendChild(d);
+    var step = function (title, html, buttons) {
+      d.innerHTML = '<div class="modal-header"><h2 class="heading-l" id="' + id + '" tabindex="-1">' + title + '</h2><button class="icon-btn modal-close ml-auto" type="button" data-close aria-label="Close">' + CD_ICON('close', 'text-body-subtle') + '</button></div><div class="hdivider" role="presentation"></div>' +
+        html + (buttons ? '<div class="flex flex-wrap justify-end gap-2">' + buttons.map(function (b) { return '<button class="btn btn-lg btn-' + b[2] + '" type="button" ' + (b[0] === 'close' ? 'data-close' : 'data-step="' + b[0] + '"') + '>' + b[1] + '</button>'; }).join('') + '</div>' : '');
+      if (d.open) d.querySelector('h2').focus({ preventScroll: true });
+    };
+    var text = function (t) { return '<p class="font-text-default text-body-muted">' + t + '</p>'; };
+    var STEP = {
+      theirs: function () {
+        step('Now on ' + T + '\'s page', text('You sign in there and allow CD Coach to read your results. It only takes once, and CD Coach never sees your password.') + small('This is a prototype: in the app, this step is ' + T + '\'s own page.'), [['close', 'Don\'t allow', 'ghost'], ['look', 'Allow', 'primary']]);
+      },
+      look: function () {
+        if (S.apps.indexOf('timing') < 0) S.apps.push('timing');
+        step('Connecting ' + T + '…', '<p class="pf-looking font-text-default text-body-muted" role="status"><i class="spinner" aria-hidden="true"></i><span>Looking for your races</span></p>');
+        wait = setTimeout(STEP.found, 1600);
+      },
+      found: function () {
+        var o = window.cdOutdoor ? window.cdOutdoor() : { count: 0 };
+        if (!o.count) step('No races found', text('There are no results for ' + esc(S.first + ' ' + S.last) + ' yet. The next ones arrive on their own.') + text('Do you enter races with another account? Connect that one.'), [['theirs', 'Use another account', 'ghost'], ['close', 'Done', 'primary']]);
+        else step(o.count + (o.count === 1 ? ' race found' : ' races found'), '<div class="pf-medals">' + o.medals.join('') + '</div>' + text('From ' + o.from + ' to ' + o.to + ', and ' + o.rides + ' are matched to their ride.'), [['close', 'Done', 'ghost'], ['medals', 'See your medals', 'primary']]);
+      },
+      medals: function () { go = true; window.cdCloseDialog(d); }
+    };
+    d.addEventListener('click', function (e) { var b = e.target.closest('[data-step]'); if (b) STEP[b.dataset.step](); });
+    d.addEventListener('close', function () {
+      clearTimeout(wait);
+      if (S.apps.indexOf('timing') >= 0) {
+        keep(); say('Connected');
+        if (current) draw();
+        if (go) { if (modal && modal.open) modal.close(); location.href = router ? '#racing/palmares' : 'racing.html#palmares'; }
+        else if (opener.isConnected === false) { var h = modal && modal.open ? heading() : document.querySelector('[data-view]:not([hidden]) h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+      }
+      setTimeout(function () { d.remove(); }, 0);
+    });
+    STEP.theirs();
+    window.cdOpenDialog(d, opener);
+  }
+  document.addEventListener('click', function (e) { // Racing's button: over the page it is on, not in Profile
+    var a = e.target.closest && e.target.closest('[data-pf-connect]'); if (!a) return;
+    e.preventDefault(); e.stopImmediatePropagation(); timing(a);
+  }, true);
   var radios = function (name, title, list, value, type) {
     return '<fieldset class="pf-options"><legend class="font-text-default-semibold">' + title + '</legend><div>' + list.map(function (x) {
       return '<div class="goal"><label class="goal-row"><input class="' + (type || 'radio') + '" type="' + (type || 'radio') + '" name="' + name + '" value="' + x[0] + '"' + ((type ? value.indexOf(x[0]) >= 0 : value === x[0]) ? ' checked' : '') + '><span class="font-text-default">' + x[1] + '</span></label></div>';
@@ -351,7 +399,7 @@
         fields: [{ k: 'sure', label: 'Type DELETE to confirm.', error: 'Type DELETE to confirm.' }], ready: function (d) { d.querySelector('[type="submit"]').className = 'btn btn-lg btn-delete'; },
         check: function (v) { return v.sure === 'DELETE' ? [] : ['sure']; }, done: function () {} }, b);
     },
-    connect: function (b, id) { S.apps.push(id); keep(); draw(); heading().focus({ preventScroll: true }); say('Connected'); },
+    connect: function (b, id) { if (id === 'timing') { timing(b); return; } S.apps.push(id); keep(); draw(); heading().focus({ preventScroll: true }); say('Connected'); },
     disconnect: function (b, id) { var a = APPS.filter(function (x) { return x.id === id; })[0], i = a.ask.indexOf('?') + 1; ask(a.ask.slice(0, i), a.ask.slice(i + 1), 'Disconnect', b, function () { S.apps = S.apps.filter(function (x) { return x !== id; }); }); },
     link: function (b, id) { S[id] = true; keep(); draw('unlink:' + id); say('Connected'); },
     unlink: function (b, id) { var n = id === 'google' ? 'Google' : 'Apple'; ask('Unlink ' + n + '?', 'You will no longer be able to sign in with ' + n + '.', 'Unlink account', b, function () { S[id] = false; }); },

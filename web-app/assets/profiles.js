@@ -6,6 +6,15 @@
   try { id = localStorage.getItem('cd-profile') || 'augusto'; } catch (e) {}
   if (id === 'joao') id = 'lucia'; // renamed profile
 
+  // The apps the profile has connected, until Profile > Apps changes them (profile.js, for the browser tab). Racing follows them too.
+  // timing: who times the outdoor races and gives their results. The name is a stand-in
+  var APPS = { augusto: ['intervals', 'strava', 'mywhooshinfo', 'timing'], lucia: ['strava', 'garmin'], new: [] };
+  window.CD_TIMING = 'Race timing';
+  window.cdApps = function () {
+    try { var s = (JSON.parse(sessionStorage.getItem('cd-profile-state') || '{}') || {})[id]; if (s && s.apps) return s.apps; } catch (e) {}
+    return (APPS[id] || APPS.augusto).slice();
+  };
+
   // ---------- Lucia Caminos ----------
   // 1.85 m, 65.3 kg, FTP 352 w (5.4 w/kg). Trains almost only indoors (Zwift + structured sessions).
   // Everything below is consistent: FTP = 95% of the 20 min best, BMI from height and weight,

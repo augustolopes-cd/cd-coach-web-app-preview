@@ -4,6 +4,7 @@
 // - #racing/palmares, Palmarès: a medal for each outdoor race finished, over the whole career
 // - #race/<day>: a race, with its result, the effort and, outdoor, its medal and the other editions
 // (racing.html, racing.html#palmares and race.html?race=… in the multi-page prototype)
+// The outdoor ones come from the race timing connected in Profile > Apps (profiles.js, cdApps): without it, Outdoor and Palmarès offer to connect it.
 // The indoor events, routes, distances and climbing are MyWhoosh's; the outdoor ones are real editions (day, town, km, climbing; Tavira's
 // climbing isn't published: an example). The rider's results and how many raced are examples, and so is the shape of the climbs
 // on a medal: in the app it comes from the ride. Demo data for Augusto; the other profiles have no races: an empty state
@@ -52,7 +53,6 @@
   }
 
   var view = document.querySelector('[data-view="racing"]'), page = document.querySelector('[data-view="race"]');
-  if (!view && !page) return;
   var ROUTER = !!window.__cdRouter, WHO = window.CD_PROFILE || 'augusto', ICON = window.CD_ICON;
   var HOME = ROUTER ? '#racing' : 'racing.html', CASE = HOME + (ROUTER ? '/' : '#') + 'palmares';
   var LINK = function (r) { return (ROUTER ? '#race/' : 'race.html?race=') + r.id; };
@@ -129,6 +129,7 @@
     amarante: ['Amarante Granfondo', 'road', [[0, .08], [.24, .84], [.38, .3], [.48, .38], [.68, 1], [.85, .22], [.92, .3], [1, .08]]]
   };
   // day, race, town, route, km, metres of climbing, position, of how many, time (s), behind the winner (s), w, bpm, best 20, 5 and 1 min (w), [age group, position, of how many]
+  // The last one has no ride in CD Coach: a result from before the rider was here, without the effort
   if (WHO === 'augusto') [
     ['2026-09-27', 'tavira', 'Tavira', 'Mediofondo', 80, 1140, 41, 263, 9574, 1188, 206, 158, 241, 274, 334, ['Masters B', 11, 77]],
     ['2026-06-28', 'estrela', 'Seia', 'Mediofondo', 97, 2700, 58, 246, 14798, 3127, 198, 156, 243, 271, 318, ['Masters B', 17, 71]],
@@ -138,12 +139,15 @@
     ['2025-04-27', 'torres', 'Torres Vedras', 'Granfondo', 138, 2355, 117, 241, 17205, 3568, 181, 153, 229, 265, 322, ['Masters B', 38, 74]],
     ['2025-03-29', 'g114', 'Elvas', '113 km', 113, 917, 143, 312, 14371, 2873, 187, 157, 226, 262, 331, ['Masters B', 35, 80]],
     ['2025-02-22', 'algarve', 'Faro', 'Granfondo', 135, 2213, 148, 402, 16864, 3390, 180, 153, 224, 259, 317, ['Masters B', 44, 118]],
-    ['2024-10-13', 'amarante', 'Amarante', 'Mediofondo', 110, 1938, 96, 274, 15127, 2746, 176, 155, 219, 254, 311, ['Masters B', 29, 83]]
+    ['2024-10-13', 'amarante', 'Amarante', 'Mediofondo', 110, 1938, 96, 274, 15127, 2746, null, null, null, null, null, ['Masters B', 29, 83]]
   ].forEach(function (a) {
     var e = EVENTS[a[1]];
-    RACES.push({ id: a[0], date: a[0], ev: a[1], name: e[0], kind: e[1], out: true, town: a[2], route: a[3], km: a[4], climb: a[5], pos: a[6], of: a[7], time: a[8], gap: a[9], w: a[10], kg: a[10] / 61.2, hr: a[11], p20: a[12], p5: a[13], p1: a[14], group: a[15] });
+    RACES.push({ id: a[0], date: a[0], ev: a[1], name: e[0], kind: e[1], out: true, town: a[2], route: a[3], km: a[4], climb: a[5], pos: a[6], of: a[7], time: a[8], gap: a[9], w: a[10], kg: a[10] && a[10] / 61.2, hr: a[11], p20: a[12], p5: a[13], p1: a[14], group: a[15] });
   });
   RACES.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  var EVERY = RACES, apps = '', T = window.CD_TIMING, linked = function (id) { return window.cdApps().indexOf(id) >= 0; };
+  function load() { apps = window.cdApps().join(); RACES = EVERY.filter(function (r) { return !r.out || linked('timing'); }); }
+  load();
 
   // ---------- What each says ----------
   // Gold, silver or bronze: only for the first three, of all or of the age group
@@ -199,7 +203,7 @@
     var li = list.map(function (r) {
       return '<li><a class="racing-row' + (r.out ? ' is-out' : '') + '" href="' + LINK(r) + '"><span class="racing-kind">' + badge(r) + '</span><span class="racing-when">' + day(r.date) + '</span>' +
         '<span class="racing-what"><b translate="no">' + esc(r.name) + '</b><span>' + about(r) + '</span></span><span class="racing-place">' + position(r) + '</span><span class="racing-time">' + (has(r.time) ? clock(r.time) : '') + '</span>' +
-        '<span class="racing-power">' + r.w + ' w · ' + r.kg.toFixed(1) + ' w/kg</span><span class="racing-go" aria-hidden="true">' + ICON('chevron-right') + '</span></a></li>';
+        '<span class="racing-power">' + (r.w ? r.w + ' w · ' + r.kg.toFixed(1) + ' w/kg' : '') + '</span><span class="racing-go" aria-hidden="true">' + ICON('chevron-right') + '</span></a></li>';
     });
     var more = li.length - SHOWN; if (more < 3) more = 0;
     return '<div class="racing-row racing-head" aria-hidden="true"><span></span><span>Date</span><span>Race</span><span>Position</span><span>Time</span><span>Avg power</span><span></span></div>' +
@@ -228,9 +232,13 @@
   function empty(title, text, button) {
     return '<div class="empty-state-panel">' + ICON('trophy', 'text-body-subtle') + '<p class="font-title-4-mobile text-body lg:font-title-4">' + title + '</p>' + (text ? '<p class="max-w-[46ch] font-text-small text-body-muted">' + text + '</p>' : '') + (button || '') + '</div>';
   }
+  // Without the race timing: what it brings, and the button that connects it here (profile.js; on the separate pages it goes to Profile > Apps)
+  var APPS_AT = ROUTER ? '#profile/apps' : 'profile.html#apps';
+  var plug = function (id, label) { return linked(id) ? '' : '<a class="btn btn-lg btn-secondary" href="' + APPS_AT + '"' + (id === 'timing' ? ' data-pf-connect="timing"' : '') + '>Connect ' + label + '</a>'; };
+  var plugs = function (list) { return list.join('') && '<div class="mt-2 flex flex-wrap justify-center gap-2">' + list.join('') + '</div>'; };
   function results() {
     var list = RACES.filter(function (r) { return year(r) === S.season && (S.what === 'all' || (S.what === 'outdoor') === !!r.out); });
-    view.querySelector('[data-racing-body]').innerHTML = !list.length ? empty('No ' + S.what + ' races in ' + S.season)
+    view.querySelector('[data-racing-body]').innerHTML = !list.length ? (S.what === 'outdoor' && !linked('timing') ? empty('No outdoor races yet', 'Connect ' + T + ' and your results in granfondos and other races arrive here, the past ones too.', plugs([plug('timing', T)])) : empty('No ' + S.what + ' races in ' + S.season))
       : band('Season ' + S.season, totals(list)) + (how === 'list' ? '<section class="card relative flex flex-col gap-2 p-4" data-panel aria-label="Races"><div class="racing-table">' + rows(list) + '</div></section>' : cards(list));
   }
 
@@ -241,6 +249,7 @@
   }
   function palmares() {
     var out = RACES.filter(function (r) { return r.out; }), sets = out.map(function (r) { return r.ev; }).filter(function (e, i, all) { return all.indexOf(e) === i; }).map(editions);
+    if (!out.length) { view.querySelector('[data-racing-body]').innerHTML = linked('timing') ? empty('No medals yet', 'Finish an outdoor race and its medal arrives here.') : empty('No medals yet', 'Connect ' + T + ' and every outdoor race you finished gives you a medal, even from before CD Coach.', plugs([plug('timing', T)])); return; }
     view.querySelector('[data-racing-body]').innerHTML = band('Career', [[sets.length, sets.length === 1 ? 'Medal' : 'Medals'], [out.length, out.length === 1 ? 'Outdoor race finished' : 'Outdoor races finished']].concat(ground(out))) +
       '<ul class="medal-case">' + sets.map(function (list) {
         var r = list[0], best = bestOf(list);
@@ -255,7 +264,8 @@
     if (RACES.length) solid(); // ready before Palmarès opens
     tools.hidden = medals || !RACES.length; tabs.hidden = !RACES.length;
     if (!RACES.length) {
-      view.querySelector('[data-racing-body]').innerHTML = empty('No race results yet', 'Connect MyWhooshInfo and your MyWhoosh races arrive here, each matched to its ride.', '<a class="btn btn-lg btn-secondary mt-2" href="' + (ROUTER ? '#profile/apps' : 'profile.html#apps') + '">Connect MyWhooshInfo</a>');
+      view.querySelector('[data-racing-body]').innerHTML = empty('No race results yet', linked('mywhooshinfo') || linked('timing') ? 'Your results arrive here on their own, each matched to its ride.' : 'Connect MyWhooshInfo for your MyWhoosh races and ' + T + ' for the outdoor ones. Each result is matched to its ride.',
+        plugs([plug('mywhooshinfo', 'MyWhooshInfo'), plug('timing', T)]));
       return;
     }
     tools.innerHTML = medals ? '' : (SEASONS.length > 1 ? '<button class="tab-outline races-pick racing-season" type="button" id="racing-season" aria-label="Season ' + S.season + '"><span><span class="max-sm:hidden"><span>Season</span> </span><span data-select-value>' + S.season + '</span></span>' + ICON('chevron-down', 'text-body-subtle') + '</button>' : '') +
@@ -306,10 +316,16 @@
       (r.out ? fact('Route', name(r.route), KIND[r.kind]) : r.cat ? fact('Category', 'Category ' + r.cat, 'Qualifier race ' + r.q) : '') + fact('Distance', km(r), up(r) + ' of climbing') +
       (r.out ? fact('Place', name(r.town), 'Portugal') : fact('Route', name(r.route), name(r.world))) + fact('Date', day(r.date) + ' ' + year(r), window.cdLab.ago(r.date)) + '</dl></section>' +
       '<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">' + box('Race result', result(r)) +
-      box('Your effort', big(r.w, 'w', r.kg.toFixed(1) + ' w/kg') + facts([['Avg heart rate', r.hr + ' bpm'], has(r.p20) && ['Best 20 min', r.p20 + ' w'], ['Best 5 min', r.p5 + ' w'], ['Best 1 min', r.p1 + ' w']])) + '</div>' + (r.out ? won(r) : '');
+      box('Your effort', !r.w ? '<p class="font-text-small text-body-muted">CD Coach has no ride from this day, so there is no effort to show.</p>' : big(r.w, 'w', r.kg.toFixed(1) + ' w/kg') + facts([['Avg heart rate', r.hr + ' bpm'], has(r.p20) && ['Best 20 min', r.p20 + ' w'], ['Best 5 min', r.p5 + ' w'], ['Best 1 min', r.p1 + ' w']])) + '</div>' + (r.out ? won(r) : '');
   }
 
   // ---------- What it does ----------
+  window.cdOutdoor = function () { // for the connection (profile.js): how many the race timing has, from when to when, how many have a ride, and three medals, the best in the middle
+    var out = EVERY.filter(function (r) { return r.out; }), sets = [];
+    out.forEach(function (r) { var s = sets.filter(function (x) { return x[0].ev === r.ev; })[0]; if (s) s.push(r); else sets.push([r]); });
+    var best = sets.filter(bestOf)[0] || sets[0], rest = sets.filter(function (s) { return s !== best; });
+    return { count: out.length, rides: out.filter(function (r) { return r.w; }).length, from: out.length && year(out[out.length - 1]), to: out.length && year(out[0]), medals: [rest[0], best, rest[1]].filter(Boolean).map(medal) };
+  };
   if (view) {
     view.addEventListener('click', function (e) {
       var w = e.target.closest('[data-racing-what]'), h = e.target.closest('[data-racing-how]'), m = e.target.closest('[data-racing-more]');
@@ -324,6 +340,7 @@
     });
     new ResizeObserver(mark).observe(view);
     window.__racingRender = draw;
+    document.addEventListener('cd-apps', function () { if (window.cdApps().join() === apps) return; load(); if (!view.hidden) draw(here()); });
     var here = function () { return ROUTER ? location.hash.split('/')[1] : location.hash.slice(1); };
     new MutationObserver(function () { if (!view.hidden && RACES.length) draw(here()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); // the months' names
     if (!ROUTER) { window.addEventListener('hashchange', function () { draw(here()); }); draw(here()); }

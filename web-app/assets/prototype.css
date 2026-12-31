@@ -3054,6 +3054,10 @@ a.vs-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 .pf-site { padding-block: 0 !important; > a { display: flex; flex: 1 1 0; align-items: center; justify-content: space-between; gap: --spacing(4); min-width: 0; min-height: 52px; margin-inline: calc(var(--spacing) * -2); padding-inline: --spacing(2); border-radius: var(--radius-8); color: var(--color-body); } svg { flex: none; width: 20px; height: 20px; } @media (hover: hover) { > a:hover svg { color: var(--color-body); } } }
 .pf-legal { display: flex; justify-content: center; gap: --spacing(4); > a { padding: --spacing(2.5) --spacing(1); color: var(--color-body-muted); @media (hover: hover) { &:hover { color: var(--color-body); } } } }
 .pf-head > .btn-ghost.btn-icon-end { margin-inline: calc(var(--spacing) * -4) calc(var(--spacing) * -3); } /* the icon ends where the buttons under it do */
+/* Connecting the race timing: while it looks, and the first medals, the best one larger in the middle */
+.pf-link { width: min(480px, calc(100% - 32px)); h2 { outline: none; } }
+.pf-looking { display: flex; align-items: center; justify-content: center; gap: --spacing(3); min-height: 120px; }
+.pf-medals { display: grid; grid-template-columns: 5fr 7fr 5fr; align-items: center; gap: --spacing(4); max-width: 380px; margin-inline: auto; padding-block: --spacing(2) --spacing(4); }
 .pf-gives { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; @apply font-text-small; color: var(--color-body-muted); }
 /* Profile in a modal (Admin tools > Experiments): always the same size, so nothing moves from one section to another. The list
    stays and the content scrolls. The look is the other modals' own (the modal recipe: fill, shadow), but for a lower header, and

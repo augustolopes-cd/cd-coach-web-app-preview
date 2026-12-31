@@ -1521,7 +1521,7 @@
     "avgPower": "Avg power",
     "noneIn": "No {{where}} races in {{year}}",
     "none": "No race results yet",
-    "noneText": "Connect MyWhooshInfo and your MyWhoosh races arrive here, each matched to its ride.",
+    "noneText": "Connect MyWhooshInfo for your MyWhoosh races and {{app}} for the outdoor ones. Each result is matched to its ride.",
     "career": "Career",
     "medal": "Medal",
     "medals": "Medals",
@@ -1551,7 +1551,15 @@
     "best1": "Best 1 min",
     "dnf": "Did not finish",
     "annulled": "Annulled",
-    "notRanked": "MyWhoosh took this result out of the classification, so no position is shown. Your ride and its data are unaffected."
+    "notRanked": "MyWhoosh took this result out of the classification, so no position is shown. Your ride and its data are unaffected.",
+    "waiting": "Your results arrive here on their own, each matched to its ride.",
+    "connect": "Connect {{app}}",
+    "noOutdoor": "No outdoor races yet",
+    "noOutdoorText": "Connect {{app}} and your results in granfondos and other races arrive here, the past ones too.",
+    "noMedals": "No medals yet",
+    "noMedalsText": "Connect {{app}} and every outdoor race you finished gives you a medal, even from before CD Coach.",
+    "firstMedal": "Finish an outdoor race and its medal arrives here.",
+    "noRide": "CD Coach has no ride from this day, so there is no effort to show."
   },
   "sidebar": {
     "labTests": "Lab tests"
@@ -1610,6 +1618,24 @@
     "talk": "How to talk to your Coach",
     "terms": "Cycling terms explained",
     "appsDevices": "Apps & devices",
-    "sendEmail": "Send an email"
+    "sendEmail": "Send an email",
+    "timingGives": "Your outdoor race results, past and new, matched to the right ride",
+    "timingStop": "Your outdoor results and medals leave Racing. They come back if you connect it again.",
+    "timingOff": "Disconnect {{app}}?",
+    "timingPage": "Now on {{app}}'s page",
+    "timingAllow": "You sign in there and allow CD Coach to read your results. It only takes once, and CD Coach never sees your password.",
+    "timingStandIn": "This is a prototype: in the app, this step is {{app}}'s own page.",
+    "allow": "Allow",
+    "dontAllow": "Don't allow",
+    "connecting": "Connecting {{app}}…",
+    "looking": "Looking for your races",
+    "found_one": "{{count}} race found",
+    "found_other": "{{count}} races found",
+    "foundText": "From {{from}} to {{to}}, and {{rides}} are matched to their ride.",
+    "seeMedals": "See your medals",
+    "notFound": "No races found",
+    "notFoundText": "There are no results for {{name}} yet. The next ones arrive on their own.",
+    "otherAccountText": "Do you enter races with another account? Connect that one.",
+    "otherAccount": "Use another account"
   }
 }

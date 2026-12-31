@@ -60,6 +60,7 @@
     ['.onb, .cal-pop, .cal-sheet', ['goalStep', 'onboarding', 'connectStep', 'profileStep', 'baselineStep', 'ridingStyleStep', 'physicalStep', 'trainingWeekStep', 'planStep', 'days']],
     ['.notif-menu, .notif-sheet', ['notifications', 'wip']],
     ['[data-view="racing"], [data-view="race"]', ['racing', 'races']], // the rider's races
+    ['.pf-link', ['profilePage', 'racing']], // connecting the race timing (Profile > Apps, Racing)
     ['.sidebar', ['sidebar', 'racing']], // Lab tests is shorter here ("Testes de lab"): its tag is on the same line
     ['.races [data-tabs]', ['events']], // All, the events ("Todos"); in Category, the categories ("Todas")
     ['.races, .race-modal', ['races', 'events']],
