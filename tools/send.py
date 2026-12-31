@@ -14,7 +14,8 @@ APP = os.path.join(ROOT, 'web-app')
 REPO = 'cd-coach-web-app-preview'
 SITE = 'https://augustolopes-cd.github.io/cd-coach-web-app-preview/'
 SIGN = '\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>'
-EXTRA = {'assets/img/passport-en.webp', 'assets/img/passport-pt.webp'}  # their names are put together in the code
+EXTRA = {'assets/img/passport-en.webp', 'assets/img/passport-pt.webp',  # their names are put together in the code
+         'assets/medal-3d.js'}  # loaded only by Racing
 HEAD = '''<!doctype html>
 <html lang="en">
 <head>

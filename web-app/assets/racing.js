@@ -9,9 +9,12 @@
 // on a medal: in the app it comes from the ride. Demo data for Augusto; the other profiles have no races: an empty state
 (function () {
   // ---------- A medal ----------
+  // In 3D: assets/medal-3d.js, which build.py makes from medal-3d/. It is large (three.js), so it is only asked for when Racing opens (solid).
+  // Here is the flat one, seen without WebGL, if that file doesn't arrive, or while it is slow to.
   // The same for every race: the name and the years along the rim, how far in the middle and the climbs under it. In the category's
   // colour; in gold, silver or bronze only when it was earned. Another edition finished: another year on the rim.
-  // m: { name, km, climb, years, kind (road, gravel, mtb, ultra) or metal (gold, silver, bronze), climbs: [[how far 0-1, how high 0-1], …] }
+  // m: { name, km, climb, years, kind (road, gravel, mtb, ultra) or metal (gold, silver, bronze), climbs: [[how far 0-1, how high 0-1], …],
+  //      times: [[year, time], …], the latest first, for the back }
   var made = 0;
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var num = function (v) { return v.toLocaleString('en-US'); };
@@ -24,7 +27,13 @@
     }
     return out;
   }
-  window.cdMedal = function (m) { // also Design System > Race
+  var asked = false;
+  function solid() {
+    if (asked) return; asked = true;
+    var s = document.createElement('script'); s.src = 'assets/medal-3d.js'; s.onerror = function () { document.documentElement.dataset.medals = 'flat'; }; document.head.appendChild(s);
+  }
+  window.cdMedal = function (m) { solid(); return '<span class="medal-3d" data-medal="' + encodeURIComponent(JSON.stringify(m)) + '">' + flat(m) + '</span>'; }; // also Design System > Race
+  function flat(m) {
     var id = 'medal' + (++made), line = ridge(m.climbs), at = function (dy) { return line.map(function (p) { return p[0].toFixed(1) + ' ' + (166 - p[1] * 58 + dy).toFixed(1); }).join('L'); };
     var disc = function (r, fill) { return '<circle cx="100" cy="100" r="' + r + '" ' + fill + '/>'; }, url = function (k) { return 'fill="url(#' + id + k + ')"'; };
     var fade = function (k, box, stops) { return '<linearGradient id="' + id + k + '" ' + box + '>' + stops + '</linearGradient>'; };
@@ -40,7 +49,7 @@
       '<text class="medal-km" x="100" y="84"><tspan>' + num(Math.round(m.km)) + '</tspan><tspan class="medal-unit" dx="4">km</tspan></text><text class="medal-up" x="100" y="100">' + num(m.climb) + ' m</text>' +
       '<g translate="no"><text class="medal-word"><textPath href="#' + id + 't" startOffset="50%">' + esc(m.name.toUpperCase()) + '</textPath></text>' +
       '<text class="medal-word"><textPath href="#' + id + 'b" startOffset="50%">' + m.years.join(' · ') + '</textPath></text></g></svg>';
-  };
+  }
 
   var view = document.querySelector('[data-view="racing"]'), page = document.querySelector('[data-view="race"]');
   if (!view && !page) return;
@@ -228,7 +237,7 @@
   // ---------- Palmarès ----------
   function medal(list) { // the editions of one race, the latest first
     var r = list[0], best = bestOf(list), e = EVENTS[r.ev];
-    return window.cdMedal({ name: r.name, km: r.km, climb: r.climb, kind: r.kind, metal: best && metal(best).toLowerCase(), climbs: e[2], years: list.map(year).reverse() });
+    return window.cdMedal({ name: r.name, km: r.km, climb: r.climb, kind: r.kind, metal: best && metal(best).toLowerCase(), climbs: e[2], years: list.map(year).reverse(), times: list.map(function (x) { return [year(x), clock(x.time)]; }) });
   }
   function palmares() {
     var out = RACES.filter(function (r) { return r.out; }), sets = out.map(function (r) { return r.ev; }).filter(function (e, i, all) { return all.indexOf(e) === i; }).map(editions);
@@ -243,6 +252,7 @@
   var HOW = [['cards', 'overview', 'Cards'], ['list', 'list', 'List']], WHAT = [['all', 'All'], ['indoor', 'Indoor'], ['outdoor', 'Outdoor']];
   function draw(sub) {
     var medals = sub === 'palmares', tools = view.querySelector('[data-racing-tools]'), tabs = view.querySelector('[data-racing-tabs]');
+    if (RACES.length) solid(); // ready before Palmarès opens
     tools.hidden = medals || !RACES.length; tabs.hidden = !RACES.length;
     if (!RACES.length) {
       view.querySelector('[data-racing-body]').innerHTML = empty('No race results yet', 'Connect MyWhooshInfo and your MyWhoosh races arrive here, each matched to its ride.', '<a class="btn btn-lg btn-secondary mt-2" href="' + (ROUTER ? '#profile/apps' : 'profile.html#apps') + '">Connect MyWhooshInfo</a>');

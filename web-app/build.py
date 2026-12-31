@@ -9,8 +9,10 @@
 4. Events: writes assets/events-data.js from Camisola's folder (../cd-events), when it is there; without it, the last copy stays.
 5. Copies every script of assets/ into artifact.html. Where the artifact and the separate pages differ, the script has
    both versions: "//#pages" the pages' code, "//#artifact" the artifact's, as "//| " comments, "//#end".
-6. Checks the icons: every one on a page or in a script is a drawing of assets/icons.js, and Design System > Icons has all.
-7. Runs pages.py: writes the separate pages (index.html, coach.html…) from artifact.html.
+6. The medals in 3D (Racing): makes assets/medal-3d.js from medal-3d/, with three.js inside, when esbuild and three are installed
+   (npm install, in the folder above); without them, the last copy stays. It isn't copied into artifact.html: racing.js loads it.
+7. Checks the icons: every one on a page or in a script is a drawing of assets/icons.js, and Design System > Icons has all.
+8. Runs pages.py: writes the separate pages (index.html, coach.html…) from artifact.html.
 
 So what is edited by hand is: the markup in artifact.html, the scripts and the CSS in assets/, the texts in
 locales/prototype/. Never the scripts or the CSS inside artifact.html, nor the separate pages.
@@ -117,6 +119,17 @@ def events():
     print('events: %d bytes from ../cd-events' % len('\n'.join(lines)))
 
 
+def medal():
+    """assets/medal-3d.js, from medal-3d/: the medals of Racing, in one file with three.js."""
+    modules = os.path.join(ROOT, '..', 'node_modules')
+    if not all(os.path.isdir(os.path.join(modules, m)) for m in ('three', 'esbuild')):
+        print('medal-3d: no esbuild or three here (npm install), so assets/medal-3d.js stays as it is')
+        return
+    subprocess.run([os.path.join(modules, '.bin', 'esbuild'), 'medal-3d/main.js', '--bundle', '--minify', '--format=iife', '--target=es2020', '--legal-comments=eof', '--log-level=warning',
+                    "--banner:js=// The medals in 3D. Made by build.py from medal-3d/, don't edit", '--outfile=assets/medal-3d.js'], cwd=ROOT, check=True)
+    print('medal-3d: %d KB' % (os.path.getsize(os.path.join(ROOT, 'assets', 'medal-3d.js')) // 1024))
+
+
 def for_artifact(js):
     """The script as artifact.html has it: "//#artifact" instead of "//#pages" (see the top of this file)."""
     def own(m):
@@ -172,6 +185,7 @@ if __name__ == '__main__':
         inline()
         locales('--no-download' not in sys.argv)
         events()
+        medal()
         inline_scripts()
         icons()
         pages.pages()

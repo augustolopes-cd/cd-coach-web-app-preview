@@ -58,6 +58,8 @@ then this file starts empty again.
   outdoor with the time. A podium has the trophy.
 - Palmarès: a medal for each outdoor race finished, over the whole career, with its name, how far, its climbs, and a year on the rim for each edition. It has the
   category's colour; gold, silver and bronze only for the first three, of all or of the age group.
+- The medals are in 3D: heavy metal, with the climbs in layers of enamel and the time of each edition on the back. They spin in and lean to the pointer or,
+  on phones, with the scroll. On its race's page a medal turns by dragging, and a tap shows its back. Without WebGL, a flat medal.
 - A race has a page of its own: its facts, the result and the rider's effort and, outdoor, the medal and the other editions.
 - With no races, the page offers to connect MyWhooshInfo. In Profile > Apps, it is connected in Augusto's profile, as the races come from there.
 - Body composition is now called Body (Corpo), in the sidebar and as the page's title.
@@ -93,6 +95,9 @@ then this file starts empty again.
   ride. Only Augusto's profile has races. The season is the calendar year.
 - Racing's names for a result are the app's own (`activityModal.race`), but in Portuguese Race result is "Resultado da prova" here and "Resultado da corrida" in the
   app: the rest of the app says "prova". The app also has "Go to Body composition" (`passport.bodyScan.empty.metricCta`), with the page's old name.
+- The medals in 3D (`assets/medal-3d.js`, about 800 KB, 210 KB compressed) are made with three.js from `medal-3d/`. The file is only loaded when Racing opens (or
+  Design System > Race). To change them: `npm install three@0.188.0 esbuild@0.28.2`, edit `medal-3d/`, then `python3 build.py`. What is on the back is also on
+  the page, as text. Each medal is drawn once and stays still: nothing is drawn while nothing moves.
 - Five colours to add to the theme: `--color-medal-*` (gold, silver, bronze, MTB, ultra distance), in `tailwind.css`.
 - The 600ms on the pages are the prototype's (`openPage` in `app.js`, `OPEN_MS`): in the app, the loader stays while the data arrives. The place of
   the loader is `pageSpot`. The loader's design is still a work in progress (Design System > Loading).

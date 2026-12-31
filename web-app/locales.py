@@ -201,7 +201,7 @@ def corpus():
     """All the prototype's own code and pages, as one string to search for wording."""
     files = [f for f in glob.glob(os.path.join(ROOT, '*.html')) if os.path.basename(f) != 'artifact.html']
     files += [f for f in glob.glob(os.path.join(ROOT, 'assets', '*.js'))
-              if os.path.basename(f) not in ('locales.js', 'i18n.js')]
+              if os.path.basename(f) not in ('locales.js', 'i18n.js', 'medal-3d.js')]
     text = ''
     for f in files:
         with open(f, encoding='utf-8') as fh:

@@ -2795,21 +2795,30 @@ a.racing-row:focus-visible { outline: 2px solid var(--color-focus); outline-offs
 .medal .medal-unit { font-size: 14px; font-weight: 600; letter-spacing: 0; }
 .medal .medal-up { font-size: 11px; font-weight: 600; opacity: .85; }
 .medal .medal-word { fill: var(--word); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+/* In 3D (medal-3d.js): a canvas over the flat one, larger than its box, so the medal can turn, and a soft shadow under it. The flat one
+   shows without WebGL (data-medals="flat" on <html>) and when the 3D one takes more than 3s */
+.medal-3d { position: relative; display: block; width: 100%; aspect-ratio: 1; &::before { content: ''; position: absolute; inset: auto 18% -5%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .32), transparent); opacity: 0; } }
+.medal-3d > .medal { opacity: 0; animation: medal-flat .3s 3s forwards; }
+.medal-3d > canvas { position: absolute; inset: -13%; width: 126%; height: 126%; opacity: 0; }
+.medal-3d.is-on { &::before { opacity: 1; transition: opacity .4s .3s; } > .medal { animation: none; } > canvas { opacity: 1; transition: opacity .25s; } }
+[data-medals="flat"] .medal-3d > .medal { opacity: 1; animation: none; }
+[data-theme="dark"] .medal-3d::before { background: radial-gradient(closest-side, rgb(0 0 0 / .7), transparent); }
+@keyframes medal-flat { to { opacity: 1; } }
+[data-view="racing"] { overflow-x: clip; } /* on phones, a medal that turns goes over the page's edge */
 /* Palmarès: every medal, as many a row as fit; two on phones */
 .medal-case { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: --spacing(10) --spacing(6); padding-block: --spacing(2) --spacing(6); }
 .medal-case a { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; border-radius: var(--radius-16); }
 .medal-case a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 8px; }
-.medal-case .medal { width: 184px; max-width: 100%; margin-bottom: 14px; }
+.medal-case .medal-3d { width: 192px; max-width: 100%; margin-bottom: 20px; }
 .medal-case .tag { margin-top: 6px; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .medal-case .medal { transition: transform var(--duration-base) var(--ease-enter); } .medal-case a:hover .medal { transform: scale(1.04); } }
 @media (width < 560px) { .medal-case { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: --spacing(8) --spacing(4); } }
-/* The medal on its race's page, with the other editions beside it, or under it on phones */
-.medal-card { display: flex; align-items: center; gap: --spacing(6); > .medal { flex: none; width: 184px; } }
+/* The medal on its race's page, to turn with the pointer or a finger, with the other editions beside it, or under it on phones */
+.medal-card { display: flex; align-items: center; gap: --spacing(6); > .medal-3d { flex: none; width: 248px; margin: --spacing(3) --spacing(5) --spacing(6) --spacing(3); > canvas { cursor: grab; touch-action: pan-y; &:active { cursor: grabbing; } } } }
 .medal-years :is(a, li > span) { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto 20px; align-items: center; gap: --spacing(3); min-height: 44px; border-top: 1px solid var(--color-line); @apply font-label; font-variant-numeric: tabular-nums; color: var(--color-body-muted); }
 .medal-years b { font-weight: 600; color: var(--color-body); }
 .medal-years svg { width: 20px; height: 20px; color: var(--color-body-subtle); }
 .medal-years a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; border-radius: var(--radius-8); }
-@media (width < 560px) { .medal-card { flex-direction: column; align-items: stretch; > .medal { align-self: center; } } }
+@media (width < 560px) { .medal-card { flex-direction: column; align-items: stretch; > .medal-3d { align-self: center; margin: --spacing(3) 0 --spacing(5); } } }
 /* You: the archetype and, in a card, why it matches, one sentence by Coach. From 1280px beside it, over the second and third
    columns of the cards below; under it when there isn't room for both */
 .arch-top { display: grid; gap: --spacing(5) --spacing(4); }

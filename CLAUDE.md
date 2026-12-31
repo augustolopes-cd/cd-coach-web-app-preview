@@ -10,7 +10,8 @@ private decisions, no emails. `tools/send.py` stops what it recognises; you are 
 
 ## Work
 - Edit `web-app/artifact.html` (markup), `web-app/assets/` (scripts and CSS) and `web-app/locales/prototype/` (texts, the same key in both languages).
-- Never edit what the build makes: the scripts and the CSS inside `artifact.html`, `assets/tw.css`, `assets/locales.js`, the separate pages. Nor
+- Never edit what the build makes: the scripts and the CSS inside `artifact.html`, `assets/tw.css`, `assets/locales.js`, `assets/medal-3d.js`
+  (from `web-app/medal-3d/`), the separate pages. Nor
   `assets/cd-theme.css`, `assets/events-data.js` and `locales/app/`, which come from elsewhere.
 - Write what changed in `web-app/NEXT-VERSION.md` as you go, in product language.
 - Look at the result in Chrome (`google-chrome --headless`), on desktop and at 402 x 714, light and dark. There is no Safari here: say when a

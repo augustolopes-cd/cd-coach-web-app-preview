@@ -1,8 +1,10 @@
 {
   "private": true,
-  "description": "Only the tool that makes the prototype's CSS (python3 web-app/build.py)",
+  "description": "Only the tools that make the prototype's CSS and its medals in 3D (python3 web-app/build.py)",
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",
-    "tailwindcss": "4.3.5"
+    "esbuild": "0.28.2",
+    "tailwindcss": "4.3.5",
+    "three": "0.188.0"
   }
 }
