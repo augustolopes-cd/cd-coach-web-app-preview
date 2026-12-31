@@ -2740,6 +2740,8 @@ td.is-between:last-child { border-radius: 0 20px 20px 0; }
 }
 .racing-season { font-variant-numeric: tabular-nums; }
 /* The totals: the number, and its name under it */
+/* The totals touch the tabs' line; an empty state doesn't: as far from it as from the page's sides */
+.racing-tabs:not([hidden]) + * > .empty-state-panel { margin-top: --spacing(4); @media (width >= 1024px) { margin-top: --spacing(6); } }
 .racing-facts { margin-top: 0; border-top: 0; }
 :is(.racing-facts, .doc-facts) > dl > div { display: flex; flex-direction: column-reverse; } /* a number over its name */
 .racing-facts small, .racing-facts .racing-of { @apply font-text-default-semibold; color: var(--color-body-subtle); }
