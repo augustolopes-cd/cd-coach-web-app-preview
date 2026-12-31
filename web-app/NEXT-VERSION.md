@@ -61,8 +61,8 @@ then this file starts empty again.
 - The medals are in 3D: heavy metal, with the climbs in layers of enamel and the time of each edition on the back. They spin in and lean to the pointer or,
   on phones, with the scroll. On its race's page a medal turns by dragging, and a tap shows its back. Without WebGL, a flat medal.
 - A race has a page of its own: its facts, the result and the rider's effort and, outdoor, the medal and the other editions.
-- Where the races come from: MyWhooshInfo for the indoor ones and, new, a race timing service for the outdoor ones, both in Profile > Apps. "Race timing" is a stand-in
-  for its name. With neither, the page offers to connect them. Without the race timing, Outdoor and Palmarès say what it brings, with the button to connect it.
+- Where the races come from: MyWhooshInfo for the indoor ones and, new, a race timing service for the outdoor ones, both in Profile > Apps. "OutRacing" is a made-up
+  name that stands in for it. With neither, the page offers to connect them. Without the race timing, Outdoor and Palmarès say what it brings, with the button to connect it.
 - Connecting the race timing: the rider signs in and allows it on the service's own page, once, so CD Coach never has the password. Then CD Coach looks for their
   races and shows how many it found, how many are matched to a ride, and the first medals. With none under that account, it offers to use another one. In
   Profile > Apps the row has the Beta tag, connected or not, and says whose account it is. Disconnecting takes the outdoor results and the medals out of Racing; connecting again brings them back.

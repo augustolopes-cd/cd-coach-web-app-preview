@@ -269,7 +269,7 @@
     d.addEventListener('close', function () { if (sure) { then(); keep(); draw(); heading().focus({ preventScroll: true }); } setTimeout(function () { d.remove(); }, 0); });
     window.cdOpenDialog(d, opener);
   }
-  // Race timing, from its row here or from Racing. The rider signs in and allows it on its own page, so CD Coach never has the password; that page
+  // The race timing, from its row here or from Racing. The rider signs in and allows it on its own page, so CD Coach never has the password; that page
   // is theirs, and here a note stands in for it. Then their races are looked for: with the first medals, or none under that account
   function timing(opener) {
     var d = document.createElement('dialog'), id = 'pf-link-' + ++uid, go = false, wait, T = CD_TIMING;

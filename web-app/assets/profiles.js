@@ -9,7 +9,7 @@
   // The apps the profile has connected, until Profile > Apps changes them (profile.js, for the browser tab). Racing follows them too.
   // timing: who times the outdoor races and gives their results. The name is a stand-in
   var APPS = { augusto: ['intervals', 'strava', 'mywhooshinfo', 'timing'], lucia: ['strava', 'garmin'], new: [] };
-  window.CD_TIMING = 'Race timing';
+  window.CD_TIMING = 'OutRacing';
   window.cdApps = function () {
     try { var s = (JSON.parse(sessionStorage.getItem('cd-profile-state') || '{}') || {})[id]; if (s && s.apps) return s.apps; } catch (e) {}
     return (APPS[id] || APPS.augusto).slice();

@@ -2616,7 +2616,7 @@ btn.setAttribute('aria-checked', String(btn.getAttribute('aria-checked') !== 'tr
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Success</b></span><span class="ds-usage" role="cell"><code>tag tag-success</code></span><span class="ds-usage" role="cell">Status/Success wash · Status/Success/Text · Caption/M/Semi Bold · padding 2/8</span><span class="ds-usage" role="cell">Figma: Tag · Green.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Neutral</b></span><span class="ds-usage" role="cell"><code>tag tag-neutral</code></span><span class="ds-usage" role="cell">Background/Muted · Text/Secondary · same size</span><span class="ds-usage" role="cell">Asked of the developers; lives in our "Pending theme changes".</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Info</b></span><span class="ds-usage" role="cell"><code>tag tag-info</code></span><span class="ds-usage" role="cell">Status/Info wash · Status/Info text · same size</span><span class="ds-usage" role="cell">Something waiting for review. Not used now: a proposed memory says so in its own line. Asked of the developers.</span></div>
-          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Accent</b></span><span class="ds-usage" role="cell"><code>tag tag-accent-soft</code></span><span class="ds-usage" role="cell">Light: Brand Purple 8% wash · Brand Purple text. Dark: Brand/Purple filled · white text. Same size</span><span class="ds-usage" role="cell">The NEW label in What’s new, and Beta: beside Lab tests and Racing in the Sidebar, and beside Race timing in Profile &gt; Apps. Asked of the developers.</span></div>
+          <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Accent</b></span><span class="ds-usage" role="cell"><code>tag tag-accent-soft</code></span><span class="ds-usage" role="cell">Light: Brand Purple 8% wash · Brand Purple text. Dark: Brand/Purple filled · white text. Same size</span><span class="ds-usage" role="cell">The NEW label in What’s new, and Beta: beside Lab tests and Racing in the Sidebar, and beside OutRacing in Profile &gt; Apps. Asked of the developers.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Outline</b></span><span class="ds-usage" role="cell"><code>tag tag-outline</code></span><span class="ds-usage" role="cell">1px Border/Subtle · Caption/M · padding 4/12</span><span class="ds-usage" role="cell">Recolour with <code>tag-good</code>, <code>tag-bad</code> or <code>tag-accent</code>, never with <code>border-*</code> / <code>text-*</code>.</span></div>
           <div class="ds-tr" role="row"><span class="ds-token" role="cell"><b>Race</b></span><span class="ds-usage" role="cell"><code>tag tag-race</code></span><span class="ds-usage" role="cell">24px · race wash · Text/Purple</span><span class="ds-usage" role="cell">Figma: Tag / Race.</span></div>
         </div>
@@ -4072,7 +4072,7 @@ CD_ICON('close', 'text-body-subtle')        // returns the SVG below
   // The apps the profile has connected, until Profile > Apps changes them (profile.js, for the browser tab). Racing follows them too.
   // timing: who times the outdoor races and gives their results. The name is a stand-in
   var APPS = { augusto: ['intervals', 'strava', 'mywhooshinfo', 'timing'], lucia: ['strava', 'garmin'], new: [] };
-  window.CD_TIMING = 'Race timing';
+  window.CD_TIMING = 'OutRacing';
   window.cdApps = function () {
     try { var s = (JSON.parse(sessionStorage.getItem('cd-profile-state') || '{}') || {})[id]; if (s && s.apps) return s.apps; } catch (e) {}
     return (APPS[id] || APPS.augusto).slice();
@@ -14555,7 +14555,7 @@ window.CAMISOLA_MAP = { GEO: { 'Porto': [41.150, -8.611], 'Albufeira': [37.089, 
     d.addEventListener('close', function () { if (sure) { then(); keep(); draw(); heading().focus({ preventScroll: true }); } setTimeout(function () { d.remove(); }, 0); });
     window.cdOpenDialog(d, opener);
   }
-  // Race timing, from its row here or from Racing. The rider signs in and allows it on its own page, so CD Coach never has the password; that page
+  // The race timing, from its row here or from Racing. The rider signs in and allows it on its own page, so CD Coach never has the password; that page
   // is theirs, and here a note stands in for it. Then their races are looked for: with the first medals, or none under that account
   function timing(opener) {
     var d = document.createElement('dialog'), id = 'pf-link-' + ++uid, go = false, wait, T = CD_TIMING;
