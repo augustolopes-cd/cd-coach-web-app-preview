@@ -2823,7 +2823,7 @@ a.racing-row:focus-visible { outline: 2px solid var(--color-focus); outline-offs
 [data-medals="flat"] .medal-3d > .medal { opacity: 1; animation: none; }
 [data-theme="dark"] .medal-3d::before { background: radial-gradient(closest-side, rgb(0 0 0 / .7), transparent); }
 @keyframes medal-flat { to { opacity: 1; } }
-[data-view="racing"] { overflow-x: clip; } /* on phones, a medal that turns goes over the page's edge */
+@media (width < 1024px) { [data-view="racing"] { overflow-x: clip; } } /* a medal that turns goes over the page's edge; on desktop there is room, and it would cut the lines that go from side to side */
 /* Palmarès: every medal, as many a row as fit; two on phones */
 .medal-case { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: --spacing(10) --spacing(6); padding-block: --spacing(2) --spacing(6); }
 .medal-case a { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; border-radius: var(--radius-16); }
