@@ -1,0 +1,17 @@
+/* The medals in 3D (options.js). The drawing is larger than its box, so a medal can turn; under it, a soft shadow */
+.m3 { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.m3 > svg { opacity: 0; }
+.m3 > canvas { position: absolute; inset: -13%; width: 126%; height: 126%; opacity: 0; transition: opacity .25s; }
+.m3.is-on > canvas { opacity: 1; }
+.m3::before { content: ''; position: absolute; left: 18%; right: 18%; bottom: -5%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .32), transparent); opacity: 0; transition: opacity .4s .3s; }
+[data-theme="dark"] .m3::before { background: radial-gradient(closest-side, rgb(0 0 0 / .7), transparent); }
+.m3.is-on::before { opacity: 1; }
+.medal-case .m3 { width: 192px; max-width: 100%; margin-bottom: 20px; }
+.medal-case .m3 .medal { width: 100%; }
+.medal-card > .m3 { flex: none; width: 248px; margin: 12px 20px 24px 12px; }
+.medal-card > .m3 > canvas { cursor: grab; touch-action: pan-y; }
+.medal-card > .m3 > canvas:active { cursor: grabbing; }
+[data-option="B"] .m3 > canvas { inset: -22% -20% -18%; width: 140%; height: 140%; }
+[data-option="B"] .m3::before { bottom: -3%; left: 2%; right: 2%; height: 15%; }
+@media (width < 560px) { .medal-card > .m3 { align-self: center; margin: 12px 0 20px; } }
+[data-view="racing"] { overflow-x: clip; }
