@@ -990,6 +990,8 @@
     .doc-row-info { display: contents; @apply font-text-default; > span { margin: 0; padding: 0; border: 0; } }
     .doc-row-act { grid-column: 4; grid-row: 1; }
   }
+  .doc-list ~ .show-more { margin-bottom: calc(var(--spacing) * -1); } /* the card's 4px, not 16 */
+  .dt-more.is-open.is-still > .dt-more-inner { overflow: visible; }
   /* Deleting a document (delete.js): the row fades and folds away, then the list redraws */
   @keyframes doc-out { to { opacity: 0; height: 0; padding-block: 0; } }
   .doc-row.is-deleting { min-height: 0; overflow: hidden; pointer-events: none; animation: doc-out var(--duration-slow) var(--ease-exit) forwards; }
@@ -2739,7 +2741,7 @@ td.is-between:last-child { border-radius: 0 20px 20px 0; }
 .racing-season { font-variant-numeric: tabular-nums; }
 /* The totals: the number, and its name under it */
 .racing-facts { margin-top: 0; border-top: 0; }
-.racing-facts > dl > div { display: flex; flex-direction: column-reverse; }
+:is(.racing-facts, .doc-facts) > dl > div { display: flex; flex-direction: column-reverse; } /* a number over its name */
 .racing-facts small, .racing-facts .racing-of { @apply font-text-default-semibold; color: var(--color-body-subtle); }
 .racing-facts b { @apply font-title-3-mobile; color: var(--color-body); }
 /* A position: the number, and of how many; a podium has the trophy. On a card it is what leads */

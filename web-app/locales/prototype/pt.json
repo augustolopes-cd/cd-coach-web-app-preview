@@ -346,6 +346,12 @@
       "livigno": "Livigno, Itália"
     },
     "documents": {
+      "inbody_one": "Exame InBody",
+      "inbody_other": "Exames InBody",
+      "labTest_one": "Teste de laboratório",
+      "labTest_other": "Testes de laboratório",
+      "total": "Documentos",
+      "byKind": "Os teus documentos por tipo",
       "moreAria": "Mais ações para {{name}}",
       "deleteScanTitle": "Eliminar este exame?",
       "deleteReportTitle": "Eliminar este relatório?",

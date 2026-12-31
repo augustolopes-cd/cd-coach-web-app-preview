@@ -346,6 +346,12 @@
       "livigno": "Livigno, Italy"
     },
     "documents": {
+      "inbody_one": "InBody scan",
+      "inbody_other": "InBody scans",
+      "labTest_one": "Lab test",
+      "labTest_other": "Lab tests",
+      "total": "Documents",
+      "byKind": "Your documents by kind",
       "moreAria": "More actions for {{name}}",
       "deleteScanTitle": "Delete this scan?",
       "deleteReportTitle": "Delete this report?",

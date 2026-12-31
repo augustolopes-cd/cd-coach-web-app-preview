@@ -69,6 +69,10 @@ then this file starts empty again.
 - One list instead of a card for each file: a document doesn't open, and the cards looked as if they did. A row has the file's name, its kind, when it
   was uploaded, Download and More. The name comes first now, and the page is about half as tall.
 - Download is a Secondary button, not Primary: it repeats in every row, and the page's main action is Upload document.
+- Totals at the top, as in Racing: how many documents, and how many InBody scans, bike fits and lab tests. Only from five documents: with fewer, the
+  list already says it. A kind the rider doesn't have isn't shown.
+- The list shows the latest 15, and Show N more opens the rest, as a metric's History. It hides them only when they are three or more, so with 16 or 17 all
+  are shown.
 - On tablets and phones the kind and the date are under the name. On phones Download is in More, as before.
 - A lab test's report without its values keeps its message and its button, under the name. Design System > Card > List of files.
 

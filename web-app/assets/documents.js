@@ -67,9 +67,27 @@
       (doc.wait ? '<div class="doc-row-note"><p>' + (doc.wait === 'fill' ? 'We couldn’t find any results in this report, so there is no test to show.' : 'You haven’t saved the values read from this report, so there is no test to show.') + '</p>' +
         (window.cdLabCheck ? '<button class="btn btn-md btn-secondary" type="button" aria-haspopup="dialog" data-doc-check>' + (doc.wait === 'fill' ? 'Fill in values' : 'Check values') + '</button>' : '') + '</div>' : '') + '</li>';
   }
+  // How many, and of each kind, as Racing's totals. Only from FACTS documents: with fewer, the list already says it
+  var FACTS = 5, SHOWN = 15, FOLD = 3; // SHOWN: the rows before "Show N more"; FOLD: the fewest it hides (one or two take the room of the button)
+  var KINDS = [['InBody scan', 'InBody scans', function (d) { return d.type === 'InBody'; }], ['Bike fit', 'Bike fits', function (d) { return d.type === 'Bike fit'; }],
+    ['Lab test', 'Lab tests', function (d) { return / test$/.test(d.type); }]];
+  function facts() {
+    if (docs.length < FACTS) return '';
+    var all = [[docs.length, 'Documents']].concat(KINDS.map(function (k) { var n = docs.filter(k[2]).length; return [n, k[n === 1 ? 0 : 1]]; }).filter(function (k) { return k[0]; }));
+    return '<section class="page-facts doc-facts" aria-label="Your documents by kind"><dl>' + all.map(function (t) {
+      return '<div><dt class="font-caption-default text-body-muted">' + t[1] + '</dt><dd class="font-title-3-mobile">' + t[0] + '</dd></div>'; }).join('') + '</dl></section>';
+  }
+  var open = false;
+  function rows() {
+    var li = docs.map(row), more = li.length - SHOWN;
+    if (more < FOLD) more = 0;
+    return '<div class="card px-4 py-1"><ul class="doc-list">' + li.slice(0, more ? SHOWN : li.length).join('') + '</ul>' + (more ?
+      '<div class="dt-more' + (open ? ' is-open is-still' : '') + '" id="docs-more" data-docs-rest><div class="dt-more-inner"' + (open ? '' : ' inert') + '><ul class="doc-list border-t border-line">' + li.slice(SHOWN).join('') + '</ul></div></div>' +
+      '<button class="show-more" type="button" aria-expanded="' + open + '" aria-controls="docs-more" data-docs-more data-more="' + more + '"><span>' + (open ? 'Show less' : 'Show ' + more + ' more') + '</span>' + CD_ICON('chevron-down') + '</button>' : '') + '</div>';
+  }
   function render() {
     docs = docs.filter(function (d) { return !gone(d); });
-    list.innerHTML = docs.length ? '<div class="card px-4 py-1"><ul class="doc-list">' + docs.map(row).join('') + '</ul></div>' :
+    list.innerHTML = docs.length ? facts() + rows() :
       '<div class="empty-state-panel"><p class="font-title-4-mobile text-body lg:font-title-4">No documents yet</p>' +
       '<p class="max-w-[46ch] font-text-small text-body-muted">Your InBody scans, bike fits and lab tests are kept here after you upload them, so you can download them at any time.</p>' +
       '<button class="btn btn-lg btn-secondary mt-2" type="button" data-open="upload-modal">Upload document</button></div>';
@@ -79,6 +97,19 @@
   // More: Download (phones, where the row has no Download button) and Delete, which asks first
   var phone = window.matchMedia('(max-width: 639px)');
   list.addEventListener('click', function (e) {
+    var fold = e.target.closest('[data-docs-more]');
+    if (fold) {
+      var rest = list.querySelector('[data-docs-rest]');
+      open = !open;
+      rest.classList.remove('is-still');
+      void rest.offsetHeight;
+      rest.classList.toggle('is-open', open);
+      rest.firstElementChild.inert = !open;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) settle();
+      fold.setAttribute('aria-expanded', String(open));
+      fold.firstElementChild.textContent = open ? 'Show less' : 'Show ' + fold.dataset.more + ' more';
+      return;
+    }
     var check = e.target.closest('[data-doc-check]');
     if (check) { window.cdLabCheck.open(docs.filter(function (d) { return d.id === check.closest('[data-doc]').dataset.doc; })[0].report, check); return; }
     var btn = e.target.closest('[data-doc-more]'); if (!btn) return;
@@ -86,6 +117,9 @@
     var items = phone.matches ? [{ label: 'Download', icon: 'download', act: function () {} }] : [];
     window.cdMore(btn, { title: name, items: items.concat([{ label: 'Delete', icon: 'trash', danger: true, act: function () { ask(doc, btn); } }]) });
   });
+  // Open and still, the rows no longer cut what goes over their edge: the menu of the last one
+  var settle = function () { var rest = list.querySelector('[data-docs-rest].is-open'); if (rest) rest.classList.add('is-still'); };
+  list.addEventListener('transitionend', function (e) { if (e.target.matches('[data-docs-rest]')) settle(); });
   function ask(doc, btn) {
     var fit = doc.type === 'Bike fit', lab = !!doc.lab, est = doc.vo2 ? window.cdVo2.next(doc.lab) : null, zones = lab && window.cdZones && window.cdZones.inUse() && window.cdZones.inUse().id === doc.lab;
     window.cdConfirmDelete({
@@ -97,7 +131,7 @@
   }
   // The row shrinks away, then focus moves to the next card's More (or the previous one, or the page title)
   function remove(doc) {
-    var el = list.querySelector('[data-doc="' + CSS.escape(doc.id) + '"]'), next = el && (el.nextElementSibling || el.previousElementSibling);
+    var el = list.querySelector('[data-doc="' + CSS.escape(doc.id) + '"]'), all = [].slice.call(list.querySelectorAll('[data-doc]')), at = all.indexOf(el), next = el && (all[at + 1] || all[at - 1]);
     var done = function () {
       if (doc.vo2) window.cdVo2.remove(doc.lab); else window.cdDeleted.add('doc', doc.id);
       // The bike's last report takes its fit; before that, the fit left takes its place (bike-fit.js)
