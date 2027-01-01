@@ -2243,10 +2243,10 @@
 .wo-coach { display: flex; flex-direction: column; gap: --spacing(3); padding: --spacing(4); }
 .wo-coach-head { display: flex; gap: --spacing(2); align-items: center; }
 .wo-coach-head h3 { flex: 1 1 auto; min-width: 0; }
+.wo-coach-head .btn { flex: none; }
 .wo-score { @apply font-text-small; color: var(--color-body-muted); }
 .wo-score b { @apply font-title-4-mobile; color: var(--color-body); }
 .wo-coach-lead { margin: 0; @apply font-text-default; color: var(--color-body); } /* Body/Default: the summary, not a headline */
-.wo-coach-actions { display: flex; gap: --spacing(2); align-items: center; }
 /* Noteworthy and Notes */
 .wo-signals { display: flex; flex-direction: column; margin: calc(var(--spacing) * -2) 0; }
 .wo-signals li { display: flex; gap: --spacing(3); align-items: flex-start; padding-block: --spacing(2); @apply font-text-default; }

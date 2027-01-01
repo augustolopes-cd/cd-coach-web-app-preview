@@ -5,7 +5,7 @@
 // One ride is one object (RIDES, by id) and the window is drawn from it (render):
 //   done     a recovery ride that came out surgier than planned, with a route, a plan, similar rides and Coach's note
 //   planned  tomorrow's VO2 max: what to do, its steps, Modify with Coach, the .zwo file
-//   missed   a ride that didn't happen: the same page, with Coach's word about it first
+//   missed   a ride that didn't happen: the same page, with no platforms
 //   indoor   a MyWhoosh race: its result, no map, no plan
 //   nopower  a ride with a heart rate strap and no power meter: everything by heart rate
 // Every number that appears in more than one place comes from the same streams (one sample every 5 s), so they always agree.
@@ -475,14 +475,15 @@
       '<dl class="wo-race-facts">' + r.rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
       '<a class="btn btn-md btn-secondary btn-icon-end wo-race-link" href="' + r.href + '" data-close><span>View race result</span>' + ICON('chevron-right') + '</a>', { cls: 'wo-race-card' });
   };
+  // Coach's word on it, always first: who says it, the way to the whole conversation beside it, then one sentence or two
   var coachCard = function (R) {
     return '<section class="card wo-coach" aria-labelledby="wo-coach-h">' +
-      '<div class="wo-coach-head">' + COACH_MARK + '<h3 class="font-label" id="wo-coach-h">' + (R.state === 'planned' ? 'Coach’s instructions' : 'Coach’s note') + '</h3>' + (R.talk.score ? score(R.talk.score) : '') + '</div>' +
+      '<div class="wo-coach-head">' + COACH_MARK + '<h3 class="font-label" id="wo-coach-h">' + (R.state === 'planned' ? 'Coach’s instructions' : 'Coach’s note') + '</h3>' +
+      '<button class="btn btn-md btn-primary btn-icon-end" type="button" aria-haspopup="dialog" data-wo-coach-open' + (R.state === 'planned' ? ' aria-label="Modify with Coach"' : '') + '><span>' + (R.state === 'planned' ? 'Modify' : R.state === 'missed' ? 'Talk to Coach' : 'Read full note') + '</span>' + ICON('chevron-right') + '</button></div>' +
       '<p class="wo-coach-lead">' + (R.state === 'planned' ? R.instructions : R.talk.lead) + '</p>' +
-      '<div class="wo-coach-actions"><button class="btn btn-md btn-primary btn-icon-end" type="button" aria-haspopup="dialog" data-wo-coach-open><span>' + (R.state === 'planned' ? 'Modify with Coach' : R.state === 'missed' ? 'Talk to Coach' : 'Read full note') + '</span>' + ICON('chevron-right') + '</button></div>' +
     '</section>';
   };
-  // How did it feel? A slim strip under Coach's note: one tap on a face saves it, then an optional effort (RPE) and note.
+  // How did it feel? A slim strip under the numbers: one tap on a face saves it, then an optional effort (RPE) and note.
   // The app's own words for both (feedback.feelLabels, rpeLabels)
   var FEELS = [['Great', 'feel-great'], ['Good', 'feel-good'], ['Normal', 'feel-okay'], ['Bad', 'feel-bad'], ['Very bad', 'feel-very-bad']];
   var RPE_WORDS = ['Nothing at all', 'Very easy', 'Easy', 'Comfortable', 'Slightly challenging', 'Difficult', 'Hard', 'Very hard', 'Extremely hard', 'Max effort'];
@@ -562,7 +563,7 @@
       }).join('') + '</tbody></table></div></details>';
   };
   var summary = function (R) {
-    return '<div class="wo-cards">' + kindCard(R) + (R.race ? raceCard(R) : '') + statCards(R) + coachCard(R) + feelCard(R) + (R.signals ? signalsCard(R) : '') + (R.notes ? notesCard(R) : '') + overChart(R) + '</div>' +
+    return '<div class="wo-cards">' + coachCard(R) + kindCard(R) + (R.race ? raceCard(R) : '') + statCards(R) + feelCard(R) + (R.signals ? signalsCard(R) : '') + (R.notes ? notesCard(R) : '') + overChart(R) + '</div>' +
       '<div class="wo-cards">' + detailCards(R) + (R.noPower ? '' : effortsCard(R) + intervalsCard(R)) + '</div>';
   };
   // Where to ride it: the apps and devices that already have the workout first, then the ones to connect, then the file. What is

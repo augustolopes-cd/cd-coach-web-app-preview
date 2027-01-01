@@ -79,14 +79,16 @@ then this file starts empty again.
 **Workout window (Workout example in Admin tools, still being designed)**
 - It now has everything today's window has, in the new design: the workout's type, the race result, Noteworthy, the rider's notes, how it
   felt with the app's own words, every stream with zoom, the map by zone, zones, curves, best power with its medals, all the intervals, similar rides, and View on Strava.
+- Coach's word comes first in every workout: Coach's note, or Coach's instructions when it is planned. The card is shorter: its button (Read full note, Modify or Talk to Coach) is beside
+  the title, and the score out of 10 is only in the full note.
 - The workout's type is only shown: the rider can't change it, as they can in today's window.
 - Five examples instead of one: a ride that was done, one that is planned, one that was missed, an indoor race and a ride without power.
-- Planned: everything today's window has, on one page instead of two tabs. Coach's instructions and Modify with Coach come first, then the type with the time in each zone, the numbers
+- Planned: everything today's window has, on one page instead of two tabs. Coach's instructions and Modify come first, then the type with the time in each zone, the numbers
   (average power and work too), the steps, in a chart and as a list, and the riding platforms. What the rider asks Coach changes the workout in the window behind. Deleting it can also
   regenerate the plan.
 - Riding platforms: one list. First the ones that already have the workout (Garmin and MyWhoosh, through Intervals.icu), with what to do there, then the ones to connect (Wahoo, Rouvy, Zwift),
   then Download .zwo. Connect and Manage apps open Profile > Apps, and what is connected there shows here at once.
-- Missed: Coach's word comes first, with a way to answer, then what the workout was. The distance target shows under the duration, only when the workout has one.
+- Missed: Coach's word, with a way to answer, then what the workout was. The distance target shows under the duration, only when the workout has one.
 - Only the zones the workout uses are listed, in Planned and Missed.
 - Indoor race: its position and the time to the winner, with a link to the race's page in Racing. There is no map, so the chart of the ride takes its place at the top.
 - Without power: heart rate takes the place of power everywhere, and it says that the training load comes from heart rate.
@@ -139,10 +141,10 @@ then this file starts empty again.
 - Workout window (`assets/workout.js`): the rides, their streams, Coach's words and the comparisons are examples, made so that every number agrees with the others: the averages,
   the zones, the curves and the intervals all come from the same stream. The map is a drawing. In the app, a tap on a similar ride should open it. Not designed here yet: runs (splits by km and
   pace zones), and a race that was not finished, disqualified or annulled, or with sprint and KOM classifications. They keep the app's words. It opens from `cdWorkout.open(id)` or from any button with `data-workout`.
-- The window's order changes with the workout: Coach's word is first when it is planned or was missed. With no power, the cards and tabs that need it are not shown empty: they are not there.
+- With no power, the cards and tabs that need it are not shown empty: they are not there.
 - Riding platforms: what is connected comes from Profile > Apps (`cdApps` in `assets/profiles.js`). Zwift's Connect goes to Intervals.icu's settings, as in the app. The 40 km distance
   target of the missed workout is an example. A planned workout's work is its average power times its duration.
-- Modify with Coach: the answers are written beforehand. In the app, it is the Modify it already has, in this window's conversation.
+- Modify: the answers are written beforehand. In the app, it is the Modify it already has, in this window's conversation.
 - Racing (`assets/racing.js`, `#racing`, `#racing/palmares`, `#race/<day>`): the events, routes, days, towns, distances and climbing are real, except Tavira's climbing,
   which is not published. The rider's results, how many raced and the shape of the climbs on the medals are examples: in the app the shape comes from the
   ride. Only Augusto's profile has races. The season is the calendar year.
