@@ -475,13 +475,13 @@
       '<dl class="wo-race-facts">' + r.rows.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
       '<a class="btn btn-md btn-secondary btn-icon-end wo-race-link" href="' + r.href + '" data-close><span>View race result</span>' + ICON('chevron-right') + '</a>', { cls: 'wo-race-card' });
   };
-  // Coach's word on it, always first: who says it, the way to the whole conversation beside it, then one sentence or two
-  var coachCard = function (R) {
-    return '<section class="card wo-coach" aria-labelledby="wo-coach-h">' +
-      '<div class="wo-coach-head">' + COACH_MARK + '<h3 class="font-label" id="wo-coach-h">' + (R.state === 'planned' ? 'Coach’s instructions' : 'Coach’s note') + '</h3>' +
-      '<button class="btn btn-md btn-primary btn-icon-end" type="button" aria-haspopup="dialog" data-wo-coach-open' + (R.state === 'planned' ? ' aria-label="Modify with Coach"' : '') + '><span>' + (R.state === 'planned' ? 'Modify' : R.state === 'missed' ? 'Talk to Coach' : 'Read full note') + '</span>' + ICON('chevron-right') + '</button></div>' +
-      '<p class="wo-coach-lead">' + (R.state === 'planned' ? R.instructions : R.talk.lead) + '</p>' +
-    '</section>';
+  // Coach's message, as in the Passport (Card > Coach's message): the mark, then the words, with no title on screen. Never cut here:
+  // the button is the way to the rest. It sits at the end of the words, and under them on phones
+  var say = function (title, words, btn) { return '<section class="card wo-coach">' + COACH_MARK + '<h3 class="sr-only">' + title + '</h3><p>' + words + '</p>' + (btn || '') + '</section>'; };
+  var coachCard = function (R) { // always first
+    var plan = R.state === 'planned';
+    return say(plan ? 'Coach’s instructions' : 'Coach’s note', plan ? R.instructions : R.talk.lead, '<button class="btn btn-md btn-primary btn-icon-end" type="button" aria-haspopup="dialog" data-wo-coach-open' + (plan ? ' aria-label="Modify with Coach"' : '') + '><span>' +
+      (plan ? 'Modify' : R.state === 'missed' ? 'Talk to Coach' : 'Read full note') + '</span>' + ICON('chevron-right') + '</button>');
   };
   // How did it feel? A slim strip under the numbers: one tap on a face saves it, then an optional effort (RPE) and note.
   // The app's own words for both (feedback.feelLabels, rpeLabels)
@@ -646,7 +646,7 @@
   var similar = function (R) {
     var mine = R.similar[0][3];
     return '<div class="wo-cards">' + head('Similar rides', 'Endurance rides of a similar length and route in the last 6 months.') +
-      '<div class="card wo-card wo-similar-say">' + COACH_MARK + '<p>Against these rides, today had the highest heart rate drift and the most time above FTP. Your recovery rides go better when you keep them under 160 w.</p></div>' +
+      say('Coach’s note', 'Against these rides, today had the highest heart rate drift and the most time above FTP. Your recovery rides go better when you keep them under 160 w.') +
       '<div class="card wo-card wo-similar"><table class="wo-table wo-table-similar"><thead><tr><th scope="col">Ride</th><th scope="col">Duration</th><th scope="col">TL</th><th scope="col" class="is-wide">NP</th><th scope="col" class="is-wide">Avg HR</th><th scope="col">Decoupling</th><th scope="col" class="is-wide"><span class="sr-only">Shape</span></th></tr></thead><tbody>' +
       R.similar.map(function (w, i) {
         seed = 900 + i * 77; var bars = [], off = Math.round((w[3] / mine - 1) * 100);

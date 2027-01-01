@@ -2240,13 +2240,12 @@
 .wo-race-facts dt { @apply font-caption-default; color: var(--color-body-muted); }
 .wo-race-facts dd { margin: 0; @apply font-text-default-semibold; font-variant-numeric: tabular-nums; }
 /* Coach's note, in short */
-.wo-coach { display: flex; flex-direction: column; gap: --spacing(3); padding: --spacing(4); }
+.wo-coach { display: flex; align-items: flex-start; gap: --spacing(3); padding: --spacing(4); } /* as .arch-why */
+.wo-coach > p { flex: 1 1 0; min-width: 0; margin: 2px 0; @apply font-text-default; color: var(--color-body); text-wrap: pretty; }
+.wo-coach > .btn { flex: none; align-self: center; margin-left: --spacing(3); }
 .wo-coach-head { display: flex; gap: --spacing(2); align-items: center; }
-.wo-coach-head h3 { flex: 1 1 auto; min-width: 0; }
-.wo-coach-head .btn { flex: none; }
 .wo-score { @apply font-text-small; color: var(--color-body-muted); }
 .wo-score b { @apply font-title-4-mobile; color: var(--color-body); }
-.wo-coach-lead { margin: 0; @apply font-text-default; color: var(--color-body); } /* Body/Default: the summary, not a headline */
 /* Noteworthy and Notes */
 .wo-signals { display: flex; flex-direction: column; margin: calc(var(--spacing) * -2) 0; }
 .wo-signals li { display: flex; gap: --spacing(3); align-items: flex-start; padding-block: --spacing(2); @apply font-text-default; }
@@ -2488,8 +2487,6 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
 .wo-table-similar tbody tr > * { padding-block: --spacing(3); }
 .wo-td-shape { width: 26%; }
 .wo-shape { display: block; width: 100%; height: 24px; }
-.wo-similar-say { flex-direction: row; align-items: flex-start; gap: --spacing(3); }
-.wo-similar-say p { margin: 4px 0 0; @apply font-text-default; color: var(--color-body); }
 /* Delete confirmation: the confirm modal's own size (coach-confirm, 480px), like every other confirm */
 .wo-del-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: --spacing(2); }
 /* Phones and tablets: a full-width sheet */
@@ -2509,6 +2506,7 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
   .wo-title { @apply font-title-4-mobile; }
   .wo-body { padding-bottom: --spacing(10); }
   .wo-stat-value, .wo-kind-type { @apply font-title-3-mobile; }
+  .wo-coach > p { margin-block: 4px; @apply font-text-small; }
 }
 @media (max-width: 767px) {
   .wo-stats, .wo-modal.is-plan .wo-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2518,7 +2516,10 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
   .wo-stat .wo-delta svg { margin-top: 2px; }
   .wo-kind { flex-wrap: wrap; }
   .wo-kind-zones { flex-basis: 100%; margin-left: 0; }
-  .wo-coach-lead, .wo-signals li, .wo-notes, .wo-similar-say p { @apply font-text-small; }
+  .wo-signals li, .wo-notes { @apply font-text-small; }
+  .wo-coach { flex-wrap: wrap; }
+  .wo-coach > p { flex-basis: calc(100% - --spacing(10)); } /* all the width beside the mark: the button goes under the words */
+  .wo-coach > .btn { margin-left: --spacing(10); }
   .wo-race-card { grid-template-columns: minmax(0, 1fr); gap: --spacing(3); }
   .wo-race-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; column-gap: --spacing(4); }
   .wo-race-facts > div { display: flex; flex-direction: column; justify-content: space-between; } /* a name on two lines: the values still line up */

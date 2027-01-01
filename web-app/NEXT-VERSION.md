@@ -79,8 +79,8 @@ then this file starts empty again.
 **Workout window (Workout example in Admin tools, still being designed)**
 - It now has everything today's window has, in the new design: the workout's type, the race result, Noteworthy, the rider's notes, how it
   felt with the app's own words, every stream with zoom, the map by zone, zones, curves, best power with its medals, all the intervals, similar rides, and View on Strava.
-- Coach's word comes first in every workout: Coach's note, or Coach's instructions when it is planned. The card is shorter: its button (Read full note, Modify or Talk to Coach) is beside
-  the title, and the score out of 10 is only in the full note.
+- Coach's word comes first in every workout: Coach's note, or the instructions when it is planned. It looks like Coach's message in the Passport: Coach's mark and the words, with no title.
+  Its button (Read full note, Modify or Talk to Coach) is at the end of the words, and under them on phones. The score out of 10 is only in the full note.
 - The workout's type is only shown: the rider can't change it, as they can in today's window.
 - Five examples instead of one: a ride that was done, one that is planned, one that was missed, an indoor race and a ride without power.
 - Planned: everything today's window has, on one page instead of two tabs. Coach's instructions and Modify come first, then the type with the time in each zone, the numbers
