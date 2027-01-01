@@ -234,7 +234,7 @@
     P.total = t;
     P.at = function (s) { var p = P.flat.filter(function (x) { return s < x.to; })[0]; return p ? { w: Math.round((p.a + (p.b - p.a) * (s - p.from) / (p.to - p.from)) / 100 * FTP), name: p.name } : null; };
     for (var s = 0; s < t; s += STEP) arr.push(P.at(s).w);
-    P.pz = times(arr, PZ, []); P.np = Math.round(np(arr)); P.int = P.np / FTP; P.tl = Math.round(t / 3600 * P.int * P.int * 100);
+    P.pz = times(arr, PZ, []); P.np = Math.round(np(arr)); P.int = P.np / FTP; P.tl = Math.round(t / 3600 * P.int * P.int * 100); P.avg = sum(arr) / arr.length;
     return P;
   }
   // The .zwo file the indoor apps read
@@ -358,7 +358,7 @@
   var VO2 = function (times, on, off, pct, warm, cool) { return plan([['Warm up', warm, 50, 75], { times: times, steps: [['VO2 max', on, pct, pct, 100], ['Recovery', off, 50, 50]] }, ['Cool down', cool, 60, 45]]); };
   var planned = { id: 'planned', state: 'planned', name: 'VO2 max 5×4', when: 'Thu, 3 Dec 2026', short: 'Thu, 3 Dec', icon: 'calendar', type: 'VO₂max', plan: VO2(5, 240, 240, 115, 900, 600),
     instructions: 'Five reps of 4 minutes at 115% of FTP (288 w), on a flat or gently rising road. Keep the cadence around 100 rpm and spin easy between reps, so that each one starts fresh. If you can’t hold the power on two reps in a row, stop there.' };
-  var missed = { id: 'missed', state: 'missed', name: 'Z2 endurance', when: 'Mon, 30 Nov 2026', short: 'Mon, 30 Nov', icon: 'calendar', type: 'Endurance', plan: plan([['Warm up', 600, 45, 60], ['Endurance', 4200, 65, 65, 90], ['Cool down', 600, 55, 45]]),
+  var missed = { id: 'missed', state: 'missed', name: 'Z2 endurance', target: '40 km', when: 'Mon, 30 Nov 2026', short: 'Mon, 30 Nov', icon: 'calendar', type: 'Endurance', plan: plan([['Warm up', 600, 45, 60], ['Endurance', 4200, 65, 65, 90], ['Cool down', 600, 55, 45]]),
     instructions: 'A steady ride in zone 2, around 163 w. You should be able to talk the whole way. Keep the cadence near 90 rpm.' };
   // What Coach can turn the planned one into (Modify): a name, a type, its steps and the instructions
   var PLANS = {
@@ -371,7 +371,7 @@
   };
   [planned, missed].forEach(function (R) { R.draw = function () {
     var P = R.plan; R.total = P.total; R.pz = P.pz;
-    R.stats = [['Duration', dur(P.total), ''], ['Training load', String(P.tl), '', TIPS.tl], ['Intensity', P.int.toFixed(2), '', 'Normalized power over FTP. 1.00 is the hardest you could hold for an hour.'], ['Normalized power', P.np + ' w', '', TIPS.np]];
+    R.stats = [['Duration', dur(P.total), R.target ? delta(null, 'Distance target ' + R.target) : ''], ['Training load', String(P.tl), '', TIPS.tl], ['Intensity', P.int.toFixed(2), '', 'Normalized power over FTP. 1.00 is the hardest you could hold for an hour.'], ['Avg power', Math.round(P.avg) + ' w', ''], ['Normalized power', P.np + ' w', '', TIPS.np], ['Work', Math.round(P.avg * P.total / 1000) + ' kcal', '']];
     R.bars = P.flat.map(function (x) { var w = [Math.round(x.a / 100 * FTP), Math.round(x.b / 100 * FTP)]; return { t: x.from, s: x.to - x.from, a: w[0], b: w[1], z: pzone((w[0] + w[1]) / 2), tip: '<b>' + x.name + '</b><span>' + (x.a === x.b ? w[0] : w[0] + '–' + w[1]) + ' w</span><span class="text-body-subtle">' + (x.a === x.b ? x.a : x.a + '–' + x.b) + '%</span>' }; });
   }; R.draw(); });
   var RIDES = { done: done, planned: planned, missed: missed, indoor: indoor, nopower: nopower };
@@ -408,7 +408,7 @@
         '<div class="wo-head-text">' +
         '<h2 class="wo-title" id="wo-title"' + (R.state ? '' : ' translate="no"') + '>' + R.name + '</h2>' +
         '<p class="wo-meta-line"><span>' + R.when + '</span><span class="wo-sep" aria-hidden="true">·</span>' +
-          (R.state ? '<span class="tag tag-outline">' + (R.state === 'missed' ? 'Missed' : 'Planned') + '</span>'
+          (R.state ? '<span>Cycling</span><span class="wo-sep" aria-hidden="true">·</span><span class="tag tag-outline">' + (R.state === 'missed' ? 'Missed' : 'Planned') + '</span>'
             : '<span>' + R.where + '</span><span class="wo-sep is-last" aria-hidden="true">·</span><a class="wo-source" href="' + R.link[1] + '" target="_blank" rel="noopener">' + R.link[0] + ICON('external') + '</a>') + '</p>' +
       '</div></div>' +
       (R.state ? '' : '<div class="wo-tabs" role="tablist" aria-label="Workout">' + tabsOf(R).map(function (t, i) {
@@ -453,11 +453,19 @@
       secs.map(function (v, i) { return v ? '<i' + (own.length && own.indexOf(i) < 0 ? ' class="is-dim"' : '') + ' style="flex-grow:' + v + ';background:' + COLORS[i] + '"></i>' : ''; }).join('') + '</div>' +
       '<p class="wo-kind-note">' + bits.join('<span class="wo-sep" aria-hidden="true">·</span>') + '</p>';
   };
+  var zoneRows = function (floors, unit, secs, used) { // used: only the zones with time in them
+    var all = sum(secs), top = Math.max.apply(null, secs);
+    return '<ul class="wo-zone-rows">' + secs.map(function (s, i) {
+      if (used && !s) return '';
+      var range = i === floors.length - 1 ? floors[i] + '+' : floors[i] + '–' + (floors[i + 1] - 1);
+      return '<li><span class="wo-zone-name"><b>Z' + (i + 1) + '</b> ' + range + ' ' + unit + '</span><span class="wo-zone-track"><i style="width:' + (s ? Math.max(1, s / top * 100) : 0) + '%;background:' + COLORS[i] + '"></i></span><span class="wo-zone-time">' + (s >= 600 ? dur(Math.round(s / 60) * 60) : dur(s)) + '</span><span class="wo-zone-pct">' + (s && s / all < .005 ? '&lt;1' : Math.round(s / all * 100)) + '%</span></li>';
+    }).join('') + '</ul>';
+  };
   var kindCard = function (R) {
-    return '<section class="card wo-kind" style="--wo-kind:' + COLORS[typeOf(R.type)[1]] + '" aria-labelledby="wo-kind-h">' +
+    return '<section class="card wo-kind' + (R.state ? ' is-plan' : '') + '" style="--wo-kind:' + COLORS[typeOf(R.type)[1]] + '" aria-labelledby="wo-kind-h">' +
       '<div class="wo-kind-main"><h3 class="font-label" id="wo-kind-h">Workout type</h3>' +
         (R.state ? '<p class="wo-kind-type">' + R.type + '</p>' : '<button class="wo-kind-type" type="button" id="wo-type" aria-label="Change workout type"><span data-select-value></span>' + ICON('chevron-down') + '</button>') + '</div>' +
-      '<div class="wo-kind-zones">' + kindInner(R) + '</div></section>';
+      '<div class="wo-kind-zones">' + (R.state ? '<h3 class="font-label">Time in zone</h3>' + zoneRows(PZ, 'w', R.pz, true) : kindInner(R)) + '</div></section>';
   };
   var statCards = function (R) {
     return '<div class="wo-stats">' + R.stats.map(function (s) { return '<div class="card wo-stat"><div class="wo-card-head"><h3 class="font-label">' + s[0] + '</h3>' + (s[3] ? tip(s[0].toLowerCase(), s[3]) : '') + '</div><span class="wo-stat-value">' + s[1] + '</span>' + s[2] + '</div>'; }).join('') + '</div>';
@@ -558,11 +566,29 @@
     return '<div class="wo-cards">' + kindCard(R) + (R.race ? raceCard(R) : '') + statCards(R) + coachCard(R) + feelCard(R) + (R.signals ? signalsCard(R) : '') + (R.notes ? notesCard(R) : '') + overChart(R) + '</div>' +
       '<div class="wo-cards">' + detailCards(R) + (R.noPower ? '' : effortsCard(R) + intervalsCard(R)) + '</div>';
   };
+  // Where to ride it: the apps and devices that already have the workout first, then the ones to connect, then the file. What is
+  // connected is the Profile's (cdApps); Intervals.icu passes the workout on to Garmin and MyWhoosh, and to Zwift from its own settings
+  var APPS_AT = window.__cdRouter ? '#profile/apps' : 'profile.html#apps';
+  var platforms = function () {
+    var on = window.cdApps ? window.cdApps() : [], has = function (x) { return on.indexOf(x) >= 0; }, via = has('intervals');
+    var apps = [
+      ['Garmin', via, 'Sync your Garmin before you ride: the workout is in Training, under Workouts.', true], ['MyWhoosh', via, 'It is in your calendar there: open MyWhoosh and start riding.', true],
+      ['Wahoo', has('wahoo'), 'It goes to your ELEMNT, BOLT or ROAM on its own.'], ['Rouvy', has('rouvy'), 'It is in your workouts there.'], ['Zwift', false, '', true]
+    ];
+    var row = function (x) {
+      var out = x[0] === 'Zwift' && via;
+      return '<li class="pf-row wo-platform"><div class="pf-row-main"><p class="flex flex-wrap items-center gap-2"><span class="font-text-default-semibold" translate="no">' + x[0] + '</span>' + (x[1] ? '<span class="tag tag-success">Workout ready</span>' : '') + (x[3] ? '<span class="font-text-small text-body-muted">via Intervals.icu</span>' : '') + '</p>' + (x[1] ? '<p class="font-text-small text-body-muted">' + x[2] + '</p>' : '') + '</div>' +
+        (x[1] ? '' : '<div class="pf-row-end"><a class="btn btn-md btn-secondary' + (out ? ' btn-icon-end' : '') + '" aria-label="Connect ' + x[0] + (out ? ' in Intervals.icu' : '') + '" ' + (out ? 'href="https://intervals.icu/settings" target="_blank" rel="noopener"><span>Connect</span>' + ICON('external') : 'href="' + APPS_AT + '" data-wo-apps>Connect') + '</a></div>') + '</li>';
+    };
+    return '<section class="card wo-card wo-platforms" aria-labelledby="wo-platforms-h"><div class="wo-platforms-head"><h3 class="font-label" id="wo-platforms-h">Riding platforms</h3><a class="btn btn-md btn-ghost" href="' + APPS_AT + '" data-wo-apps>Manage apps</a></div>' +
+      '<ul class="pf-list">' + apps.filter(function (x) { return x[1]; }).concat(apps.filter(function (x) { return !x[1]; })).map(row).join('') +
+      '<li class="pf-row wo-file"><div class="pf-row-main"><p class="font-text-default-semibold">Workout file</p><p class="font-text-small text-body-muted">Use it in MyWhoosh, Zwift, TrainerDay, FulGaz, or any indoor app that imports .zwo workouts.</p></div><div class="pf-row-end"><button class="btn btn-md btn-secondary btn-icon-start" type="button" data-wo-zwo>' + ICON('download') + '<span>Download .zwo</span></button></div></li></ul></section>';
+  };
   // A workout that is still to do, or that didn't happen: what it asks for, its steps and the file for the indoor apps
   var toDo = function (R) {
-    return '<div class="wo-cards">' + (R.state === 'missed' ? coachCard(R) : '') + kindCard(R) + statCards(R) + (R.state === 'planned' ? coachCard(R) : '') +
+    return '<div class="wo-cards">' + coachCard(R) + kindCard(R) + statCards(R) +
       (R.state === 'missed' ? card('Coach’s instructions', '<p class="wo-notes">' + R.instructions + '</p>') : '') + overChart(R) +
-      (R.state === 'planned' ? card('Ride it indoors', '<p class="wo-notes">Use it in MyWhoosh, Zwift, TrainerDay, FulGaz, or any indoor app that imports .zwo workouts.</p><div><button class="btn btn-md btn-secondary btn-icon-start" type="button" data-wo-zwo>' + ICON('download') + '<span>Download .zwo</span></button></div>') : '') + '</div>';
+      (R.state === 'planned' ? platforms() : '') + '</div>';
   };
 
   // ---------- Ride data: map and streams, linked ----------
@@ -595,13 +621,7 @@
   };
 
   // ---------- Zones & power ----------
-  var zoneCard = function (title, floors, unit, secs, tipText) {
-    var all = sum(secs), top = Math.max.apply(null, secs);
-    return card(title, '<ul class="wo-zone-rows">' + secs.map(function (s, i) {
-      var range = i === floors.length - 1 ? floors[i] + '+' : floors[i] + '–' + (floors[i + 1] - 1);
-      return '<li><span class="wo-zone-name"><b>Z' + (i + 1) + '</b> ' + range + ' ' + unit + '</span><span class="wo-zone-track"><i style="width:' + (s ? Math.max(1, s / top * 100) : 0) + '%;background:' + COLORS[i] + '"></i></span><span class="wo-zone-time">' + (s >= 600 ? dur(Math.round(s / 60) * 60) : dur(s)) + '</span><span class="wo-zone-pct">' + (s && s / all < .005 ? '&lt;1' : Math.round(s / all * 100)) + '%</span></li>';
-    }).join('') + '</ul>', { tip: tipText });
-  };
+  var zoneCard = function (title, floors, unit, secs, tipText) { return card(title, zoneRows(floors, unit, secs), { tip: tipText }); };
   var curveCard = function (id, title, tipText) {
     return card(title, '<div class="wo-curve" tabindex="0" role="img" aria-label="' + title + ' of this ride against your best"><svg class="wo-curve-svg" preserveAspectRatio="none" aria-hidden="true"></svg><div class="wo-curve-labels" aria-hidden="true"></div><div class="tooltip wo-curve-tip" role="status" hidden></div></div>',
       { tip: tipText, aside: '<p class="is-avg" data-wo-range-name></p>', attrs: ' data-wo-curve="' + id + '"' });
@@ -784,6 +804,7 @@
     onHeadScroll();
   }
   d.addEventListener('scroll', onHeadScroll, { passive: true });
+  document.addEventListener('cd-apps', function () { var x = $('.wo-platforms'); if (d.open && x) x.outerHTML = platforms(); }); // connected in the Profile, over this window
   window.addEventListener('resize', function () { if (d.open) { measureHead(); drawVisible(); } });
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)'), sheetMode = window.matchMedia('(max-width: 1023px)');
   function select(name, focus) {
@@ -845,6 +866,7 @@
       moreSheet.innerHTML = '<h2 class="sheet-title" id="wo-more-sheet-title">' + named(R) + '</h2><div class="sheet-list">' + ACTS(R).map(function (a) { return '<button class="sheet-item' + (a[0] === 'delete' ? ' sheet-item-danger' : '') + '" type="button" data-wo-act="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>';
       window.cdOpenDialog(moreSheet, moreBtn()); d.classList.add('is-stacked');
     } else if (b = on('[data-wo-act]')) { setMenu(false); act(b.dataset.woAct); }
+    else if (on('[data-wo-apps]')) { if (sheetMode.matches) window.cdCloseDialog(d); } // Profile > Apps: a window over this one on desktop, a page on phones and tablets
     else if (on('[data-wo-back]')) { show(from); d.focus({ preventScroll: true }); }
     else if (b = on('[data-wo-coach-open]')) openChat(b);
     else if (b = on('.line-tab')) {

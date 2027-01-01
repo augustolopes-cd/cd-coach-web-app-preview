@@ -964,7 +964,6 @@
       "tipHrRace": "Compared with your races of the last 3 months.",
       "indoorRace": "Indoor race",
       "wAboveUsual": "{{value}} w above usual",
-      "rideIndoors": "Ride it indoors",
       "leadRace": "A well-raced crit: you stayed in the front group all the way and crossed the line 9 seconds behind the winner, with your strongest minute saved for the end.",
       "leadEasy": "Just what a Sunday needs: nearly an hour and a half of easy riding, with your heart rate under threshold the whole way.",
       "leadMissed": "This one didn’t happen, and that’s fine. If you want, I can adjust your plan to keep the week balanced.",
@@ -1016,7 +1015,16 @@
       "largerMap": "Larger map",
       "smallerMap": "Smaller map",
       "every2": "Average of every 2 minutes",
-      "hrZonesBarAria": "Time in heart rate zones: {{zones}}"
+      "hrZonesBarAria": "Time in heart rate zones: {{zones}}",
+      "workoutReady": "Workout ready",
+      "manageApps": "Manage apps",
+      "readyGarmin": "Sync your Garmin before you ride: the workout is in Training, under Workouts.",
+      "readyMyWhoosh": "It is in your calendar there: open MyWhoosh and start riding.",
+      "readyWahoo": "It goes to your ELEMNT, BOLT or ROAM on its own.",
+      "readyRouvy": "It is in your workouts there.",
+      "workoutFile": "Workout file",
+      "connectInIntervals": "Connect {{app}} in Intervals.icu",
+      "distanceTargetOf": "Distance target {{distance}}"
     }
   },
   "coach": {

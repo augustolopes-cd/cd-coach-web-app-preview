@@ -2214,6 +2214,8 @@
 .wo-feel-note .input { flex: 1 1 auto; min-width: 0; min-height: 36px; padding-block: 6px; }
 /* The four numbers that matter */
 .wo-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: --spacing(4); }
+.wo-modal.is-plan .wo-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wo-modal.is-plan .wo-stat-value { margin-top: 0; } /* only Duration has a line under it */
 .wo-stat { display: flex; flex-direction: column; gap: --spacing(2); padding: --spacing(4); }
 .wo-stat-value { @apply font-title-3; color: var(--color-body); font-variant-numeric: tabular-nums; margin-top: auto; } /* values line up across a row when a label wraps (phones) */
 .wo-stat .info-tip { margin-top: 3px; } /* in the middle of the label's first line */
@@ -2226,6 +2228,9 @@ button.wo-kind-type > svg { width: 20px; height: 20px; color: var(--color-body-s
 @media (hover: hover) { button.wo-kind-type:hover { background: var(--color-surface-muted); } }
 button.wo-kind-type:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .wo-kind-zones { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: --spacing(2); margin-left: --spacing(4); }
+.wo-kind.is-plan { align-items: flex-start; }
+.wo-kind.is-plan .wo-kind-main { min-width: 136px; }
+.wo-kind.is-plan .wo-zone-rows { gap: --spacing(2); }
 .wo-kind-bar { display: flex; gap: 2px; height: 8px; }
 .wo-kind-bar i { min-width: 3px; border-radius: var(--radius-full); transition: opacity var(--duration-base); }
 .wo-kind-bar i.is-dim { opacity: .25; }
@@ -2339,6 +2344,11 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
 .wo-repeat { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; }
 .wo-repeat > ol { padding-left: --spacing(3); border-left: 1px solid var(--color-line-strong); margin-block: --spacing(2); }
 .wo-times { @apply font-text-default-semibold; color: var(--color-body); }
+/* Riding platforms: the Profile's rows */
+.wo-platforms { gap: --spacing(3); }
+.wo-platforms-head { display: flex; align-items: center; justify-content: space-between; gap: --spacing(4); > .btn { margin: calc(var(--spacing) * -1) calc(var(--spacing) * -4); } }
+.wo-platforms .pf-row { align-items: center; padding-block: --spacing(3); }
+.wo-platforms .pf-row:last-child { padding-bottom: 0; }
 /* Ride details: a card for each question */
 .wo-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: --spacing(4); }
 .wo-groups > :nth-child(2):nth-last-child(2) { grid-row: span 2; } /* three cards: the middle one takes the second column */
@@ -2505,7 +2515,8 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
   .wo-stat-value, .wo-kind-type { @apply font-title-3-mobile; }
 }
 @media (max-width: 767px) {
-  .wo-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wo-stats, .wo-modal.is-plan .wo-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wo-platforms .wo-file { flex-direction: column; align-items: flex-start; }
   .wo-stat { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: --spacing(2); } /* two cards side by side share their rows, so a longer line under one value wraps and the values still line up */
   .wo-stat .wo-delta { align-items: flex-start; white-space: normal; }
   .wo-stat .wo-delta svg { margin-top: 2px; }
@@ -2515,7 +2526,7 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
   .wo-race-card { grid-template-columns: minmax(0, 1fr); gap: --spacing(3); }
   .wo-race-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; column-gap: --spacing(4); }
   .wo-race-facts > div { display: flex; flex-direction: column; justify-content: space-between; } /* a name on two lines: the values still line up */
-  .wo-hero-map.is-shape svg { width: 42%; height: 54%; } /* clear of the title */
+  .wo-hero-map.is-shape svg { inset: auto 0 52px auto; width: 42%; height: 38%; } /* clear of the title and of the line under it */
   .wo-table-best thead th { white-space: normal; vertical-align: bottom; } .wo-table-best thead th:nth-child(3) { width: 84px; }
   .wo-groups, .wo-zone-grid, .wo-data-top { grid-template-columns: minmax(0, 1fr); }
   .wo-sep.is-last { display: none; } .wo-source { flex-basis: 100%; } /* the link has its own line */

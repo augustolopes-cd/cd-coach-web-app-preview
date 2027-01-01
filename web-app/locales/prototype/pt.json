@@ -964,7 +964,6 @@
       "tipHrRace": "Comparado com as tuas provas dos últimos 3 meses.",
       "indoorRace": "Prova indoor",
       "wAboveUsual": "{{value}} w acima do habitual",
-      "rideIndoors": "Fazer indoor",
       "leadRace": "Um critério bem corrido: ficaste sempre no grupo da frente e cortaste a meta a 9 segundos de quem ganhou, com o teu minuto mais forte guardado para o fim.",
       "leadEasy": "Mesmo o que um domingo pede: quase hora e meia a rolar fácil, com a pulsação sempre abaixo do limiar.",
       "leadMissed": "Este ficou por fazer, e não faz mal. Se quiseres, posso ajustar o teu plano para manter a semana equilibrada.",
@@ -1016,7 +1015,16 @@
       "largerMap": "Mapa maior",
       "smallerMap": "Mapa mais pequeno",
       "every2": "Média de cada 2 minutos",
-      "hrZonesBarAria": "Tempo nas zonas de pulsação: {{zones}}"
+      "hrZonesBarAria": "Tempo nas zonas de pulsação: {{zones}}",
+      "workoutReady": "Treino pronto",
+      "manageApps": "Gerir apps",
+      "readyGarmin": "Sincroniza o teu Garmin antes de saíres: o treino está em Treino, na lista de treinos.",
+      "readyMyWhoosh": "Já está no teu calendário do MyWhoosh: é só abrir e começar.",
+      "readyWahoo": "Vai sozinho para o teu ELEMNT, BOLT ou ROAM.",
+      "readyRouvy": "Está nos teus treinos do Rouvy.",
+      "workoutFile": "Ficheiro do treino",
+      "connectInIntervals": "Ligar {{app}} no Intervals.icu",
+      "distanceTargetOf": "Distância alvo {{distance}}"
     }
   },
   "coach": {
