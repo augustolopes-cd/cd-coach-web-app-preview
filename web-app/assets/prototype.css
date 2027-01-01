@@ -2163,6 +2163,7 @@
 .wo-modal.is-plan .wo-body { min-height: calc(100% - var(--wo-band)); }
 .wo-panel { display: flex; flex-direction: column; gap: --spacing(8); outline: none; }
 #wo-p-data { gap: --spacing(4); }
+.wo-data-more { margin-top: --spacing(4); } /* 32px to the next group */
 .wo-panel[hidden] { display: none; }
 .wo-h4 { margin: 0; @apply font-text-default-semibold; }
 .wo-sub { margin: 2px 0 0; @apply font-text-small; color: var(--color-body-muted); }
@@ -2295,7 +2296,6 @@
 .wo-plan-line { fill: none; stroke: var(--color-chart-primary); stroke-width: 1; stroke-linejoin: round; }
 .wo-plan-line.is-over { stroke: var(--color-zone-amber); stroke-width: 1.5; }
 .wo-ceil { stroke: var(--color-zone-amber); stroke-width: 1; stroke-dasharray: 2 3; }
-.wo-mark { fill: var(--color-zone-amber); opacity: .22; }
 .wo-plan-tip { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 2px; white-space: nowrap; pointer-events: none; }
 .wo-plan-tip span { @apply font-text-small-semibold; }
 .wo-plan-tip small { @apply font-caption-default; color: var(--color-body-subtle); }
@@ -2369,11 +2369,12 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
 .wo-climb:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-8); }
 /* Hard efforts: rows in two columns, the first ones until Show more */
 .wo-efforts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: --spacing(8); margin: calc(var(--spacing) * -2) 0; }
-.wo-effort { display: grid; grid-template-columns: 52px 40px minmax(0, 1fr); grid-template-areas: "time zone main" "time zone sub"; gap: 0 --spacing(2); align-items: center; padding-block: --spacing(2); outline: none; cursor: default; }
-.wo-effort:nth-child(n + 3) { border-top: 1px solid var(--color-line); }
-.wo-effort[hidden] { display: none; }
-@media (hover: hover) { .wo-effort:hover .wo-effort-time { color: var(--color-body); } }
-.wo-effort:focus-visible { border-radius: var(--radius-8); box-shadow: 0 0 0 2px var(--color-focus); }
+.wo-effort { display: grid; grid-template-columns: 52px 40px minmax(0, 1fr) 20px; grid-template-areas: "time zone main go" "time zone sub go"; gap: 0 --spacing(2); align-items: center; width: 100%; padding: --spacing(2) 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.wo-effort-row:nth-child(n + 3) { border-top: 1px solid var(--color-line); }
+.wo-effort-row[hidden] { display: none; }
+.wo-effort > svg { grid-area: go; width: 20px; height: 20px; transition: transform var(--duration-fast); }
+@media (hover: hover) { .wo-effort:hover > svg { transform: translateX(2px); color: var(--color-body); } }
+.wo-effort:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-8); }
 .wo-effort-time { grid-area: time; @apply font-caption-default; font-variant-numeric: tabular-nums; color: var(--color-body-subtle); }
 .wo-zone-tag { grid-area: zone; display: inline-flex; gap: --spacing(1.5); align-items: center; @apply font-caption-default-semibold; color: var(--color-body); }
 .wo-zone-tag i { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--c); }
@@ -2431,7 +2432,7 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
 .wo-data-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 --spacing(6); margin: 0; flex: 1 1 auto; }
 .wo-data-stats div { display: flex; flex-direction: column; justify-content: center; padding: --spacing(2) 0; border-top: 1px solid var(--color-line); }
 .wo-data-stats dt { @apply font-caption-default; color: var(--color-body-muted); }
-.wo-data-stats dd { margin: 0; @apply font-text-large-semibold; color: var(--color-body); font-variant-numeric: tabular-nums; }
+.wo-data-stats dd { display: flex; flex-wrap: wrap; gap: 0 --spacing(2); align-items: baseline; margin: 0; @apply font-text-large-semibold; color: var(--color-body); font-variant-numeric: tabular-nums; }
 .wo-data-top:is(.is-single, .is-big) .wo-data-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .wo-data-card { font-variant-numeric: tabular-nums; }
 /* The streams: each its name with what it says (the stretch in view, or the moment under the cursor), a thin line and its scale on the right */
@@ -2463,7 +2464,7 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
 .wo-cursor { position: absolute; top: 0; bottom: 20px; width: 1px; background: var(--color-line-strong); pointer-events: none; }
 .wo-cursor[hidden] { display: none; }
 .wo-cursor span { position: absolute; top: 100%; left: 0; padding: 0 --spacing(1); white-space: nowrap; background: var(--color-surface-raised); @apply font-caption-default-semibold; color: var(--color-body); font-variant-numeric: tabular-nums; }
-.wo-picked { position: absolute; top: 0; bottom: 20px; background: var(--color-accent-soft); opacity: .6; pointer-events: none; }
+:is(.wo-picked, .wo-lit) { position: absolute; top: 0; bottom: 20px; background: var(--color-accent-soft); opacity: .6; pointer-events: none; }
 .wo-window { position: relative; height: 24px; margin-block: calc(var(--spacing) * -2); cursor: pointer; touch-action: none; }
 .wo-window[hidden] { display: none; }
 .wo-window::before, .wo-window i { content: ""; position: absolute; top: 9px; height: 6px; border-radius: var(--radius-full); }
@@ -2547,7 +2548,7 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
   .wo-groups, .wo-zone-grid, .wo-data-top { grid-template-columns: minmax(0, 1fr); }
   .wo-sep.is-last { display: none; } .wo-source { flex-basis: 100%; } /* the link has its own line */
   .wo-efforts { grid-template-columns: minmax(0, 1fr); }
-  .wo-effort:nth-child(2) { border-top: 1px solid var(--color-line); }
+  .wo-effort-row:nth-child(2) { border-top: 1px solid var(--color-line); }
   .wo-zchart, .wo-plan-chart { height: 180px; }
   .wo-profile { height: 120px; }
   .wo-climb { grid-template-columns: 20px minmax(0, 1fr) 20px; gap: --spacing(1) --spacing(3); padding-block: --spacing(3); }

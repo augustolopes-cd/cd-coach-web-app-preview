@@ -883,7 +883,6 @@
       "tip12": "How much of the ride was very easy or very hard rather than in between.",
       "tip13": "Time in power zone 2.",
       "ride": "Ride",
-      "tip14": "The plan asked for a light spin at 90 rpm.",
       "hardEfforts": "Hard efforts",
       "for": "for {{time}}",
       "maxHr": "Max {{power}} · HR up to {{hr}}",

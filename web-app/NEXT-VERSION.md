@@ -101,10 +101,13 @@ then this file starts empty again.
 - Only the zones the workout uses are listed, in Planned and Missed.
 - Indoor race: its position and the time to the winner, with a link to the race's page in Racing. There is no map, so the chart of the ride takes its place at the top.
 - Without power: heart rate takes the place of power everywhere, and it says that the training load comes from heart rate.
-- Summary: the same numbers everywhere (the average heart rate and the cadence were not the same in two tabs). The details are in cards: Effort, Body response, Ride, Weather,
-  Training context, with Fitness and Fatigue, and Weekly training load. Hard efforts shows the first six, and Detected intervals opens the whole table.
+- Summary: how the workout went, and nothing else. It is about half as tall: the details, the hard efforts and the intervals are in Ride data.
+- The same numbers everywhere (the average heart rate and the cadence were not the same in two tabs).
 - Ride data: the route is there once. The top folds away in this tab, and the map shows the route in the colour of each zone, with zoom and a larger size. Dragging over the charts
   (two fingers on phones) looks closer at a stretch: its numbers change beside the map, and the rest of the route fades. The charts go by time or by distance, and the temperature is one of them.
+- Ride details, in Ride data, under the charts: Effort, Body response, Weather, Training context, with Fitness and Fatigue, and Weekly training load. The ride's own numbers are only
+  beside the map (Whole ride), with what they are compared with. Then Hard efforts, the first six, and Detected intervals, which opens the whole table. A tap on a hard effort opens its
+  stretch on the map and in the charts, and marks it there.
 - Curves (before, Zones & power): 90 days, 1 year or All-time is one choice for both curves and the table. Power is shown in w or in w/kg.
 - Similar: what Coach says about the comparison comes first, then the rides.
 - The VO2 max 5×4 in Coach's note opens that workout, with a way back.
