@@ -6709,7 +6709,7 @@ window.CD_LOCALES = {"stamp":1798832797838,"source":"copy","en":{"coachName":"CD
     return '<ol class="wo-steps">' + P.steps.map(function (s) { return s.times ? '<li class="wo-repeat"><span class="wo-times">' + s.times + '×</span><ol>' + s.steps.map(row).join('') + '</ol></li>' : row(s); }).join('') + '</ol>';
   };
   var detailCards = function (R) {
-    return head('Ride details', 'Comparisons are vs your last 3 months of ' + R.detected + ' workouts.') +
+    return head('Ride details', 'Comparisons are vs your last 3 months of ' + R.type + ' workouts.') +
       '<div class="wo-groups">' + R.details().map(function (g) {
         return card(g[0], '<dl class="racing-dl">' + g[1].map(function (r) { return '<div><dt>' + '<span>' + r[0] + '</span>' + (r[3] ? tip(r[0].toLowerCase(), r[3]) : '') + '</dt><dd>' + (r[2] || '') + '<span>' + r[1] + '</span></dd></div>'; }).join('') + '</dl>', { cls: 'wo-group' });
       }).join('') + '</div>';
