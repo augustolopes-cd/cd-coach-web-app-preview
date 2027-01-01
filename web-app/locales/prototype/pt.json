@@ -1063,7 +1063,9 @@
       "routeFreita": "Percurso: uma volta de Vale de Cambra por Arouca, Serra da Freita e Sever do Vouga, 104 km",
       "chartsBy": "Gráficos por",
       "powerIn": "Potência em",
-      "leadHills": "Quatro subidas, todas feitas da mesma maneira: entre 181 e 190 w, com a mais forte no fim. É assim que se gere um dia longo de serra."
+      "leadHills": "Quatro subidas, todas feitas da mesma maneira: entre 181 e 190 w, com a mais forte no fim. É assim que se gere um dia longo de serra.",
+      "zonesBarAria": "Tempo nas zonas de potência: {{zones}}",
+      "hrZonesBarAria": "Tempo nas zonas de pulsação: {{zones}}"
     }
   },
   "coach": {

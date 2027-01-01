@@ -1063,7 +1063,9 @@
       "routeFreita": "Route: a loop from Vale de Cambra through Arouca, Serra da Freita and Sever do Vouga, 104 km",
       "chartsBy": "Charts by",
       "powerIn": "Power in",
-      "leadHills": "Four climbs, and you rode them all alike: between 181 and 190 w, with the strongest one at the end. That is how a long day in the hills should be paced."
+      "leadHills": "Four climbs, and you rode them all alike: between 181 and 190 w, with the strongest one at the end. That is how a long day in the hills should be paced.",
+      "zonesBarAria": "Time in power zones: {{zones}}",
+      "hrZonesBarAria": "Time in heart rate zones: {{zones}}"
     }
   },
   "coach": {

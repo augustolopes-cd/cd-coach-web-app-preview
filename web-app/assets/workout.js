@@ -560,14 +560,16 @@
   var score = function (n) { return '<span class="wo-score" aria-label="Coach rates this ride ' + n + ' out of 10"><b>' + n + '</b>/10</span>'; };
 
   // ---------- Summary ----------
-  // The workout's type: in its zone's colour, and how much of the time was in its own zones. Coach detects it, and the rider
-  // can't change it
+  // The workout's type: in its zone's colour, read from the time in zones (the bar beside it, its own zones stand out). Coach
+  // detects it, and the rider can't change it. The zones also have their own cards: the repetition is meant
   var kindInner = function (R) {
-    var t = typeOf(R.type), secs = R.noPower ? R.hz : R.pz, all = sum(secs), own = t[2], share = Math.round(sum(own.map(function (i) { return secs[i] || 0; })) / all * 100);
+    var t = typeOf(R.type), secs = R.noPower ? R.hz : R.pz, all = sum(secs), pct = secs.map(function (s) { return Math.round(s / all * 100); }), own = t[2], share = Math.round(sum(own.map(function (i) { return secs[i] || 0; })) / all * 100);
     var bits = [];
     if (own.length) bits.push('<span><b>' + share + '%</b> <span>of the time in ' + (own.length > 1 ? 'Z' + (own[0] + 1) + '–Z' + Math.min(secs.length, own[own.length - 1] + 1) : 'Z' + (own[0] + 1)) + '</span></span>');
     if (R.plannedAs) bits.push('<span><span>Planned as</span> <b>' + R.plannedAs + '</b></span>');
-    return '<p class="wo-kind-note">' + bits.join('<span class="wo-sep" aria-hidden="true">·</span>') + '</p>';
+    return '<div class="wo-kind-bar" role="img" aria-label="Time in ' + (R.noPower ? 'heart rate' : 'power') + ' zones: ' + pct.map(function (v, i) { return 'Z' + (i + 1) + ' ' + v + '%'; }).join(', ') + '">' +
+      secs.map(function (v, i) { return v ? '<i' + (own.length && own.indexOf(i) < 0 ? ' class="is-dim"' : '') + ' style="flex-grow:' + v + ';background:' + COLORS[i] + '"></i>' : ''; }).join('') + '</div>' +
+      '<p class="wo-kind-note">' + bits.join('<span class="wo-sep" aria-hidden="true">·</span>') + '</p>';
   };
   var zoneRows = function (floors, unit, secs, used) { // used: only the zones with time in them
     var all = sum(secs), top = Math.max.apply(null, secs);
