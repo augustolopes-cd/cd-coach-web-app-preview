@@ -16,6 +16,8 @@ then this file starts empty again.
   page), and on the map they change at once.
 - A race in Events loads only in its panel: the map folds up as before, the race's name stays, and the loader is under it, in the middle of the rest. On
   phones the same, in the sheet, with its map and Close. Back to the map shows nothing: the map and the list are already there.
+- The workout window does the same, when it opens and in each of its tabs (Summary, Ride data, Curves, Similar): 600ms, and not 1.3s. The header stays, with the route, the workout's
+  name, the tabs, More and Close, and the loader is in the middle of the space under it. A climb opens its stretch of Ride data in the same way.
 - Coach's chat list has a loader of its own, small, in the middle of its space in the sidebar, when Coach opens. New chat and Your memories stay. On
   phones the list is in the drawer, and is ready when that opens.
 - A page's loader is always in the middle of the content area, on desktop, tablets and phones, whatever the page has in it. Before, it was in the middle

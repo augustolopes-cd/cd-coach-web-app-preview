@@ -909,31 +909,39 @@
   // range: what the curves are compared with; perKg: power in w/kg there; byKm: Ride data's charts by distance instead of time
   var range = 'd90', perKg = false, byKm = false, from = null, next = null, loadTimer = 0, collapseBy = 0, undo = [];
   var $ = function (s) { return d.querySelector(s); }, $$ = function (s) { return [].slice.call(d.querySelectorAll(s)); };
-  // Loading: the loader (Design System > Loading) in the middle of the window; then the ride fades in. Close stays usable meanwhile
-  var LOADER = '<div class="wo-loading" role="status" aria-label="Loading your ride">' + window.CD_LOADER('loader') + '</div>';
+  // Loading, as the app's pages (openPage in app.js): the window and each of its tabs, for a moment. The header stays, with the
+  // workout's name, the tabs, More and Close, and the large loader is in the middle of the space under it; then the content fades in
+  var OPEN_MS = 600;
+  function spot() { // in the middle of what you see of the content, in its own coordinates
+    var body = $('.wo-body'), head = $('.wo-head').offsetHeight - clamp(d.scrollTop, 0, collapseBy);
+    return { x: body.offsetWidth / 2, y: (head + d.clientHeight) / 2 - body.offsetTop + d.scrollTop };
+  }
+  function loaded() { clearTimeout(loadTimer); loadTimer = 0; window.cdBusy($('.wo-body'), false, { now: true }); } // at once: closed, or another tab before this one was ready
+  function load(then) {
+    window.cdBusy($('.wo-body'), true, { mode: 'page', delay: 0, keep: '[data-busy-keep]', at: spot() });
+    var end = Date.now() + OPEN_MS, ready = function () { loadTimer = 0; window.cdBusy($('.wo-body'), false); };
+    loadTimer = then ? setTimeout(function () { then(); loadTimer = setTimeout(ready, end - Date.now()); }, OPEN_MS * .75) : setTimeout(ready, OPEN_MS); // drawn a little before, so the fade is smooth
+  }
   function render() {
     undo.forEach(function (f) { f(); }); undo = [];
     var panels = { summary: summary, data: data, zones: zones, similar: similar };
     d.classList.toggle('is-plan', !!R.state);
     d.innerHTML = actions(R) + header(R) + '<div class="wo-body">' + (R.state ? '<div class="wo-panel" id="wo-p-plan">' + toDo(R) + '</div>' : tabsOf(R).map(function (t, i) {
-      return '<section class="wo-panel" role="tabpanel" id="wo-p-' + t[0] + '" aria-labelledby="wo-t-' + t[0] + '" tabindex="0"' + (i ? ' hidden' : '') + '>' + panels[t[0]](R) + '</section>'; }).join('')) + '</div>' + LOADER;
+      return '<section class="wo-panel" role="tabpanel" id="wo-p-' + t[0] + '" aria-labelledby="wo-t-' + t[0] + '" tabindex="0"' + (i ? ' hidden' : '') + '>' + panels[t[0]](R) + '</section>'; }).join('')) + '</div>';
     wire();
   }
   function show(id, back) {
     R = RIDES[id] || done; from = back || null; range = 'd90'; perKg = byKm = false;
-    render();
-    clearTimeout(loadTimer);
-    d.classList.remove('is-revealed'); d.classList.add('is-loading');
-    d.scrollTop = 0; d.classList.remove('is-data'); measureHead(); requestAnimationFrame(function () { measureHead(); placeTips(); });
-    // Prototype: the ride "arrives" after a moment, then fades in
-    loadTimer = setTimeout(function () { d.classList.remove('is-loading'); d.classList.add('is-revealed'); measureHead(); drawVisible(); }, back || from ? 500 : 1300);
+    loaded(); render();
+    d.scrollTop = 0; d.classList.remove('is-data'); measureHead(); requestAnimationFrame(function () { measureHead(); placeTips(); placeLoader(); });
+    load(function () { measureHead(); drawVisible(); });
   }
   function open(id, opener) { next = id; window.cdOpenDialog(d, opener); next = null; }
   window.cdWorkout = { open: open };
   // A button that opens the window says which one it wants (data-workout: Admin tools). Seen before the page's own handler opens it
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-workout]'); if (!b) return; next = b.dataset.workout; setTimeout(function () { next = null; }); }, true);
   d.cdOnOpen = function () { show(next || 'done'); };
-  d.addEventListener('close', function () { clearTimeout(loadTimer); d.classList.remove('is-loading', 'is-revealed'); });
+  d.addEventListener('close', loaded);
 
   // ---------- Header ----------
   // It opens as a banner; scrolling folds it into a slim bar (title and tabs stay). Scroll-linked, transforms only
@@ -941,7 +949,9 @@
     var p = collapseBy ? clamp(d.scrollTop / collapseBy, 0, 1) : 0;
     d.style.setProperty('--wo-p', p.toFixed(3));
     d.classList.toggle('is-collapsed', p > 0.5);
+    placeLoader();
   }
+  function placeLoader() { var l = loadTimer && $('.busy-loader'), at; if (l) { at = spot(); l.style.left = at.x + 'px'; l.style.top = at.y + 'px'; } } // it stays there while the header folds
   function measureHead() {
     var hero = $('.wo-hero'), text = $('.wo-head-text'), title = $('#wo-title'), more = $('.wo-more'), H = hero ? hero.offsetHeight : 0, band = parseFloat(getComputedStyle(d).getPropertyValue('--wo-band')) || 64;
     if (!H) return;
@@ -955,9 +965,11 @@
   }
   d.addEventListener('scroll', onHeadScroll, { passive: true });
   document.addEventListener('cd-apps', function () { var x = $('.wo-platforms'); if (d.open && x) x.outerHTML = platforms(); }); // connected in the Profile, over this window
-  window.addEventListener('resize', function () { if (d.open) { measureHead(); drawVisible(); } });
+  window.addEventListener('resize', function () { if (d.open) { measureHead(); drawVisible(); placeLoader(); } });
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)'), sheetMode = window.matchMedia('(max-width: 1023px)');
   function select(name, focus) {
+    var was = $('[role="tabpanel"]:not([hidden])').id === 'wo-p-' + name;
+    if (!was) loaded();
     $$('[role="tab"]').forEach(function (t) {
       var on = t.id === 'wo-t-' + name;
       t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
@@ -969,6 +981,7 @@
     if (name === 'data' && R.route && d.scrollTop < collapseBy) d.scrollTo({ top: collapseBy, behavior: reduce.matches ? 'auto' : 'smooth' });
     else d.scrollTop = Math.min(d.scrollTop, collapseBy);
     drawVisible();
+    if (!was) load();
   }
 
   // ---------- What the buttons do ----------
