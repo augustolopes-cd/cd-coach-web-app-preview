@@ -790,7 +790,6 @@
   },
   "activityModal": {
     "proto": {
-      "rename": "Mudar o nome",
       "deleteWorkout": "Eliminar treino",
       "outdoor": "Treino na estrada",
       "tabSummary": "Resumo",

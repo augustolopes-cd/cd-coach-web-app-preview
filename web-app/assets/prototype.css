@@ -2125,11 +2125,10 @@
 .wo-back { margin-right: auto; margin-left: var(--wo-pad); }
 /* The strip has no height, so the header starts at the top of the window, under the buttons */
 .wo-head-actions + .wo-head { margin-top: calc(var(--wo-pad) * -1); }
-.wo-title { max-width: 100%; margin: 0; @apply font-title-3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: var(--radius-8); outline: none; transform-origin: left center;
+.wo-title { max-width: 100%; margin: 0; @apply font-title-3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform-origin: left center;
   transform: translate(calc(var(--wo-tdx, 0px) * var(--wo-p)), calc(var(--wo-tdy, 0px) * var(--wo-p))) scale(calc(1 - (1 - var(--wo-ts, 1)) * var(--wo-p))); }
 .wo-modal.is-collapsed .wo-meta-line { visibility: hidden; }
 .wo-modal.is-collapsed .wo-title { max-width: var(--wo-tw, 100%); }
-.wo-title[contenteditable="true"] { box-shadow: 0 0 0 2px var(--color-focus); padding-inline: --spacing(1); margin-inline: calc(var(--spacing) * -1); }
 .wo-meta-line { display: flex; flex-wrap: wrap; gap: --spacing(1) --spacing(2); align-items: center; margin: 0; opacity: clamp(0, 1 - var(--wo-p) * 2.5, 1); @apply font-text-small; color: var(--color-body-muted); }
 .wo-sep { color: var(--color-body-subtle); }
 .wo-source { display: inline-flex; align-items: center; gap: --spacing(1); @apply font-text-small-semibold; color: var(--color-body); text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 3px; }

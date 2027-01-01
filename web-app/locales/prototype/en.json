@@ -790,7 +790,6 @@
   },
   "activityModal": {
     "proto": {
-      "rename": "Rename",
       "deleteWorkout": "Delete workout",
       "outdoor": "Outdoor ride",
       "tabSummary": "Summary",

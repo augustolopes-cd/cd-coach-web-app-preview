@@ -539,12 +539,12 @@
   };
   // More and Close: a sticky strip of no height at the top of the window, so they stay 24px from the top and the right
   // edge however far it scrolls (no scroll handler). Back, when this one was opened from another (the note's VO2 max)
-  var ACTS = function (R) { return R.state ? [['delete', 'Delete workout', 'trash']] : [['rename', 'Rename', 'edit'], ['delete', 'Delete workout', 'trash']]; };
+  var ACTS = [['delete', 'Delete workout', 'trash']]; // no Rename: the name comes with the workout
   var actions = function (R) {
     return '<div class="wo-head-actions">' + (from ? '<button class="icon-btn wo-back" type="button" aria-label="Back to your ride" data-wo-back>' + ICON('chevron-left', 'text-body-subtle') + '</button>' : '') +
         '<div class="wo-more"><button class="icon-btn" type="button" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" aria-controls="wo-more-menu" data-wo-more>' + ICON('more', 'text-body-subtle') + '</button>' +
-          '<div class="dropdown wo-more-menu" id="wo-more-menu" role="menu" hidden>' + ACTS(R).map(function (a) {
-            return (a[0] === 'delete' && !R.state ? '<span class="dropdown-divider" role="separator"></span>' : '') + '<button class="dropdown-item' + (a[0] === 'delete' ? ' dropdown-item-danger' : '') + '" role="menuitem" type="button" data-wo-act="' + a[0] + '">' + ICON(a[2]) + a[1] + '</button>'; }).join('') +
+          '<div class="dropdown wo-more-menu" id="wo-more-menu" role="menu" hidden>' + ACTS.map(function (a) {
+            return '<button class="dropdown-item' + (a[0] === 'delete' ? ' dropdown-item-danger' : '') + '" role="menuitem" type="button" data-wo-act="' + a[0] + '">' + ICON(a[2]) + a[1] + '</button>'; }).join('') +
           '</div></div>' +
         '<button class="icon-btn modal-close" type="button" data-close aria-label="Close">' + ICON('close', 'text-body-subtle') + '</button>' +
       '</div>';
@@ -1006,7 +1006,7 @@
     menuTimer = setTimeout(function () { menu.hidden = true; menu.classList.remove('is-closing'); }, 120);
   }
   var menuOpen = function () { var m = $('#wo-more-menu'); return m && !m.hidden && !m.classList.contains('is-closing'); };
-  function act(a) { if (a === 'rename') rename(); else if (a === 'delete') askDelete(); }
+  function act(a) { if (a === 'delete') askDelete(); }
   function askDelete() {
     var S = R.state;
     confirmD.innerHTML = '<div class="modal-header"><h2 class="heading-l" id="wo-del-title">' + (S ? 'Delete this planned workout?' : 'Delete workout?') + '</h2><button class="icon-btn modal-close ml-auto" type="button" data-close aria-label="Close">' + ICON('close', 'text-body-subtle') + '</button></div>' +
@@ -1016,10 +1016,6 @@
     window.cdOpenDialog(confirmD, moreBtn());
   }
   confirmD.addEventListener('click', function (e) { if (e.target.closest('[data-wo-del-confirm]')) { window.cdCloseDialog(confirmD); window.cdCloseDialog(d); } });
-  function rename() {
-    var t = $('#wo-title'); t.contentEditable = 'true'; t.focus();
-    var r = document.createRange(); r.selectNodeContents(t); var s = getSelection(); s.removeAllRanges(); s.addRange(r);
-  }
   // A row of the sheet closes it; it acts once the sheet has gone (the window is inert while it is open)
   var sheetAction = null;
   moreSheet.addEventListener('click', function (e) { var row = e.target.closest('[data-wo-act]'); if (row) { sheetAction = row.dataset.woAct; window.cdCloseDialog(moreSheet); } });
@@ -1034,7 +1030,7 @@
     else if (on('[data-wo-more]')) {
       if (!sheetMode.matches) { setMenu(!menuOpen()); return; }
       sheetAction = null;
-      moreSheet.innerHTML = '<h2 class="sheet-title" id="wo-more-sheet-title">' + named(R) + '</h2><div class="sheet-list">' + ACTS(R).map(function (a) { return '<button class="sheet-item' + (a[0] === 'delete' ? ' sheet-item-danger' : '') + '" type="button" data-wo-act="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>';
+      moreSheet.innerHTML = '<h2 class="sheet-title" id="wo-more-sheet-title">' + named(R) + '</h2><div class="sheet-list">' + ACTS.map(function (a) { return '<button class="sheet-item' + (a[0] === 'delete' ? ' sheet-item-danger' : '') + '" type="button" data-wo-act="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>';
       window.cdOpenDialog(moreSheet, moreBtn()); d.classList.add('is-stacked');
     } else if (b = on('[data-wo-act]')) { setMenu(false); act(b.dataset.woAct); }
     else if (on('[data-wo-apps]')) { if (sheetMode.matches) window.cdCloseDialog(d); } // Profile > Apps: a window over this one on desktop, a page on phones and tablets
@@ -1061,7 +1057,7 @@
     }
   });
   d.addEventListener('keydown', function (e) {
-    var tab = e.target.closest('.wo-tabs [role="tab"]'), menu = e.target.closest('#wo-more-menu'), radio = e.target.closest('[data-wo-feel] [role="radio"]'), title = e.target.closest('#wo-title');
+    var tab = e.target.closest('.wo-tabs [role="tab"]'), menu = e.target.closest('#wo-more-menu'), radio = e.target.closest('[data-wo-feel] [role="radio"]');
     if (tab) {
       var tabs = $$('.wo-tabs [role="tab"]'), i = tabs.indexOf(tab), j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
       if (j !== undefined) { e.preventDefault(); select(tabs[(j + tabs.length) % tabs.length].id.slice(5), true); }
@@ -1072,11 +1068,7 @@
       else if (e.key === 'Tab') setMenu(false);
     } else if (radio && /^Arrow(Right|Left|Up|Down)$/.test(e.key)) { // within the faces or the numbers, like radio buttons
       e.preventDefault(); var to = /Right|Down/.test(e.key) ? radio.nextElementSibling : radio.previousElementSibling; if (to) { to.focus(); to.click(); }
-    } else if (title && title.isContentEditable && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); e.stopPropagation(); title.blur(); }
-  });
-  d.addEventListener('focusout', function (e) {
-    if (e.target.id !== 'wo-title' || !e.target.isContentEditable) return;
-    e.target.contentEditable = 'false'; R.name = e.target.textContent.trim() || R.name; e.target.textContent = R.name; measureHead();
+    }
   });
 
   // How did it feel? Each tap saves at once; the status says what was kept

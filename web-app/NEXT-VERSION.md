@@ -103,6 +103,7 @@ then this file starts empty again.
 - Without power: heart rate takes the place of power everywhere, and it says that the training load comes from heart rate.
 - Summary: how the workout went, and nothing else. It is about half as tall: the details, the hard efforts and the intervals are in Ride data.
 - The same numbers everywhere (the average heart rate and the cadence were not the same in two tabs).
+- A workout can't be renamed: its name is the one it comes with. More (…) has only Delete workout.
 - The map is always in the header: in every tab, and also when the header folds on scrolling, where it gets smaller with it, to the left of More and Close. A workout without a route keeps its icon there.
 - Ride data: its own map shows the route in the colour of each zone, with zoom and a larger size. Dragging over the charts
   (two fingers on phones) looks closer at a stretch: its numbers change beside the map, and the rest of the route fades. The charts go by time or by distance, and the temperature is one of them.
