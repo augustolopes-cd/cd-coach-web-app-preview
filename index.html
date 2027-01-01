@@ -6820,13 +6820,13 @@ window.CD_LOCALES = {"stamp":1798832797838,"source":"copy","en":{"coachName":"CD
   var similar = function (R) {
     var mine = R.similar[0][3];
     return '<div class="wo-cards">' + head('Similar rides', 'Endurance rides of a similar length and route in the last 6 months.') +
+      '<div class="card wo-card wo-similar-say">' + COACH_MARK + '<p>Against these rides, today had the highest heart rate drift and the most time above FTP. Your recovery rides go better when you keep them under 160 w.</p></div>' +
       '<div class="card wo-card wo-similar"><table class="wo-table wo-table-similar"><thead><tr><th scope="col">Ride</th><th scope="col">Duration</th><th scope="col">TL</th><th scope="col" class="is-wide">NP</th><th scope="col" class="is-wide">Avg HR</th><th scope="col">Decoupling</th><th scope="col" class="is-wide"><span class="sr-only">Shape</span></th></tr></thead><tbody>' +
       R.similar.map(function (w, i) {
         seed = 900 + i * 77; var bars = [], off = Math.round((w[3] / mine - 1) * 100);
         if (w[7]) bars = R.bars; else for (var t = 0; t < w[2];) { var long = bars.length % 2 === 0, s = long ? between(300, 1500) : between(5, 40), p = long ? between(70, 175) : between(170, 420); bars.push({ s: s, a: p, b: p, z: pzone(p) }); t += s; }
         return '<tr' + (w[7] ? ' class="is-current"' : '') + '><th scope="row">' + (w[7] ? '<b>This ride</b>' : '<b translate="no">' + w[0] + '</b>') + '<span>' + w[1] + '</span></th><td>' + dur(w[2]) + '</td><td>' + w[3] + (w[7] ? '' : '<small>' + (off > 0 ? '+' : '−') + Math.abs(off) + '%</small>') + '</td><td class="is-wide">' + w[4] + ' w</td><td class="is-wide">' + w[5] + ' bpm</td><td' + (parseFloat(w[6]) >= 5 ? ' class="is-warn"' : '') + '>' + w[6] + '</td><td class="wo-td-shape is-wide">' + shape(bars, 24, 'wo-shape') + '</td></tr>';
-      }).join('') + '</tbody></table></div>' +
-      '<div class="card wo-card wo-similar-say">' + COACH_MARK + '<p>Against these rides, today had the highest heart rate drift and the most time above FTP. Your recovery rides go better when you keep them under 160 w.</p></div></div>';
+      }).join('') + '</tbody></table></div></div>';
   };
 
   // ---------- Coach ----------

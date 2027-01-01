@@ -95,6 +95,7 @@ then this file starts empty again.
 - Ride data: the route is there once. The top folds away in this tab, and the map shows the route in the colour of each zone, with zoom and a larger size. Dragging over the charts
   (two fingers on phones) looks closer at a stretch: its numbers change beside the map, and the rest of the route fades.
 - Zones & power: 90 days, 1 year or All-time is one choice for both curves and the table.
+- Similar: what Coach says about the comparison comes first, then the rides.
 - The VO2 max 5×4 in Coach's note opens that workout, with a way back.
 - Cards, tabs, buttons and names are the ones in the rest of the app.
 
