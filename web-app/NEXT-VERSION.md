@@ -103,7 +103,8 @@ then this file starts empty again.
 - Without power: heart rate takes the place of power everywhere, and it says that the training load comes from heart rate.
 - Summary: how the workout went, and nothing else. It is about half as tall: the details, the hard efforts and the intervals are in Ride data.
 - The same numbers everywhere (the average heart rate and the cadence were not the same in two tabs).
-- Ride data: the route is there once. The top folds away in this tab, and the map shows the route in the colour of each zone, with zoom and a larger size. Dragging over the charts
+- The map is always in the header: in every tab, and also when the header folds on scrolling, where it gets smaller with it, to the left of More and Close. A workout without a route keeps its icon there.
+- Ride data: its own map shows the route in the colour of each zone, with zoom and a larger size. Dragging over the charts
   (two fingers on phones) looks closer at a stretch: its numbers change beside the map, and the rest of the route fades. The charts go by time or by distance, and the temperature is one of them.
 - Ride details, in Ride data, under the charts: Effort, Body response, Weather, Training context, with Fitness and Fatigue, and Weekly training load. The ride's own numbers are only
   beside the map (Whole ride), with what they are compared with. Then Hard efforts, the first six, and Detected intervals, which opens the whole table. A tap on a hard effort opens its

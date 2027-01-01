@@ -2102,24 +2102,23 @@
    What opens for a ride: done, planned or missed. A wide modal (960px) with a sticky header (title, type,
    date, actions and four tabs); below 1024px a full-width bottom sheet like every modal. */
 .modal.wo-modal { --wo-hero-h: 216px; --wo-band: 88px; --wo-pad: calc(var(--spacing) * 6); --wo-p: 0; width: min(960px, calc(100% - 32px)); height: calc(100% - 32px); padding: 0; gap: 0; } /* always full height: switching tabs never resizes it */
-/* Header: a map banner that folds into a slim bar as the window scrolls. The header is sticky with a negative top, so
-   it scrolls up by (hero - band) and then sticks; workout.js sets --wo-p (0 open, 1 folded) and the offsets below */
+/* Header: a map banner that folds into a slim bar as the window scrolls, with the map always there. The header is sticky with a negative top, so
+   it scrolls up by (hero - band) and then sticks; workout.js sets --wo-p (0 open, 1 folded), the map's size, place and lines when folded (--wo-map-…) and the offsets below */
 .wo-head { position: sticky; top: calc(var(--wo-band) - var(--wo-hero-h)); z-index: 4; background: var(--color-surface-elevated); border-bottom: 1px solid var(--color-line); }
 .wo-hero { position: relative; height: var(--wo-hero-h); }
-.wo-hero-map { position: absolute; inset: 0; overflow: hidden; background: var(--color-surface-muted); opacity: calc(1 - var(--wo-p)); pointer-events: none; }
-.wo-hero-map svg { position: absolute; top: 0; right: var(--wo-route-right, 14%); width: auto; height: 100%; aspect-ratio: 6700 / 440; max-width: none; overflow: visible; } /* the loop sits right of centre, clear of the buttons */
-.wo-hero-map::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, var(--color-surface-elevated) 0, color-mix(in srgb, var(--color-surface-elevated) 72%, transparent) 38%, transparent 66%), linear-gradient(to top, var(--color-surface-elevated) 0, transparent 22%); } /* the title side stays calm, the route side shows the map */
-.wo-hero :is(.wo-map-route, .wo-map-route-edge, .wo-map-road, .wo-map-river, .wo-map-start) { vector-effect: non-scaling-stroke; }
-.wo-hero .wo-map-route { stroke-width: 4px; }
-.wo-hero .wo-map-route-edge { stroke-width: 8px; }
-.wo-hero .wo-map-road { stroke-width: 1.5px; }
-.wo-hero-icon { position: absolute; left: var(--wo-pad); bottom: calc((var(--wo-band) - 32px) / 2); width: 32px; height: 32px; padding: 3px; border-radius: var(--radius-8); background: var(--color-surface-muted); opacity: clamp(0, (var(--wo-p) - .6) * 2.5, 1); }
-.wo-hero-icon .wo-map-route { stroke-width: 2px; vector-effect: non-scaling-stroke; }
-.wo-hero-icon.is-icon { display: grid; place-items: center; color: var(--color-body-muted); }
-.wo-hero-icon.is-icon svg { width: 20px; height: 20px; }
+.wo-hero-map { --wo-line: calc(1 + (var(--wo-map-line, 1) - 1) * var(--wo-p)); --wo-u: calc(2.037 * var(--wo-line)); --wo-fade: calc(22% - var(--wo-p) * 12%); position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: var(--color-surface-muted); pointer-events: none; } /* --wo-u: a pixel of the open banner in the map's units; --wo-line: how much thicker the lines are as the map gets smaller, or they wouldn't show */
+.wo-hero-map svg { position: absolute; top: 0; right: var(--wo-route-right, 14%); width: auto; height: 100%; aspect-ratio: 6700 / 440; max-width: none; overflow: visible; transform-origin: 100% 100%; transform: translate(calc(var(--wo-map-x, 0px) * var(--wo-p)), calc(var(--wo-map-y, 0px) * var(--wo-p))) scale(calc(1 - (1 - var(--wo-map-k, 1)) * var(--wo-p))); } /* the loop sits right of centre, clear of the buttons */
+.wo-hero-map::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, var(--color-surface-elevated) 0, color-mix(in srgb, var(--color-surface-elevated) 72%, transparent) 38%, transparent 66%), linear-gradient(to top, var(--color-surface-elevated) 0, transparent var(--wo-fade)); } /* the title side stays calm, the route side shows the map */
+.wo-hero .wo-map-route { stroke-width: calc(4px * var(--wo-u)); }
+.wo-hero .wo-map-route-edge { stroke-width: calc(8px * var(--wo-u)); }
+.wo-hero .wo-map-road { stroke-width: calc(1.5px * var(--wo-u)); }
+.wo-hero .wo-map-river { stroke-width: calc(3px * var(--wo-u)); }
+.wo-hero .wo-map-start { r: calc(9px * var(--wo-line)); stroke-width: calc(2.5px * var(--wo-u)); }
+.wo-hero-icon { position: absolute; left: var(--wo-pad); bottom: calc((var(--wo-band) - 32px) / 2); width: 32px; height: 32px; display: grid; place-items: center; color: var(--color-body-muted); border-radius: var(--radius-8); background: var(--color-surface-muted); opacity: clamp(0, (var(--wo-p) - .6) * 2.5, 1); }
+.wo-hero-icon svg { width: 20px; height: 20px; }
 /* No route: the workout's own shape, by zone, along the bottom of the banner */
-.wo-hero-map.is-shape { background: var(--color-surface-elevated); }
-.wo-hero-map.is-shape svg { inset: auto 0 0 auto; width: 62%; height: 62%; aspect-ratio: auto; opacity: .5; }
+.wo-hero-map.is-shape { background: var(--color-surface-elevated); opacity: calc(1 - var(--wo-p)); }
+.wo-hero-map.is-shape svg { inset: auto 0 0 auto; width: 62%; height: 62%; aspect-ratio: auto; transform: none; opacity: .5; }
 .wo-head-text { position: absolute; left: var(--wo-pad); right: var(--wo-pad); bottom: --spacing(4); display: flex; flex-direction: column; align-items: flex-start; gap: --spacing(2); }
 .wo-head-actions { position: sticky; top: var(--wo-pad); z-index: 5; flex: none; display: flex; gap: --spacing(2); justify-content: flex-end; align-items: flex-start; height: 0; padding-right: var(--wo-pad); margin-top: var(--wo-pad); pointer-events: none; }
 .wo-head-actions > * { pointer-events: auto; }
@@ -2129,6 +2128,7 @@
 .wo-title { max-width: 100%; margin: 0; @apply font-title-3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: var(--radius-8); outline: none; transform-origin: left center;
   transform: translate(calc(var(--wo-tdx, 0px) * var(--wo-p)), calc(var(--wo-tdy, 0px) * var(--wo-p))) scale(calc(1 - (1 - var(--wo-ts, 1)) * var(--wo-p))); }
 .wo-modal.is-collapsed .wo-meta-line { visibility: hidden; }
+.wo-modal.is-collapsed .wo-title { max-width: var(--wo-tw, 100%); }
 .wo-title[contenteditable="true"] { box-shadow: 0 0 0 2px var(--color-focus); padding-inline: --spacing(1); margin-inline: calc(var(--spacing) * -1); }
 .wo-meta-line { display: flex; flex-wrap: wrap; gap: --spacing(1) --spacing(2); align-items: center; margin: 0; opacity: clamp(0, 1 - var(--wo-p) * 2.5, 1); @apply font-text-small; color: var(--color-body-muted); }
 .wo-sep { color: var(--color-body-subtle); }
@@ -2403,7 +2403,6 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
 /* Ride data: the map and the numbers beside it (of the whole ride, or of the stretch in view), then the streams */
 .wo-data-top { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: --spacing(4); }
 .wo-data-top:is(.is-single, .is-big) { grid-template-columns: minmax(0, 1fr); }
-.wo-modal.is-data .wo-hero-route { display: none; } /* the route is on this tab's own map */
 .wo-map-card { display: flex; flex-direction: column; overflow: hidden; }
 .wo-map { position: relative; flex: 1 1 auto; overflow: hidden; min-height: 340px; background: var(--color-surface-muted); touch-action: pan-y; }
 .is-big .wo-map { min-height: min(560px, 62vh); }
@@ -2542,7 +2541,9 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
   .wo-race-card { grid-template-columns: minmax(0, 1fr); gap: --spacing(3); }
   .wo-race-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; column-gap: --spacing(4); }
   .wo-race-facts > div { display: flex; flex-direction: column; justify-content: space-between; } /* a name on two lines: the values still line up */
-  .wo-hero-map:not(.is-shape)::after { background: linear-gradient(to right, var(--color-surface-elevated) 0, color-mix(in srgb, var(--color-surface-elevated) 72%, transparent) 38%, transparent 66%), linear-gradient(to top, var(--color-surface-elevated) 0, color-mix(in srgb, var(--color-surface-elevated) 76%, transparent) 30%, transparent 46%); } /* the date's line goes over the route */
+  .wo-hero-map { --wo-u: calc(2.5 * var(--wo-line)); }
+  .wo-hero-map:not(.is-shape) { --wo-fade: calc(var(--wo-p) * 12%); }
+  .wo-hero-map:not(.is-shape)::before { content: ""; position: absolute; inset: 0; z-index: 1; opacity: calc(1 - var(--wo-p)); background: linear-gradient(to top, var(--color-surface-elevated) 0, color-mix(in srgb, var(--color-surface-elevated) 76%, transparent) 30%, transparent 46%); } /* the date's line goes over the route, until the header folds */
   .wo-hero-map.is-shape svg { inset: auto 0 52px auto; width: 42%; height: 38%; } /* clear of the title and of the line under it */
   .wo-table-best thead th { white-space: normal; vertical-align: bottom; } .wo-table-best thead th:nth-child(3) { width: 84px; }
   .wo-groups, .wo-zone-grid, .wo-data-top { grid-template-columns: minmax(0, 1fr); }

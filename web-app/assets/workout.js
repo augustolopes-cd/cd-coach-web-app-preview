@@ -498,12 +498,12 @@
   // The maps, drawn: the land under the route and the places on it ([x, y, name, a big one, text-anchor]). hero: where the banner's view starts, to move the route along it
   var MAPS = {
     porto: { land: '<path class="wo-map-sea" d="M-6100 -100H368L354 50L364 100L384 150L399 230L394 290L409 350L424 420L440 800H-6100Z"/>' +
-        '<path class="wo-map-road" d="M434 600L470 380L520 300L560 200L600 120L680 -100M560 420L700 400L1000 380M520 300L700 260L1000 240M470 380L600 300L760 330L1000 300M440 150L620 170L1000 120"/>',
+        '<path class="wo-map-road" d="M434 600L470 380L520 300L560 200L600 120L680 -100M560 420L700 400L1000 380L2600 330M520 300L700 260L1000 240L2600 120M470 380L600 300L760 330L1000 300L2600 240M440 150L620 170L1000 120L2600 -90"/>',
       places: [[300, 44, 'Vila do Conde'], [566, 262, 'Maia', true], [572, 446, 'Porto', true], [446, 398, 'Matosinhos'], [610, 75, 'Trofa'], [620, 230, 'Alfena']] },
-    freita: { hero: -6070, land: '<path class="wo-map-hill" d="M424 108C470 84 540 92 590 70C650 44 760 60 1000 20V330C880 300 800 322 720 300C650 282 600 300 552 262C520 236 470 236 446 204C428 178 404 132 424 108Z"/><path class="wo-map-hill" d="M470 150C500 128 552 140 584 128C640 106 720 120 1000 92V232C860 214 760 236 690 222C630 212 590 236 548 212C512 194 446 184 470 150Z"/>' +
+    freita: { hero: -6070, land: '<path class="wo-map-hill" d="M424 108C470 84 540 92 590 70C650 44 760 60 1000 20L2600 0V340L1000 330C880 300 800 322 720 300C650 282 600 300 552 262C520 236 470 236 446 204C428 178 404 132 424 108Z"/><path class="wo-map-hill" d="M470 150C500 128 552 140 584 128C640 106 720 120 1000 92L2600 80V240L1000 232C860 214 760 236 690 222C630 212 590 236 548 212C512 194 446 184 470 150Z"/>' +
         '<path class="wo-map-hill" d="M-6100 330C-3000 300 -600 350 180 318C260 308 330 340 352 400C364 440 340 520 300 800H-6100Z"/>' +
-        '<path class="wo-map-river" d="M1000 356C860 340 760 372 660 352C600 340 560 372 508 366C470 362 452 396 418 400C380 404 360 436 300 440C100 470 -800 430 -6100 520"/>' +
-        '<path class="wo-map-road" d="M397 227L340 236L250 220L-400 250L-6100 210M397 227L470 210L500 120L554 116L640 96L760 20L900 -100M554 116L520 40L470 -100M576 263L660 290L1000 300M422 387L436 440L420 600M422 387L330 380L200 400L-6100 400"/>',
+        '<path class="wo-map-river" d="M2600 330L1000 356C860 340 760 372 660 352C600 340 560 372 508 366C470 362 452 396 418 400C380 404 360 436 300 440C100 470 -800 430 -6100 520"/>' +
+        '<path class="wo-map-road" d="M397 227L340 236L250 220L-400 250L-6100 210M397 227L470 210L500 120L554 116L640 96L760 20L900 -100M554 116L520 40L470 -100M576 263L660 290L1000 300L2600 250M422 387L436 440L420 600M422 387L330 380L200 400L-6100 400"/>',
       places: [[386, 222, 'Vale de Cambra', false, 'end'], [564, 106, 'Arouca', true], [466, 218, 'Serra da Freita', false, 'middle'], [584, 268, 'Manhouce'], [412, 399, 'Sever do Vouga', false, 'end'], [592, 332, 'Rio Vouga']] }
   };
   var mapOf = function (R) { return MAPS[R.map || 'porto']; };
@@ -520,12 +520,12 @@
     var pts = R.route && R.route.map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
     return '<header class="wo-head">' +
       '<div class="wo-hero">' +
-        // The route as a banner: the land runs on to the left behind the title, the loop on the right. Without a route, the workout's own shape. Fades out as the header folds
+        // The route as a banner: the land runs on to the left behind the title, the loop on the right. It is always there: as the header folds, it gets smaller with it. Without a route, the workout's own shape, which fades out
         (pts ? '<div class="wo-hero-map" aria-hidden="true"><svg viewBox="' + (mapOf(R).hero || -6000) + ' 10 6700 440">' + mapOf(R).land +
           '<g class="wo-hero-route"><polyline class="wo-map-route-edge" points="' + pts + '"/><polyline class="wo-map-route" points="' + pts + '"/><circle class="wo-map-start" cx="' + R.route[0][0] + '" cy="' + R.route[0][1] + '" r="9"/></g></svg></div>'
           : '<div class="wo-hero-map is-shape" aria-hidden="true">' + shape(R.bars, 100, 'wo-hero-shape') + '</div>') +
-        // Folded: a small route (or the kind of workout) takes the map's place next to the title; Back's, when it is there
-        (from ? '' : pts ? '<svg class="wo-hero-icon" viewBox="330 20 270 430" aria-hidden="true"><path class="wo-map-route" d="M' + pts.replace(/ /g, 'L') + '"/></svg>' : '<span class="wo-hero-icon is-icon" aria-hidden="true">' + ICON(R.icon) + '</span>') +
+        // Folded, without a map: the kind of workout next to the title; Back's place, when it is there
+        (from || pts ? '' : '<span class="wo-hero-icon" aria-hidden="true">' + ICON(R.icon) + '</span>') +
         '<div class="wo-head-text">' +
         '<h2 class="wo-title" id="wo-title"' + (R.state ? '' : ' translate="no"') + '>' + R.name + '</h2>' +
         '<p class="wo-meta-line"><span>' + R.when + '</span><span class="wo-sep" aria-hidden="true">·</span>' +
@@ -935,7 +935,7 @@
   function show(id, back) {
     R = RIDES[id] || done; from = back || null; range = 'd90'; perKg = byKm = false;
     loaded(); render();
-    d.scrollTop = 0; d.classList.remove('is-data'); measureHead(); requestAnimationFrame(function () { measureHead(); placeTips(); placeLoader(); });
+    d.scrollTop = 0; measureHead(); requestAnimationFrame(function () { measureHead(); placeTips(); placeLoader(); });
     load(function () { measureHead(); drawVisible(); });
   }
   function open(id, opener) { next = id; window.cdOpenDialog(d, opener); next = null; }
@@ -958,17 +958,26 @@
     var hero = $('.wo-hero'), text = $('.wo-head-text'), title = $('#wo-title'), more = $('.wo-more'), H = hero ? hero.offsetHeight : 0, band = parseFloat(getComputedStyle(d).getPropertyValue('--wo-band')) || 64;
     if (!H) return;
     collapseBy = H - band;
-    var dx = from ? 52 : 44, fs = parseFloat(getComputedStyle(title).fontSize) || 28, acts = $('.wo-head-actions').lastElementChild;
+    var dx = from ? 52 : R.route ? 0 : 44, fs = parseFloat(getComputedStyle(title).fontSize) || 28, acts = $('.wo-head-actions').lastElementChild;
     var avail = hero.offsetWidth - 2 * text.offsetLeft - dx - (acts.offsetLeft + acts.offsetWidth - more.offsetLeft) - 16;
+    if (R.route) { // folded, the map fits the route in the bar, to the left of the buttons; the title ends before it
+      var ends = function (i) { var v = R.route.map(function (p) { return p[i]; }); return [Math.min.apply(null, v), Math.max.apply(null, v)]; }, x = ends(0), y = ends(1), map = $('.wo-hero-map svg');
+      var unit = Math.min(band * .72 / (y[1] - y[0]), 64 / (x[1] - x[0]), H / 440), k = unit * 440 / H; // px for one of the map's units, and the open banner's size times k
+      var end = text.offsetLeft + text.offsetWidth - (acts.offsetLeft + acts.offsetWidth - more.offsetLeft) - 16, at = hero.offsetWidth - parseFloat(getComputedStyle(map).right) - ((mapOf(R).hero || -6000) + 6700 - x[1]) * unit;
+      [['--wo-map-k', k.toFixed(4)], ['--wo-map-line', (.65 / k).toFixed(3)], ['--wo-map-x', Math.min(0, end - at).toFixed(1) + 'px'], ['--wo-map-y', ((450 - (y[0] + y[1]) / 2) * unit - band / 2).toFixed(1) + 'px']].forEach(function (v) { d.style.setProperty(v[0], v[1]); });
+      avail = Math.min(end, at) - (x[1] - x[0]) * unit - 12 - text.offsetLeft - dx;
+    }
     d.style.setProperty('--wo-tdx', dx + 'px');
     d.style.setProperty('--wo-tdy', ((H - band / 2) - (text.offsetTop + title.offsetTop + title.offsetHeight / 2)) + 'px');
-    d.style.setProperty('--wo-ts', Math.min(18 / fs, avail / (title.offsetWidth || 1)).toFixed(3));
+    var size = Math.min(18 / fs, Math.max(14 / fs, avail / (Math.min(title.scrollWidth, text.offsetWidth) + 1))); // 18px, or smaller to fit, down to 14px; a longer name is cut
+    d.style.setProperty('--wo-ts', size.toFixed(3)); d.style.setProperty('--wo-tw', (avail / size).toFixed(1) + 'px');
     onHeadScroll();
   }
   d.addEventListener('scroll', onHeadScroll, { passive: true });
   document.addEventListener('cd-apps', function () { var x = $('.wo-platforms'); if (d.open && x) x.outerHTML = platforms(); }); // connected in the Profile, over this window
   window.addEventListener('resize', function () { if (d.open) { measureHead(); drawVisible(); placeLoader(); } });
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)'), sheetMode = window.matchMedia('(max-width: 1023px)');
+  function toMap() { d.scrollTo({ top: collapseBy, behavior: reduce.matches ? 'auto' : 'smooth' }); } // a stretch opened from its row: Ride data's map and charts, with the header folded
   function select(name, focus) {
     var was = $('[role="tabpanel"]:not([hidden])').id === 'wo-p-' + name;
     if (!was) loaded();
@@ -978,10 +987,7 @@
       if (on) { if (focus) t.focus(); t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
     });
     $$('[role="tabpanel"]').forEach(function (p) { p.hidden = p.id !== 'wo-p-' + name; });
-    d.classList.toggle('is-data', name === 'data');
-    // Ride data has the map: the banner folds away, so the route is there once. In the others a folded header stays folded
-    if (name === 'data' && R.route && d.scrollTop < collapseBy) d.scrollTo({ top: collapseBy, behavior: reduce.matches ? 'auto' : 'smooth' });
-    else d.scrollTop = Math.min(d.scrollTop, collapseBy);
+    d.scrollTop = Math.min(d.scrollTop, collapseBy); // the tab from its top; an open header stays open, a folded one folded
     drawVisible();
     if (!was) load();
   }
@@ -1039,7 +1045,7 @@
       var what = b.parentNode.dataset.woTabs, v = b.dataset.value;
       if (what === 'view') $('.wo-ride-chart').dataset.woView = v; else if (what === 'axis') byKm = v === 'km'; else if (what === 'unit') perKg = v === 'kg'; else range = v;
       drawVisible();
-    } else if (b = on('[data-wo-climb]')) { var c = R.climbs[+b.dataset.woClimb]; select('data', true); setView(c.a, c.b);
+    } else if (b = on('[data-wo-climb]')) { var c = R.climbs[+b.dataset.woClimb]; select('data', true); setView(c.a, c.b); toMap();
     } else if (b = on('[data-wo-effort]')) { showEffort(R.efforts[+b.dataset.woEffort]);
     } else if (b = on('[data-wo-efforts]')) {
       var open = b.getAttribute('aria-expanded') !== 'true', rows = $$('.wo-effort-row');
@@ -1346,7 +1352,7 @@
     var a = Math.floor(r[9] / STEP), b = Math.min(R.n - 1, Math.ceil((r[9] + r[1]) / STEP)), room = Math.max(6, b - a);
     setView(a - room, b + room, [a, b]); moment(-1);
     $('[data-wo-plot]').focus({ preventScroll: true }); // the arrow keys go on from there
-    d.scrollTo({ top: collapseBy, behavior: reduce.matches ? 'auto' : 'smooth' });
+    toMap();
   }
   function setSpan(a, w) { var all = pos(R.n); if (w >= all) { setView(0, R.n); return; } a = clamp(a, 0, all - w); setView(sampleAt(a), sampleAt(a + w)); }
   var zoomBy = function (f) { var a = pos(V.a), w = pos(V.b) - a, c = cur >= V.a && cur < V.b ? pos(cur) : a + w / 2; setSpan(c - (c - a) * f, w * f); };
