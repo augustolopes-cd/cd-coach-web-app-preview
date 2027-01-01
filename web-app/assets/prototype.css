@@ -2109,7 +2109,7 @@
 .wo-hero-map { position: absolute; inset: 0; overflow: hidden; background: var(--color-surface-muted); opacity: calc(1 - var(--wo-p)); pointer-events: none; }
 .wo-hero-map svg { position: absolute; top: 0; right: var(--wo-route-right, 14%); width: auto; height: 100%; aspect-ratio: 6700 / 440; max-width: none; overflow: visible; } /* the loop sits right of centre, clear of the buttons */
 .wo-hero-map::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, var(--color-surface-elevated) 0, color-mix(in srgb, var(--color-surface-elevated) 72%, transparent) 38%, transparent 66%), linear-gradient(to top, var(--color-surface-elevated) 0, transparent 22%); } /* the title side stays calm, the route side shows the map */
-.wo-hero .wo-map-route, .wo-hero .wo-map-route-edge, .wo-hero .wo-map-road, .wo-hero .wo-map-start { vector-effect: non-scaling-stroke; }
+.wo-hero :is(.wo-map-route, .wo-map-route-edge, .wo-map-road, .wo-map-river, .wo-map-start) { vector-effect: non-scaling-stroke; }
 .wo-hero .wo-map-route { stroke-width: 4px; }
 .wo-hero .wo-map-route-edge { stroke-width: 8px; }
 .wo-hero .wo-map-road { stroke-width: 1.5px; }
@@ -2219,7 +2219,7 @@
 .wo-stat { display: flex; flex-direction: column; gap: --spacing(2); padding: --spacing(4); }
 .wo-stat-value { @apply font-title-3; color: var(--color-body); font-variant-numeric: tabular-nums; margin-top: auto; } /* values line up across a row when a label wraps (phones) */
 .wo-stat .info-tip { margin-top: 3px; } /* in the middle of the label's first line */
-/* Workout type: the type in its zone's colour (--wo-kind), the time in zones beside it */
+/* Workout type: the type in its zone's colour (--wo-kind), and beside it how much of the time was in its zones (planned: every zone) */
 .wo-kind { display: flex; gap: --spacing(4); align-items: center; padding: --spacing(4); }
 .wo-kind-main { display: flex; flex-direction: column; align-items: flex-start; gap: --spacing(1); min-width: 0; }
 .wo-kind-type { margin: 0; @apply font-title-3; color: var(--wo-kind); white-space: nowrap; }
@@ -2227,10 +2227,7 @@
 .wo-kind.is-plan { align-items: flex-start; }
 .wo-kind.is-plan .wo-kind-main { min-width: 136px; }
 .wo-kind.is-plan .wo-zone-rows { gap: --spacing(2); }
-.wo-kind-bar { display: flex; gap: 2px; height: 8px; }
-.wo-kind-bar i { min-width: 3px; border-radius: var(--radius-full); transition: opacity var(--duration-base); }
-.wo-kind-bar i.is-dim { opacity: .25; }
-.wo-kind-note { display: flex; flex-wrap: wrap; gap: --spacing(1) --spacing(2); margin: 0; @apply font-caption-default; color: var(--color-body-muted); }
+.wo-kind-note { display: flex; flex-wrap: wrap; gap: --spacing(1) --spacing(2); justify-content: flex-end; margin: 0; @apply font-text-small; color: var(--color-body-muted); }
 .wo-kind-note b { font-weight: 600; color: var(--color-body); }
 /* Race result: the position, what goes with it and the way to its page (Racing) */
 .wo-race-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: --spacing(2) --spacing(8); align-items: center; }
@@ -2346,12 +2343,39 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
 .wo-platforms .pf-row:last-child { padding-bottom: 0; }
 /* Ride details: a card for each question */
 .wo-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: --spacing(4); }
-.wo-groups > :nth-child(2):nth-last-child(2) { grid-row: span 2; } /* three cards: the middle one takes the second column */
+.wo-groups > :last-child:nth-child(odd) { grid-column: 1 / -1; } /* the week's load, when it is alone in its row */
 .wo-group { gap: --spacing(1); }
 .wo-group .racing-dl > div { align-items: center; }
 .wo-group .racing-dl > div:last-child { padding-bottom: 2px; }
 .wo-group dt { display: inline-flex; gap: --spacing(2); align-items: center; min-width: 0; }
 .wo-group dd { display: inline-flex; gap: --spacing(3); align-items: center; margin: 0; }
+/* The week's load: what was there before, this ride, and the usual week behind them */
+.wo-week { position: relative; height: 24px; margin-block: --spacing(3) --spacing(1); }
+.wo-week::before { content: ""; position: absolute; inset: 8px 0; border-radius: var(--radius-full); background: var(--color-surface-muted); }
+.wo-week-usual { position: absolute; inset-block: 0; border-radius: var(--radius-4); border: 1px dashed var(--color-body-subtle); }
+.wo-week-bar { position: absolute; inset: 8px 0; display: flex; gap: 2px; }
+.wo-week-bar i { border-radius: var(--radius-full); }
+.wo-week-bar .is-before, .wo-week-key.is-before { background: var(--color-body-subtle); }
+.wo-week-bar .is-this, .wo-week-key.is-this { background: var(--color-chart-primary); }
+.wo-week-key { flex: none; width: 8px; height: 8px; border-radius: var(--radius-full); }
+.wo-week-key.is-usual { border: 1px solid var(--color-body-subtle); border-radius: 2px; }
+/* Climbs: the ride's profile with each climb in colour, then a row for each one, which opens its stretch in Ride data */
+.wo-profile { position: relative; height: 148px; }
+.wo-profile-all { fill: var(--color-surface-muted); }
+.wo-profile-climb { fill: color-mix(in srgb, var(--color-zone-emerald) 64%, transparent); cursor: pointer; transition: fill var(--duration-fast); }
+@media (hover: hover) { .wo-profile-climb:hover { fill: var(--color-zone-emerald); } }
+.wo-climb-no { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--radius-full); background: var(--color-body); color: var(--color-surface-raised); @apply font-caption-small-semibold; }
+.wo-profile .wo-climb-no { position: absolute; transform: translateX(-50%); pointer-events: none; }
+.wo-climbs { margin: 0 0 calc(var(--spacing) * -2); padding: 0; list-style: none; }
+.wo-climbs li { border-top: 1px solid var(--color-line); }
+.wo-climb { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 20px; gap: --spacing(3); align-items: center; width: 100%; min-height: 60px; padding: --spacing(2) 0; border: 0; background: none; text-align: left; cursor: pointer; @apply font-text-small; color: var(--color-body-muted); font-variant-numeric: tabular-nums; }
+.wo-climb b { font-weight: 600; color: var(--color-body); }
+.wo-climb-main { display: flex; flex-direction: column; }
+.wo-climb small { @apply font-caption-default; color: var(--color-body-muted); }
+.wo-climb-facts { display: grid; grid-template-columns: 72px 136px 72px; gap: --spacing(4); text-align: right; }
+.wo-climb > svg { width: 20px; height: 20px; transition: transform var(--duration-fast); }
+@media (hover: hover) { .wo-climb:hover > svg { transform: translateX(2px); color: var(--color-body); } }
+.wo-climb:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-8); }
 /* Hard efforts: rows in two columns, the first ones until Show more */
 .wo-efforts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: --spacing(8); margin: calc(var(--spacing) * -2) 0; }
 .wo-effort { display: grid; grid-template-columns: 52px 40px minmax(0, 1fr); grid-template-areas: "time zone main" "time zone sub"; gap: 0 --spacing(2); align-items: center; padding-block: --spacing(2); outline: none; cursor: default; }
@@ -2396,6 +2420,8 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
 .wo-map-svg :is(path, polyline, circle) { vector-effect: non-scaling-stroke; }
 .wo-map-sea { fill: var(--color-info-soft); }
 .wo-map-road { fill: none; stroke: var(--color-line-strong); stroke-width: 2; }
+.wo-map-hill { fill: color-mix(in srgb, var(--color-zone-emerald) 9%, transparent); } /* one over the other: higher */
+.wo-map-river { fill: none; stroke: color-mix(in srgb, var(--color-zone-blue) 45%, var(--color-surface-muted)); stroke-width: 3; }
 .wo-map-place { @apply font-caption-default; font-size: calc(var(--u) * 12); fill: var(--color-body-muted); }
 .wo-map-place.is-big { @apply font-text-small-semibold; font-size: calc(var(--u) * 14); fill: var(--color-body); }
 .wo-map-route-edge { fill: none; stroke: var(--color-surface-elevated); stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; }
@@ -2418,8 +2444,8 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
 .wo-data-top:is(.is-single, .is-big) .wo-data-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .wo-data-card { font-variant-numeric: tabular-nums; }
 /* The streams: each its name with what it says (the stretch in view, or the moment under the cursor), a thin line and its scale on the right */
-.wo-stream-head { display: flex; align-items: center; justify-content: space-between; min-height: 40px; margin-block: calc(var(--spacing) * -2); }
-.wo-stream-tools { display: flex; align-items: center; margin-right: calc(var(--spacing) * -2); }
+.wo-stream-head { display: flex; align-items: center; justify-content: space-between; gap: --spacing(3); min-height: 40px; margin-block: calc(var(--spacing) * -2); }
+.wo-stream-tools { display: flex; flex: none; align-items: center; margin-right: calc(var(--spacing) * -2); }
 .wo-stream-tools .icon-btn { border-radius: var(--radius-full); }
 @media (hover: hover) { :is(.wo-map-tools, .wo-stream-tools) .icon-btn:not(:disabled):hover { background: var(--color-surface-muted); } }
 .wo-choices { display: flex; flex-wrap: wrap; gap: --spacing(2); }
@@ -2445,7 +2471,7 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
 .wo-time-axis span:not(:first-child) { transform: translateX(-50%); }
 .wo-cursor { position: absolute; top: 0; bottom: 20px; width: 1px; background: var(--color-line-strong); pointer-events: none; }
 .wo-cursor[hidden] { display: none; }
-.wo-cursor span { position: absolute; top: 100%; left: 0; padding: 0 --spacing(1); background: var(--color-surface-raised); @apply font-caption-default-semibold; color: var(--color-body); font-variant-numeric: tabular-nums; }
+.wo-cursor span { position: absolute; top: 100%; left: 0; padding: 0 --spacing(1); white-space: nowrap; background: var(--color-surface-raised); @apply font-caption-default-semibold; color: var(--color-body); font-variant-numeric: tabular-nums; }
 .wo-picked { position: absolute; top: 0; bottom: 20px; background: var(--color-accent-soft); opacity: .6; pointer-events: none; }
 .wo-window { position: relative; height: 24px; margin-block: calc(var(--spacing) * -2); cursor: pointer; touch-action: none; }
 .wo-window[hidden] { display: none; }
@@ -2455,8 +2481,8 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
 .wo-hint { margin: 0; @apply font-caption-default; color: var(--color-body-subtle); }
 .wo-hint-touch { display: none; }
 @media (hover: none) { .wo-hint-mouse { display: none; } .wo-hint-touch { display: inline; } }
-/* Zones & power */
-.wo-zone-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: --spacing(4); align-items: start; }
+/* Time in zones, and the curves */
+.wo-zone-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: --spacing(4); }
 .wo-zone-grid > :only-child { grid-column: 1 / -1; }
 .wo-zone-rows { display: flex; flex-direction: column; gap: --spacing(3); margin: 0; padding: 0; list-style: none; }
 .wo-zone-rows li { display: grid; grid-template-columns: 120px minmax(0, 1fr) 52px 36px; gap: --spacing(2); align-items: center; @apply font-text-small; }
@@ -2466,6 +2492,7 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
 .wo-zone-track i { display: block; height: 100%; border-radius: var(--radius-full); }
 .wo-zone-time { text-align: right; font-weight: 600; color: var(--color-body); font-variant-numeric: tabular-nums; }
 .wo-zone-pct { text-align: right; color: var(--color-body-muted); font-variant-numeric: tabular-nums; }
+.wo-modal [data-wo-tabs="unit"] .line-tab { min-width: 44px; } /* "w" alone is too narrow to tap */
 .wo-curve { position: relative; height: 280px; outline: none; touch-action: pan-y; }
 .wo-curve:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: var(--radius-8); }
 .wo-curve-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -2514,8 +2541,10 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
   .wo-stat { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: --spacing(2); } /* two cards side by side share their rows, so a longer line under one value wraps and the values still line up */
   .wo-stat .wo-delta { align-items: flex-start; white-space: normal; }
   .wo-stat .wo-delta svg { margin-top: 2px; }
-  .wo-kind { flex-wrap: wrap; }
-  .wo-kind-zones { flex-basis: 100%; margin-left: 0; }
+  .wo-kind.is-plan { flex-wrap: wrap; }
+  .wo-kind.is-plan .wo-kind-zones { flex-basis: 100%; margin-left: 0; }
+  .wo-kind:not(.is-plan) { .wo-kind-main { flex: 1 1 0; } .wo-kind-zones { flex: none; margin-left: 0; max-width: 60%; } .wo-kind-type { white-space: normal; } }
+  .wo-kind-note { flex-direction: column; align-items: flex-end; text-align: right; white-space: nowrap; @apply font-caption-default; } .wo-kind-note .wo-sep { display: none; }
   .wo-signals li, .wo-notes { @apply font-text-small; }
   .wo-coach { flex-wrap: wrap; }
   .wo-coach > p { flex-basis: calc(100% - --spacing(10)); } /* all the width beside the mark: the button goes under the words */
@@ -2523,6 +2552,7 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
   .wo-race-card { grid-template-columns: minmax(0, 1fr); gap: --spacing(3); }
   .wo-race-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; column-gap: --spacing(4); }
   .wo-race-facts > div { display: flex; flex-direction: column; justify-content: space-between; } /* a name on two lines: the values still line up */
+  .wo-hero-map:not(.is-shape)::after { background: linear-gradient(to right, var(--color-surface-elevated) 0, color-mix(in srgb, var(--color-surface-elevated) 72%, transparent) 38%, transparent 66%), linear-gradient(to top, var(--color-surface-elevated) 0, color-mix(in srgb, var(--color-surface-elevated) 76%, transparent) 30%, transparent 46%); } /* the date's line goes over the route */
   .wo-hero-map.is-shape svg { inset: auto 0 52px auto; width: 42%; height: 38%; } /* clear of the title and of the line under it */
   .wo-table-best thead th { white-space: normal; vertical-align: bottom; } .wo-table-best thead th:nth-child(3) { width: 84px; }
   .wo-groups, .wo-zone-grid, .wo-data-top { grid-template-columns: minmax(0, 1fr); }
@@ -2530,6 +2560,10 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
   .wo-efforts { grid-template-columns: minmax(0, 1fr); }
   .wo-effort:nth-child(2) { border-top: 1px solid var(--color-line); }
   .wo-zchart, .wo-plan-chart { height: 180px; }
+  .wo-profile { height: 120px; }
+  .wo-climb { grid-template-columns: 20px minmax(0, 1fr) 20px; gap: --spacing(1) --spacing(3); padding-block: --spacing(3); }
+  .wo-climb-facts { grid-area: 2 / 2; display: flex; flex-wrap: wrap; gap: 0 --spacing(3); text-align: left; }
+  .wo-climb > svg { grid-area: 1 / 3 / span 2; }
   .wo-map { min-height: 300px; }
   .is-big .wo-map { min-height: 62vh; }
   .wo-data-top:is(.is-single, .is-big) .wo-data-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

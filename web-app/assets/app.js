@@ -1751,7 +1751,7 @@
       { deep: 'onboarding', label: 'Onboarding', items: ['Connect', 'Your profile', 'Your baseline', 'Your target', 'Your riding style', 'Your physical needs', 'Your training week', 'Your training plan'].map(function (l, i) {
         return { href: (window.__cdRouter ? '#onboarding/' : 'onboarding.html#') + (i + 1), n: i + 1, label: l };
       }) }
-    ].concat(document.getElementById('workout-modal') ? [{ deep: 'workout', label: 'Workout example', items: [['done', 'Done'], ['planned', 'Planned'], ['missed', 'Missed'], ['indoor', 'Indoor race'], ['nopower', 'Without power']].map(function (w) { return { open: 'workout-modal', workout: w[0], label: w[1] }; }) }] : [], [
+    ].concat(document.getElementById('workout-modal') ? [{ deep: 'workout', label: 'Workout example', items: [['done', 'Done'], ['mountain', 'Mountain ride'], ['planned', 'Planned'], ['missed', 'Missed'], ['indoor', 'Indoor race'], ['nopower', 'Without power']].map(function (w) { return { open: 'workout-modal', workout: w[0], label: w[1] }; }) }] : [], [
       { feature: 'notifications', label: 'Notifications' }
     ]) };
     // Example states: how does it look when…? Pages that are done, with other data

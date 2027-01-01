@@ -82,7 +82,12 @@ then this file starts empty again.
 - Coach's word comes first in every workout: Coach's note, or the instructions when it is planned. It looks like Coach's message in the Passport: Coach's mark and the words, with no title.
   Its button (Read full note, Modify or Talk to Coach) is at the end of the words, and under them on phones. The score out of 10 is only in the full note.
 - The workout's type is only shown: the rider can't change it, as they can in today's window.
-- Five examples instead of one: a ride that was done, one that is planned, one that was missed, an indoor race and a ride without power.
+- Six examples instead of one: a ride that was done, a mountain ride, one that is planned, one that was missed, an indoor race and a ride without power.
+- Time in the power zones and in the heart rate zones is in the Summary, right after the numbers and How did it feel?, side by side (one under the other on phones). Before, it was in the third tab.
+- Climbs: the climbs of the ride, found in the ride itself, on its profile and then one by one, with the length, the gradient, the time, the power in w and w/kg, and the heart rate. A tap on one
+  opens that stretch in Ride data, on the map and in the charts. Without climbs, the card is not there.
+- Weather: temperature, feels like, wind, how much of the ride was against it, and humidity. Not in an indoor ride.
+- Weekly training load: what this ride adds to its week, and how far that is from the rider's usual week.
 - Planned: everything today's window has, on one page instead of two tabs. Coach's instructions and Modify come first, then the type with the time in each zone, the numbers
   (average power and work too), the steps, in a chart and as a list, and the riding platforms. What the rider asks Coach changes the workout in the window behind. Deleting it can also
   regenerate the plan.
@@ -92,11 +97,11 @@ then this file starts empty again.
 - Only the zones the workout uses are listed, in Planned and Missed.
 - Indoor race: its position and the time to the winner, with a link to the race's page in Racing. There is no map, so the chart of the ride takes its place at the top.
 - Without power: heart rate takes the place of power everywhere, and it says that the training load comes from heart rate.
-- Summary: the same numbers everywhere (the average heart rate and the cadence were not the same in two tabs). The details are in four cards: Effort, Body response, Ride and
-  Training context, with Fitness and Fatigue. Hard efforts shows the first six, and Detected intervals opens the whole table.
+- Summary: the same numbers everywhere (the average heart rate and the cadence were not the same in two tabs). The details are in cards: Effort, Body response, Ride, Weather,
+  Training context, with Fitness and Fatigue, and Weekly training load. Hard efforts shows the first six, and Detected intervals opens the whole table.
 - Ride data: the route is there once. The top folds away in this tab, and the map shows the route in the colour of each zone, with zoom and a larger size. Dragging over the charts
-  (two fingers on phones) looks closer at a stretch: its numbers change beside the map, and the rest of the route fades.
-- Zones & power: 90 days, 1 year or All-time is one choice for both curves and the table.
+  (two fingers on phones) looks closer at a stretch: its numbers change beside the map, and the rest of the route fades. The charts go by time or by distance, and the temperature is one of them.
+- Curves (before, Zones & power): 90 days, 1 year or All-time is one choice for both curves and the table. Power is shown in w or in w/kg.
 - Similar: what Coach says about the comparison comes first, then the rides.
 - The VO2 max 5×4 in Coach's note opens that workout, with a way back.
 - Cards, tabs, buttons and names are the ones in the rest of the app.
@@ -141,6 +146,11 @@ then this file starts empty again.
 - Workout window (`assets/workout.js`): the rides, their streams, Coach's words and the comparisons are examples, made so that every number agrees with the others: the averages,
   the zones, the curves and the intervals all come from the same stream. The map is a drawing. In the app, a tap on a similar ride should open it. Not designed here yet: runs (splits by km and
   pace zones), and a race that was not finished, disqualified or annulled, or with sprint and KOM classifications. They keep the app's words. It opens from `cdWorkout.open(id)` or from any button with `data-workout`.
+- The mountain ride: the places are real, the road's height, the ride and every number are made up. `climbsOf` finds the climbs in the height and the distance: at least 500 m long, 3% on average, and
+  length (m) × gradient (%) from 8000. In the app, take them from the ride's own file, not from another service's segments.
+- Weather: the values are examples. The app needs a source for the wind, the feels like and the humidity by place and time. Headwind is worked out from the route and the wind's direction. The
+  temperature can come from the bike computer.
+- Weekly training load: Monday to Sunday, up to this ride. The usual week (450–560) is an example: the middle of the rider's last 3 months of weeks.
 - With no power, the cards and tabs that need it are not shown empty: they are not there.
 - Riding platforms: what is connected comes from Profile > Apps (`cdApps` in `assets/profiles.js`). Zwift's Connect goes to Intervals.icu's settings, as in the app. The 40 km distance
   target of the missed workout is an example. A planned workout's work is its average power times its duration.

@@ -8,6 +8,7 @@
 //   missed   a ride that didn't happen: the same page, with no platforms
 //   indoor   a MyWhoosh race: its result, no map, no plan
 //   nopower  a ride with a heart rate strap and no power meter: everything by heart rate
+//   mountain a long ride over hills, with its climbs, which are found in the ride itself (climbsOf)
 // Every number that appears in more than one place comes from the same streams (one sample every 5 s), so they always agree.
 // cdWorkout.open(id, opener) opens one; any button with data-workout="id" that opens the window does too.
 (function () {
@@ -107,7 +108,7 @@
   })();
 
   // ---------- The rider ----------
-  var FTP = 250, LTHR = 174, STEP = 5;
+  var FTP = 250, LTHR = 174, KG = 60, STEP = 5;
   // Where each zone starts, by the Passport's rule (power-profile.js): the value after the previous zone's last
   var PZ = [0, 139, 189, 226, 264, 301, 376], HZ = [0, 142, 156, 165, 175];
   var COLORS = ['zone-gray', 'zone-blue', 'zone-emerald', 'zone-amber', 'zone-orange', 'zone-red', 'chart-power'].map(function (c) { return 'var(--color-' + c + ')'; });
@@ -171,25 +172,87 @@
       slope = i ? S.elevation[i] - S.elevation[i - 1] : 0;
       S.speed.push(stopped[i] ? 0 : Math.max(6, (p === 0 ? 20 : 17 + p * .055) - slope * 4 + between(-2, 2)));
     }
-    // Heart rate: the average and the top as given
-    for (i = 0; i < 6; i++) { var m = sum(S.hr) / n, up = (o.top - o.hr) / (Math.max.apply(null, S.hr) - m); S.hr = S.hr.map(function (v) { return o.hr + (v - m) * (v > m ? up : 1); }); }
-    S.hr = S.hr.map(function (v) { return Math.round(v); });
+    S.hr = pulse(S.hr, o.hr, o.top);
     var turning = S.cadence.filter(Boolean), cad = o.cadence - sum(turning) / turning.length;
     S.cadence = S.cadence.map(function (v) { return v ? Math.round(v + cad) : 0; });
     var k = o.km * 3600 / STEP / sum(S.speed); S.speed = S.speed.map(function (v) { return +(v * k).toFixed(1); });
     var gain = 0; S.elevation.forEach(function (v, x) { if (x) gain += Math.max(0, v - S.elevation[x - 1]); });
     var low = Math.min.apply(null, S.elevation); S.elevation = S.elevation.map(function (v) { return 4 + (v - low) * o.climb / gain; });
     var least = Math.min.apply(null, S.wbal); S.wbal = S.wbal.map(function (v) { return Math.round(100 - (100 - v) * (100 - o.wbal) / (100 - least)); });
-    R.dist = [0]; S.speed.forEach(function (v) { R.dist.push(R.dist[R.dist.length - 1] + v * STEP / 3600); });
-    R.s = S;
-    // The intervals' heart rate is what the streams say
-    iv.forEach(function (r) {
+    if (o.temp) S.temp = S.power.map(function (v, x) { return +(o.temp[0] + o.temp[1] * (x / (n - 1) - .5) + .3 * Math.sin(x / 70)).toFixed(1); }); // [on average, how much it changes from start to end]
+    settle(R, S, stopped);
+  }
+  // Heart rate brought to the average and the top as given
+  function pulse(arr, avg, top) {
+    for (var i = 0; i < 6; i++) { var m = sum(arr) / arr.length, up = (top - avg) / (Math.max.apply(null, arr) - m); arr = arr.map(function (v) { return avg + (v - m) * (v > m ? up : 1); }); }
+    return arr.map(function (v) { return Math.round(v); });
+  }
+  // What follows from the streams: the distance at every sample, the intervals' heart rate, the time in zones
+  function settle(R, S, stopped) {
+    R.s = S; R.dist = [0]; S.speed.forEach(function (v) { R.dist.push(R.dist[R.dist.length - 1] + v * STEP / 3600); });
+    R.iv.forEach(function (r) {
       if (r[5]) return;
       var a = Math.floor(r[9] / STEP), own = S.hr.slice(a, Math.max(a + 1, Math.ceil((r[9] + r[1]) / STEP)));
-      if (!own.length) own = [S.hr[n - 1]];
+      if (!own.length) own = [S.hr[R.n - 1]];
       r[5] = Math.round(sum(own) / own.length); r[6] = Math.max.apply(null, own);
     });
     R.pz = times(S.power, PZ, stopped); R.hz = times(S.hr, HZ, stopped);
+  }
+  // A ride over hills, from its road (o.road: [km, metres up, the power kept from there]): the slope and the power give the speed
+  // (rider and bike, 69 kg), and the intervals are cut from the streams. o.rests: [km, samples stopped], o.bursts: [km, samples, w]
+  function hills(R, o) {
+    var S = { power: [], hr: [], cadence: [], speed: [], elevation: [], wbal: [], temp: [] }, road = o.road, end = road[road.length - 1][0], base = road[0][1], stopped = [], cuts = [[0]], gone = 0;
+    var km = 0, v = 8, k = 0, free = 0, burst = 0, hr = 96, wb = 20000, rests = o.rests.slice(), bursts = o.bursts.slice();
+    var line = function (x) { x = clamp(x, 0, end); var j = 1; while (x > road[j][0]) j++; var a = road[j - 1], b = road[j]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
+    var high = function (x) { return (line(x - .25) + line(x) + line(x + .25)) / 3 + 5 * Math.sin(x * 2.1) + 2.5 * Math.sin(x * 5.3); };
+    var add = function (p, speed, cad) {
+      hr += ((p || speed ? 98 : 84) + p * .33 - hr) * (STEP / 34);
+      wb = clamp(p > FTP ? wb - (p - FTP) * STEP : wb + (FTP - p) * STEP * (20000 - wb) / 20000 * .35, 0, 20000);
+      S.power.push(Math.round(p)); S.speed.push(+speed.toFixed(1)); S.cadence.push(Math.round(cad)); S.hr.push(hr + between(-1.5, 1.5)); S.wbal.push(Math.round(wb / 200)); S.elevation.push(high(km));
+      gone += speed ? 1 : 0; S.temp.push(+(o.temp[0] + o.temp[1] * S.power.length / 3300 - (high(km) - base) * .0065).toFixed(1)); // colder higher up
+      km += S.speed[S.speed.length - 1] * STEP / 3600;
+    };
+    while (km < end) {
+      if (rests.length && km >= rests[0][0]) { cuts.push([S.power.length, true]); for (var j = rests.shift()[1]; j > 0; j--) { stopped[S.power.length] = true; add(0, 0, 0); } cuts.push([S.power.length]); v = 8; }
+      if (km >= road[k + 1][0]) { k++; cuts.push([S.power.length]); }
+      if (bursts.length && km >= bursts[0][0]) { burst = bursts.shift(); cuts.push([S.power.length]); }
+      var slope = (high(km + .05) - high(km - .05)) / 100, down = slope < -.025, want = road[k][2], lo = 0, top = 25, p;
+      free = free ? free - 1 : rnd() < (down ? .45 : .012) ? Math.round(between(2, down ? 9 : 4)) : 0; // freewheeling
+      p = free ? 0 : want * (down ? .75 : clamp(1 + slope * (want > 170 ? 1.6 : 5), .85, 1.2)) * between(.87, 1.13);
+      if (burst) { p = burst[2] * between(.94, 1.06); if (!--burst[1]) { burst = 0; cuts.push([S.power.length + 1]); } }
+      for (var j2 = 0; j2 < 22; j2++) { var m = (lo + top) / 2; if (m * (69 * 9.81 * (slope + .008) + .2 * m * m) < p * .97) lo = m; else top = m; }
+      v += (clamp(lo * 3.6, 7, 52) - v) * .3;
+      add(p, v, p ? (slope > .03 ? 76 : 88) + between(-6, 6) : 0);
+    }
+    R.n = S.power.length; R.total = R.n * STEP; R.moving = gone * STEP; S.hr = pulse(S.hr, o.hr, o.top); S.elevation = S.elevation.map(function (e) { return +e.toFixed(1); });
+    R.iv = [];
+    cuts.forEach(function (c, x) {
+      var b = cuts[x + 1] ? cuts[x + 1][0] : R.n, parts = Math.ceil((b - c[0]) / 130); if (c[1]) return; // a long stretch is cut in pieces of ten minutes or so
+      for (var i = 0; i < parts; i++) {
+        var a = Math.round(c[0] + (b - c[0]) * i / parts), z = Math.round(c[0] + (b - c[0]) * (i + 1) / parts), w = S.power.slice(a, z), turn = S.cadence.slice(a, z).filter(Boolean), avg = Math.round(sum(w) / w.length), N = Math.round(np(w)), s = (z - a) * STEP;
+        R.iv.push([avg >= 175 ? 'Work' : 'Recovery', s, avg, s < 40 ? null : N, Math.round(Math.max.apply(null, w) * 1.12), 0, 0, turn.length ? Math.round(sum(turn) / turn.length) : 0, s < 40 ? null : Math.round(s * Math.pow(N / FTP, 2) / 36), a * STEP]);
+      }
+    });
+    settle(R, S, stopped);
+  }
+  // The climbs, found in the ride itself as a bike computer does: at least 500 m long and 3% on average, and big enough together (metres
+  // × gradient from 8000, about 80 m up). A dip of less than 25 m, or a flat of less than 1.5 km, doesn't end one
+  function climbsOf(R) {
+    var E = R.s.elevation, D = R.dist, out = [], a = 0, top = 0, grade = function (x, y) { return (E[y] - E[x]) / (D[y] - D[x] || 1) / 10; };
+    var by = function (i, km, way) { var j = i; while (j > 0 && j < R.n - 1 && Math.abs(D[j] - D[i]) < km) j += way; return j; };
+    var close = function () {
+      var look = clamp((D[top] - D[a]) / 8, .3, 1); // the flat before and after isn't part of it
+      while (a < top && grade(a, by(a, look, 1)) < 2.5) a++; while (top > a && grade(by(top, look, -1), top) < 2.5) top--;
+      var km = D[top] - D[a], g = km ? grade(a, top) : 0;
+      if (km >= .5 && g >= 3 && km * 1000 * g >= 8000) { var x = stretch(R, a, top + 1); out.push({ a: a, b: top + 1, from: D[a], km: km, grade: g, up: E[top] - E[a], time: x.time, power: x.power, hr: x.hr }); }
+    };
+    for (var i = 1; i < R.n; i++) {
+      if (E[i] > E[top]) top = i;
+      else if (top === a && E[i] <= E[a]) a = top = i;
+      else if (E[top] - E[i] > 25 || D[i] - D[top] > 1.5) { close(); a = top = i; }
+    }
+    close();
+    return out;
   }
   function times(arr, floors, skip) { var out = floors.map(function () { return 0; }); arr.forEach(function (v, i) { if (!skip[i]) out[zoneOf(floors, v)] += STEP; }); return out; }
   // A stretch of the ride, from one sample to another: what the card beside the map says
@@ -260,20 +323,38 @@
     dec: 'How much your heart rate drifted against power from the first half to the second. Under 5% is good.', z2: 'Time in power zone 2.',
     hrr: 'How much your heart rate dropped in the minute after your last hard effort. 25 bpm or more means you recover fast.',
     plan: 'This ride’s training load against the plan’s. 80% to 120% is a normal day.', fit: 'Your training load over the last 6 weeks: how big your engine is.', fat: 'Your training load over the last 7 days. Above your fitness, you are carrying load.',
-    then: 'The value used for this ride’s numbers. It stays the same when yours changes.'
+    then: 'The value used for this ride’s numbers. It stays the same when yours changes.',
+    wind: 'How much of the ride you had the wind against you, from your route and where the wind came from.'
   };
+  // The weather during the ride (R.weather: [feels like, wind speed, where it comes from, its degrees, humidity]). The temperature is the stream's
+  var weather = function (R) {
+    var w = R.weather, t = R.s.temp;
+    return ['Weather', [['Temperature', (sum(t) / t.length).toFixed(1) + ' °C', delta(null, Math.round(Math.min.apply(null, t)) + '–' + Math.round(Math.max.apply(null, t)) + ' °C')], ['Feels like', w[0].toFixed(1) + ' °C'], ['Wind', w[1] + ' km/h', delta(null, w[2])],
+      ['Headwind', against(R, w[3]) + '%', delta(null, 'Of the ride'), TIPS.wind], ['Humidity', w[4] + '%']]];
+  };
+  function against(R, deg) { // headwind: the road points within 60° of where the wind comes from. North is up on the map
+    var on = 0, all = 0, k = 24, a = deg * Math.PI / 180;
+    for (var i = 0; i + k < R.n; i += k) {
+      var p = routeAt(R, R.dist[i] / R.dist[R.n]), q = routeAt(R, R.dist[i + k] / R.dist[R.n]), x = q[0] - p[0], y = p[1] - q[1], l = Math.hypot(x, y);
+      if (l) { all++; if ((x * Math.sin(a) + y * Math.cos(a)) / l >= .5) on++; }
+    }
+    return Math.round(on / all * 100);
+  }
   // The ride's intervals start one after the other
   var starts = function (iv) { var t = 0; iv.forEach(function (r) { r[9] = t; t += r[1]; }); return iv; };
   var barsOf = function (iv) { return iv.map(function (r) { var z = pzone(r[2]); return { t: r[9], s: r[1], a: r[2], b: r[2], z: z, tip: '<b>Z' + (z + 1) + '</b><span>' + r[2] + ' w</span><span class="text-body-subtle">' + Math.round(r[2] / FTP * 100) + '%</span><span class="wo-ztip-hr">' + r[5] + ' bpm</span>' }; }); };
   var finish = function (R) { // what follows from the streams
     R.curve = { hr: bests(R.s.hr, R.total), power: R.noPower ? null : bests(R.s.power, R.total, Math.max.apply(null, R.iv.map(function (r) { return r[4]; }))) };
     if (!R.noPower) { R.bars = barsOf(R.iv); R.efforts = R.iv.filter(function (r) { return r[2] >= 263; }); } // above 105% of FTP
-    R.whole = stretch(R, 0, R.n);
+    R.whole = stretch(R, 0, R.n); R.climbs = climbsOf(R);
     return R;
   };
 
   var ROUTE = [[559, 422], [549, 420], [532, 418], [524, 390], [516, 350], [514, 320], [509, 290], [502, 270], [494, 255], [492, 240], [482, 225], [464, 205], [449, 185], [439, 160], [429, 150], [414, 130], [399, 100], [379, 70], [369, 55], [376, 50], [424, 52], [439, 58], [444, 100], [442, 130], [439, 150], [446, 170], [464, 200], [484, 220], [494, 245], [504, 270], [522, 285], [539, 287], [546, 295], [544, 330], [549, 350], [544, 390], [549, 418], [559, 422]];
   var COAST = [[559, 422], [538, 427], [518, 425], [498, 428], [478, 430], [460, 427], [446, 418], [437, 404], [430, 388], [425, 370], [420, 352], [412, 332], [408, 312], [406, 292], [410, 272], [418, 262], [432, 268], [446, 280], [460, 290], [474, 304], [484, 322], [492, 342], [502, 360], [514, 376], [526, 392], [540, 406], [559, 422]];
+
+  var FREITA_ROUTE = [[397, 227], [408, 214], [402, 200], [418, 190], [430, 196], [442, 182], [436, 168], [452, 158], [470, 162], [478, 148], [494, 150], [504, 136], [522, 138], [532, 124], [554, 116], [560, 126], [548, 132], [562, 138], [550, 145], [564, 152], [548, 156], [534, 150], [526, 158], [538, 164], [526, 170], [512, 164], [504, 172], [514, 180],
+    [522, 199], [536, 208], [530, 222], [546, 230], [556, 246], [576, 263], [566, 276], [548, 272], [540, 286], [522, 292], [516, 308], [498, 312], [492, 328], [474, 334], [468, 350], [448, 358], [442, 374], [422, 387], [410, 376], [416, 362], [402, 352], [408, 336], [394, 326], [400, 308], [388, 296], [394, 278], [384, 264], [392, 246], [397, 227]];
 
   // A recovery ride, done: the intervals the app detected, 63 of them
   var done = (function () {
@@ -293,7 +374,7 @@
     var joules = function (l) { return sum(l.map(function (r) { return r[1] * r[2]; })); }, f = (127 * R.total - joules(iv) - joules(rows) + joules(long)) / joules(long); // 127 w on average
     long.forEach(function (r) { r[2] = Math.round(r[2] * f); r[3] = Math.round(r[3] * f); r[8] = Math.round(r[1] * Math.pow(r[3] / FTP, 2) / 36); });
     R.iv = starts(iv.concat(rows));
-    streams(R, { power: 127, noise: .25, coast: .016, hr: 147, top: 190, cadence: 81, km: 51.3, climb: 556, wbal: 73, stops: [[300, 9], [780, 9], [1180, 8]] });
+    streams(R, { power: 127, noise: .25, coast: .016, hr: 147, top: 190, cadence: 81, km: 51.3, climb: 556, wbal: 73, temp: [16, -2.6], stops: [[300, 9], [780, 9], [1180, 8]] });
     R.plan = plan([['Warm up', 600, 45, 60], ['Endurance', 5700, 62, 62, 90], ['Cool down', 600, 55, 45]]);
     R.ceil = 163; // the plan's ceiling: 65% of FTP
     R.planName = 'Recovery Z1–Z2 spin'; R.planTl = 70;
@@ -302,12 +383,13 @@
       ['Avg power', '127 w', delta('ok', 'Under 163 w', 'good'), 'The plan asked you to stay under 65% of FTP (163 w) on average.'], ['Avg HR', '147 bpm', delta('up', '7 bpm above usual', 'warn'), 'Compared with your endurance rides of the last 3 months.']];
     R.signals = [['heart', 'Heart rate drift of 6.3%, the highest of your last 5 similar rides.'], ['bolt', '12 hard efforts on a day planned as recovery.']];
     R.notes = 'Vento contra até Vila do Conde, a favor no regresso. As pernas ainda estavam pesadas de ontem.';
+    R.weather = [14, 21, 'From the north', 0, 68]; R.tl = 71; R.week = ['30 Nov – 6 Dec', 94];
     R.details = function () {
       return [['Effort', [['Normalized power', '151 w', delta('down', '6 w'), TIPS.np], ['Intensity', '0.60', delta('down', '0.02'), 'Normalized power over FTP. A recovery ride sits under 0.65.'],
         ['Variability', '1.19', delta('up', 'Surgy', 'warn'), 'Normalized over average power. Under 1.05 is steady; this ride was full of surges.'], ['Work done', '896 kcal', delta('up', '54 kcal')], ['Work above FTP', '16 kcal', delta('up', '5 kcal', 'warn'), TIPS.above], ['W′bal low', '73%', delta('down', '9.5', 'warn'), TIPS.wbal]]],
       ['Body response', [['Decoupling', '+6.3%', delta('up', '6.2', 'warn'), TIPS.dec], ['Efficiency', '1.03', delta('down', '0.08', 'warn'), 'Normalized power per heartbeat. Lower than usual: tired legs, heat or a surgy ride.'], ['Efficiency (Z2)', '1.06', delta('down', '0.07', 'warn'), 'The same, in zone 2 only.'],
         ['HR recovery', '24 bpm', delta('down', '4 bpm', 'warn'), TIPS.hrr], ['Polarization', '0.20', delta('up', '0.19'), 'How much of the ride was very easy or very hard rather than in between.'], ['Zone 2 time', dur(Math.round(R.pz[1] / 60) * 60), delta('down', '11m'), TIPS.z2]]],
-      ['Ride', [['Distance', '51.3 km', delta('up', '6.8 km')], ['Elevation', '556 m'], ['Avg speed', '26.3 km/h'], ['Avg cadence', '81 rpm', delta(null, 'Plan 90 rpm', 'warn'), 'The plan asked for a light spin at 90 rpm.'], ['Temperature', '16.0 °C']]],
+      ['Ride', [['Distance', '51.3 km', delta('up', '6.8 km')], ['Elevation', '556 m'], ['Avg speed', '26.3 km/h'], ['Avg cadence', '81 rpm', delta(null, 'Plan 90 rpm', 'warn'), 'The plan asked for a light spin at 90 rpm.']]], weather(R),
       ['Training context', [['Plan compliance', '101%', delta('ok', 'On plan', 'good'), TIPS.plan], ['Fitness (CTL)', '55', '', TIPS.fit], ['Fatigue (ATL)', '73', '', TIPS.fat], ['FTP at time', '250 w', '', TIPS.then], ['LTHR at time', '174 bpm']]]];
     };
     // Similar rides: [name, date, seconds, TL, NP, avg HR, decoupling]
@@ -324,8 +406,9 @@
     }));
     streams(R, { power: 234, noise: .22, coast: .004, hr: 170, top: 187, cadence: 92, km: 20.1, climb: 33, wbal: 41 });
     var p = Math.round(np(R.s.power)), i = p / FTP;
+    R.tl = Math.round(R.total / 36 * i * i); R.week = ['16–22 Nov', 160];
     R.race = { pos: 14, of: 47, rows: [['Official time', '28:24'], ['Gap to winner', '+0:09'], ['Avg power', '3.9 w/kg']], href: RACE_HREF };
-    R.stats = [['Duration', '28m24s', delta(null, '20.1 km')], ['Training load', String(Math.round(R.total / 36 * i * i)), delta(null, 'No plan that day'), TIPS.tl], ['Avg power', '234 w', delta('up', '3 w above usual', 'good'), 'Compared with your races of the last 3 months.'], ['Avg HR', '170 bpm', delta('flat', 'As usual'), 'Compared with your races of the last 3 months.']];
+    R.stats = [['Duration', '28m24s', delta(null, '20.1 km')], ['Training load', String(R.tl), delta(null, 'No plan that day'), TIPS.tl], ['Avg power', '234 w', delta('up', '3 w above usual', 'good'), 'Compared with your races of the last 3 months.'], ['Avg HR', '170 bpm', delta('flat', 'As usual'), 'Compared with your races of the last 3 months.']];
     R.signals = [['trophy', 'Your 3rd best minute in the last 90 days: 352 w, at the finish.'], ['bolt', 'W′bal went down to 41%: you still had something left for the sprint.']];
     R.details = function () {
       return [['Effort', [['Normalized power', p + ' w', delta('up', '4 w', 'good'), TIPS.np], ['Intensity', i.toFixed(2), delta('up', '0.02'), 'Normalized power over FTP. A short race sits around 1.00.'], ['Variability', (p / 234).toFixed(2), delta('flat', 'As usual'), 'Normalized over average power. Races are never steady: attacks and corners push it up.'],
@@ -343,15 +426,41 @@
     seed = 2211; var iv = [], t = 0;
     while (t < R.total) { var s = Math.min(R.total - t, Math.round(between(90, 420))); if (R.total - t - s < 60) s = R.total - t; iv.push(['Recovery', s, Math.round(between(70, 185)), 0, 0, 0, 0, 78, 0]); t += s; }
     R.iv = starts(iv);
-    streams(R, { power: 128, noise: .4, coast: .02, hr: 139, top: 171, cadence: 78, km: 24.3, climb: 212, wbal: 100, stops: [[410, 30]] });
+    streams(R, { power: 128, noise: .4, coast: .02, hr: 139, top: 171, cadence: 78, km: 24.3, climb: 212, wbal: 100, temp: [12, 2.4], stops: [[410, 30]] });
     R.bars = []; for (var a = 0; a < R.n; a += 24) { var part = R.s.hr.slice(a, a + 24), b = Math.round(sum(part) / part.length), z = hzone(b); R.bars.push({ t: a * STEP, s: Math.min(R.total - a * STEP, 120), a: b, b: b, z: z, tip: '<b>Z' + (z + 1) + '</b><span>' + b + ' bpm</span>' }); } // every 2 minutes
+    R.weather = [10.5, 12, 'From the northwest', 315, 74]; R.tl = 68; R.week = ['16–22 Nov', 520];
     R.stats = [['Duration', '1h23m', delta(null, 'No plan that day')], ['Training load', '68', delta(null, 'From heart rate'), 'With no power meter, it is worked out from your heart rate: take it as an estimate.'], ['Avg HR', '139 bpm', delta('flat', 'As usual'), 'Compared with your endurance rides of the last 3 months.'], ['Distance', '24.3 km', delta(null, '212 m of climbing')]];
     R.details = function () {
       return [['Body response', [['Max HR', '171 bpm'], ['HR recovery', '28 bpm', delta('flat', 'As usual'), TIPS.hrr], ['Time in Z1–Z2', dur(Math.round((R.hz[0] + R.hz[1]) / 60) * 60)]]],
-      ['Ride', [['Distance', '24.3 km', delta('down', '20 km')], ['Elevation', '212 m'], ['Avg speed', R.whole.speed.toFixed(1) + ' km/h'], ['Avg cadence', '78 rpm'], ['Temperature', '12.0 °C']]],
+      ['Ride', [['Distance', '24.3 km', delta('down', '20 km')], ['Elevation', '212 m'], ['Avg speed', R.whole.speed.toFixed(1) + ' km/h'], ['Avg cadence', '78 rpm']]], weather(R),
       ['Training context', [['Fitness (CTL)', '54', '', TIPS.fit], ['Fatigue (ATL)', '64', '', TIPS.fat], ['LTHR at time', '174 bpm', '', TIPS.then]]]];
     };
     return finish(R);
+  })();
+
+  // A long ride over hills, with no plan: Vale de Cambra, Arouca, Serra da Freita, Manhouce, Sever do Vouga and back. The places are
+  // real; the road, its height and the ride are made up
+  var mountain = (function () {
+    var R = { id: 'mountain', name: 'Volta à Serra da Freita', when: 'Sat, 28 Nov 2026 · 8:40 AM', short: 'Sat, 28 Nov', where: 'Outdoor ride', link: STRAVA, type: 'Endurance', route: FREITA_ROUTE, map: 'freita',
+      routeText: 'Route: a loop from Vale de Cambra through Arouca, Serra da Freita and Sever do Vouga, 104 km' };
+    seed = 2812;
+    hills(R, { hr: 141, top: 176, temp: [8, 6], rests: [[46.2, 24], [58.8, 168]], bursts: [[8.9, 6, 318], [36.4, 8, 306], [42.8, 10, 296], [65.6, 6, 322], [93.8, 7, 310]],
+      road: [[0, 250, 112], [4, 262, 176], [10.2, 600, 103], [17, 360, 120], [21.5, 420, 103], [26.6, 290, 120], [28, 300, 178], [43.5, 1040, 143], [46.1, 1065, 121], [50, 1000, 96], [58.7, 640, 115], [62, 610, 175], [66.3, 800, 96], [82.8, 160, 115], [88, 190, 177], [94.5, 470, 96], [99, 330, 103], [104, 250, 0]] });
+    finish(R);
+    var W = R.whole, p = Math.round(np(R.s.power.filter(function (v, x) { return R.s.speed[x] > 0; }))), i = p / FTP;
+    R.tl = Math.round(R.moving / 36 * i * i); R.week = ['23–29 Nov', 170]; R.weather = [6.5, 17, 'From the northwest', 315, 81];
+    R.stats = [['Duration', dur(Math.floor(R.moving / 60) * 60), delta(null, W.km.toFixed(1) + ' km')], ['Training load', String(R.tl), delta(null, 'No plan that day'), TIPS.tl], ['Avg power', Math.round(W.power) + ' w', delta('flat', 'As usual'), 'Compared with your endurance rides of the last 3 months.'],
+      ['Avg HR', Math.round(W.hr) + ' bpm', delta('down', '3 bpm'), 'Compared with your endurance rides of the last 3 months.']];
+    R.signals = [['trend-up', 'The last climb was your strongest: 190 w for 22 minutes, after more than 3 hours on the bike.'], ['heart', 'Heart rate drift of −1.5%: you finished the ride as strong as you started it.']];
+    R.notes = 'Nevoeiro em Arouca e sol lá em cima. Paragem em Manhouce para um café e uma sandes.';
+    R.details = function () {
+      return [['Effort', [['Normalized power', p + ' w', delta('up', '11 w'), TIPS.np], ['Intensity', i.toFixed(2), delta('up', '0.04'), 'Normalized power over FTP. A long endurance ride sits under 0.75.'], ['Variability', (p / W.power).toFixed(2), delta(null, 'Hilly'), 'Normalized over average power. In the hills it is always high: you push on the way up and rest on the way down.'],
+        ['Work done', thousands(W.power * R.moving / 1000) + ' kcal', delta('up', '1,060 kcal')], ['W′bal low', Math.min.apply(null, R.s.wbal) + '%', delta('up', '4', 'good'), TIPS.wbal]]],
+      ['Body response', [['Decoupling', '−1.5%', delta('down', '2.6', 'good'), TIPS.dec], ['Efficiency', (p / W.hr).toFixed(2), delta('up', '0.05', 'good'), 'Normalized power per heartbeat.'], ['HR recovery', '33 bpm', delta('up', '5 bpm', 'good'), TIPS.hrr], ['Max HR', W.hrTop + ' bpm'], ['Zone 2 time', dur(Math.round(R.pz[1] / 60) * 60), delta('up', '22m', 'good'), TIPS.z2]]],
+      ['Ride', [['Distance', W.km.toFixed(1) + ' km', delta('up', '52 km')], ['Elevation', thousands(W.up) + ' m', delta('up', '1,080 m')], ['Avg speed', W.speed.toFixed(1) + ' km/h'], ['Avg cadence', Math.round(W.cadence) + ' rpm']]], weather(R),
+      ['Training context', [['Fitness (CTL)', '55', '', TIPS.fit], ['Fatigue (ATL)', '72', '', TIPS.fat], ['FTP at time', '250 w', '', TIPS.then], ['LTHR at time', '174 bpm']]]];
+    };
+    return R;
   })();
 
   // Still to do, and not done: no streams, the plan is the workout
@@ -374,7 +483,7 @@
     R.stats = [['Duration', dur(P.total), R.target ? delta(null, 'Distance target ' + R.target) : ''], ['Training load', String(P.tl), '', TIPS.tl], ['Intensity', P.int.toFixed(2), '', 'Normalized power over FTP. 1.00 is the hardest you could hold for an hour.'], ['Avg power', Math.round(P.avg) + ' w', ''], ['Normalized power', P.np + ' w', '', TIPS.np], ['Work', Math.round(P.avg * P.total / 1000) + ' kcal', '']];
     R.bars = P.flat.map(function (x) { var w = [Math.round(x.a / 100 * FTP), Math.round(x.b / 100 * FTP)]; return { t: x.from, s: x.to - x.from, a: w[0], b: w[1], z: pzone((w[0] + w[1]) / 2), tip: '<b>' + x.name + '</b><span>' + (x.a === x.b ? w[0] : w[0] + '–' + w[1]) + ' w</span><span class="text-body-subtle">' + (x.a === x.b ? x.a : x.a + '–' + x.b) + '%</span>' }; });
   }; R.draw(); });
-  var RIDES = { done: done, planned: planned, missed: missed, indoor: indoor, nopower: nopower };
+  var RIDES = { done: done, mountain: mountain, planned: planned, missed: missed, indoor: indoor, nopower: nopower };
 
   // ---------- The window's header ----------
   var R = done, uid = 0;
@@ -384,9 +493,19 @@
       '<span class="info-tip-bubble tooltip-wide" role="tooltip" id="' + id + '">' + text + '</span></span>';
   };
   var named = function (R) { return R.state ? '<span>' + R.name + '</span>' : '<span translate="no">' + R.name + '</span>'; }; // a ride's own name is the rider's
-  var SEA = '<path class="wo-map-sea" d="M-6100 -100H368L354 50L364 100L384 150L399 230L394 290L409 350L424 420L440 800H-6100Z"/>';
-  var ROADS = '<path class="wo-map-road" d="M434 600L470 380L520 300L560 200L600 120L680 -100M560 420L700 400L1000 380M520 300L700 260L1000 240M470 380L600 300L760 330L1000 300M440 150L620 170L1000 120"/>';
-  var tabsOf = function (R) { return R.state ? [] : [['summary', 'Summary'], ['data', 'Ride data'], ['zones', R.noPower ? 'Zones' : 'Zones & power']].concat(R.similar ? [['similar', 'Similar']] : []); };
+  // The maps, drawn: the land under the route and the places on it ([x, y, name, a big one, text-anchor]). hero: where the banner's view starts, to move the route along it
+  var MAPS = {
+    porto: { land: '<path class="wo-map-sea" d="M-6100 -100H368L354 50L364 100L384 150L399 230L394 290L409 350L424 420L440 800H-6100Z"/>' +
+        '<path class="wo-map-road" d="M434 600L470 380L520 300L560 200L600 120L680 -100M560 420L700 400L1000 380M520 300L700 260L1000 240M470 380L600 300L760 330L1000 300M440 150L620 170L1000 120"/>',
+      places: [[300, 44, 'Vila do Conde'], [566, 262, 'Maia', true], [572, 446, 'Porto', true], [446, 398, 'Matosinhos'], [610, 75, 'Trofa'], [620, 230, 'Alfena']] },
+    freita: { hero: -6070, land: '<path class="wo-map-hill" d="M424 108C470 84 540 92 590 70C650 44 760 60 1000 20V330C880 300 800 322 720 300C650 282 600 300 552 262C520 236 470 236 446 204C428 178 404 132 424 108Z"/><path class="wo-map-hill" d="M470 150C500 128 552 140 584 128C640 106 720 120 1000 92V232C860 214 760 236 690 222C630 212 590 236 548 212C512 194 446 184 470 150Z"/>' +
+        '<path class="wo-map-hill" d="M-6100 330C-3000 300 -600 350 180 318C260 308 330 340 352 400C364 440 340 520 300 800H-6100Z"/>' +
+        '<path class="wo-map-river" d="M1000 356C860 340 760 372 660 352C600 340 560 372 508 366C470 362 452 396 418 400C380 404 360 436 300 440C100 470 -800 430 -6100 520"/>' +
+        '<path class="wo-map-road" d="M397 227L340 236L250 220L-400 250L-6100 210M397 227L470 210L500 120L554 116L640 96L760 20L900 -100M554 116L520 40L470 -100M576 263L660 290L1000 300M422 387L436 440L420 600M422 387L330 380L200 400L-6100 400"/>',
+      places: [[386, 222, 'Vale de Cambra', false, 'end'], [564, 106, 'Arouca', true], [466, 218, 'Serra da Freita', false, 'middle'], [584, 268, 'Manhouce'], [412, 399, 'Sever do Vouga', false, 'end'], [592, 332, 'Rio Vouga']] }
+  };
+  var mapOf = function (R) { return MAPS[R.map || 'porto']; };
+  var tabsOf = function (R) { return R.state ? [] : [['summary', 'Summary'], ['data', 'Ride data'], ['zones', 'Curves']].concat(R.similar ? [['similar', 'Similar']] : []); };
   // The ride's bars by zone as one drawing (the banner when there is no route, a similar ride's shape)
   function shape(bars, h, cls) {
     var total = sum(bars.map(function (b) { return b.s; })), x = 0, lo = R.noPower ? 90 : 0, top = Math.max.apply(null, bars.map(function (b) { return Math.max(b.a, b.b); }));
@@ -399,9 +518,9 @@
     var pts = R.route && R.route.map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
     return '<header class="wo-head">' +
       '<div class="wo-hero">' +
-        // The route as a banner: sea on the left behind the title, the loop on the right. Without a route, the workout's own shape. Fades out as the header folds
-        (pts ? '<div class="wo-hero-map" aria-hidden="true"><svg viewBox="-6000 10 6700 440">' + SEA + ROADS +
-          '<g class="wo-hero-route"><polyline class="wo-map-route-edge" points="' + pts + '"/><polyline class="wo-map-route" points="' + pts + '"/><circle class="wo-map-start" cx="559" cy="422" r="9"/></g></svg></div>'
+        // The route as a banner: the land runs on to the left behind the title, the loop on the right. Without a route, the workout's own shape. Fades out as the header folds
+        (pts ? '<div class="wo-hero-map" aria-hidden="true"><svg viewBox="' + (mapOf(R).hero || -6000) + ' 10 6700 440">' + mapOf(R).land +
+          '<g class="wo-hero-route"><polyline class="wo-map-route-edge" points="' + pts + '"/><polyline class="wo-map-route" points="' + pts + '"/><circle class="wo-map-start" cx="' + R.route[0][0] + '" cy="' + R.route[0][1] + '" r="9"/></g></svg></div>'
           : '<div class="wo-hero-map is-shape" aria-hidden="true">' + shape(R.bars, 100, 'wo-hero-shape') + '</div>') +
         // Folded: a small route (or the kind of workout) takes the map's place next to the title; Back's, when it is there
         (from ? '' : pts ? '<svg class="wo-hero-icon" viewBox="330 20 270 430" aria-hidden="true"><path class="wo-map-route" d="M' + pts.replace(/ /g, 'L') + '"/></svg>' : '<span class="wo-hero-icon is-icon" aria-hidden="true">' + ICON(R.icon) + '</span>') +
@@ -441,16 +560,14 @@
   var score = function (n) { return '<span class="wo-score" aria-label="Coach rates this ride ' + n + ' out of 10"><b>' + n + '</b>/10</span>'; };
 
   // ---------- Summary ----------
-  // The workout's type: in its zone's colour, read from the time in zones (the bar beside it, its own zones stand out). Coach
-  // detects it, and the rider can't change it
+  // The workout's type: in its zone's colour, and how much of the time was in its own zones. Coach detects it, and the rider
+  // can't change it
   var kindInner = function (R) {
-    var t = typeOf(R.type), secs = R.noPower ? R.hz : R.pz, all = sum(secs), pct = secs.map(function (s) { return Math.round(s / all * 100); }), own = t[2], share = Math.round(sum(own.map(function (i) { return secs[i] || 0; })) / all * 100);
+    var t = typeOf(R.type), secs = R.noPower ? R.hz : R.pz, all = sum(secs), own = t[2], share = Math.round(sum(own.map(function (i) { return secs[i] || 0; })) / all * 100);
     var bits = [];
     if (own.length) bits.push('<span><b>' + share + '%</b> <span>of the time in ' + (own.length > 1 ? 'Z' + (own[0] + 1) + '–Z' + Math.min(secs.length, own[own.length - 1] + 1) : 'Z' + (own[0] + 1)) + '</span></span>');
     if (R.plannedAs) bits.push('<span><span>Planned as</span> <b>' + R.plannedAs + '</b></span>');
-    return '<div class="wo-kind-bar" role="img" aria-label="Time in ' + (R.noPower ? 'heart rate' : 'power') + ' zones: ' + pct.map(function (v, i) { return 'Z' + (i + 1) + ' ' + v + '%'; }).join(', ') + '">' +
-      secs.map(function (v, i) { return v ? '<i' + (own.length && own.indexOf(i) < 0 ? ' class="is-dim"' : '') + ' style="flex-grow:' + v + ';background:' + COLORS[i] + '"></i>' : ''; }).join('') + '</div>' +
-      '<p class="wo-kind-note">' + bits.join('<span class="wo-sep" aria-hidden="true">·</span>') + '</p>';
+    return '<p class="wo-kind-note">' + bits.join('<span class="wo-sep" aria-hidden="true">·</span>') + '</p>';
   };
   var zoneRows = function (floors, unit, secs, used) { // used: only the zones with time in them
     var all = sum(secs), top = Math.max.apply(null, secs);
@@ -468,6 +585,28 @@
   };
   var statCards = function (R) {
     return '<div class="wo-stats">' + R.stats.map(function (s) { return '<div class="card wo-stat"><div class="wo-card-head"><h3 class="font-label">' + s[0] + '</h3>' + (s[3] ? tip(s[0].toLowerCase(), s[3]) : '') + '</div><span class="wo-stat-value">' + s[1] + '</span>' + s[2] + '</div>'; }).join('') + '</div>';
+  };
+  // Time in the power zones and in the heart rate zones, side by side (one under the other on phones)
+  var zoneCards = function (R) {
+    return '<div class="wo-zone-grid">' + (R.noPower ? '' : card('Power zones', zoneRows(PZ, 'w', R.pz), { tip: 'Time in power zones' })) + card('Heart rate zones', zoneRows(HZ, 'bpm', R.hz), { tip: 'Time in heart rate zones' }) + '</div>';
+  };
+  // The climbs on the ride's profile, then one by one: length and gradient, then time, power and heart rate. Each opens its stretch in Ride data
+  var climbsCard = function (R) {
+    return card('Climbs <span class="wo-count">' + R.climbs.length + '</span>', '<div class="wo-profile" data-wo-profile aria-hidden="true"><svg class="wo-plan-svg" preserveAspectRatio="none"></svg><div class="wo-plan-labels"></div></div>' +
+      '<ol class="wo-climbs">' + R.climbs.map(function (c, i) {
+        return '<li><button class="wo-climb" type="button" data-wo-climb="' + i + '"><span class="wo-climb-no">' + (i + 1) + '</span><span class="wo-climb-main"><b>' + climbSize(c) + '</b><small>From km ' + c.from.toFixed(1) + ' · ' + Math.round(c.up) + ' m up</small></span>' +
+          '<span class="wo-climb-facts"><b>' + dur(c.time) + '</b>' + (R.noPower ? '' : '<span><b>' + Math.round(c.power) + ' w</b> <span>' + (c.power / KG).toFixed(1) + ' w/kg</span></span>') + '<b>' + Math.round(c.hr) + ' bpm</b></span>' + ICON('chevron-right', 'text-body-subtle') + '</button></li>';
+      }).join('') + '</ol>', { aside: '<p>' + thousands(R.whole.up) + ' m of climbing</p>', cls: 'wo-climbs-card' });
+  };
+  var climbSize = function (c) { return '<span>' + c.km.toFixed(1) + ' km</span> · <span>' + c.grade.toFixed(1) + '%</span>'; };
+  // The load of the ride's week, Monday to Sunday: what was there before this ride, this ride, and where a usual week ends up
+  var USUAL = [450, 560];
+  var weekCard = function (R) {
+    var before = R.week[1], total = before + R.tl, top = Math.max(total, USUAL[1]) * 1.06, pct = function (v) { return (v / top * 100).toFixed(1) + '%'; };
+    var row = function (key, name, value, more, t) { return '<div><dt>' + (key ? '<i class="wo-week-key is-' + key + '" aria-hidden="true"></i>' : '') + '<span>' + name + '</span>' + (t ? tip(name.toLowerCase(), t) : '') + '</dt><dd>' + (more || '') + '<span>' + value + '</span></dd></div>'; };
+    return card('Weekly training load', '<div class="wo-week" aria-hidden="true"><span class="wo-week-usual" style="left:' + pct(USUAL[0]) + ';width:' + pct(USUAL[1] - USUAL[0]) + '"></span><span class="wo-week-bar"><i class="is-before" style="width:' + pct(before) + '"></i><i class="is-this" style="width:' + pct(R.tl) + '"></i></span></div>' +
+      '<dl class="racing-dl">' + row('before', 'Before this ride', before) + row('this', 'This ride', R.tl, delta(null, Math.round(R.tl / total * 100) + '% of the week so far')) + row('', 'Week so far', total, total > USUAL[1] ? delta('up', 'Above your usual', 'warn') : total >= USUAL[0] ? delta('ok', 'As usual', 'good') : '') +
+      row('usual', 'Your usual week', USUAL[0] + '–' + USUAL[1], '', 'Where most of your weeks of the last 3 months ended, from Monday to Sunday.') + '</dl>', { cls: 'wo-group', aside: '<p>' + R.week[0] + '</p>' });
   };
   var raceCard = function (R) { // the race timing's word on it; the same race as in Racing
     var r = R.race;
@@ -543,7 +682,7 @@
     return head('Ride details', 'Comparisons are vs your last 3 months of ' + R.type + ' workouts.') +
       '<div class="wo-groups">' + R.details().map(function (g) {
         return card(g[0], '<dl class="racing-dl">' + g[1].map(function (r) { return '<div><dt>' + '<span>' + r[0] + '</span>' + (r[3] ? tip(r[0].toLowerCase(), r[3]) : '') + '</dt><dd>' + (r[2] || '') + '<span>' + r[1] + '</span></dd></div>'; }).join('') + '</dl>', { cls: 'wo-group' });
-      }).join('') + '</div>';
+      }).join('') + weekCard(R) + '</div>';
   };
   var FIRST = 6; // hard efforts in view before Show more
   var effortsCard = function (R) {
@@ -563,8 +702,8 @@
       }).join('') + '</tbody></table></div></details>';
   };
   var summary = function (R) {
-    return '<div class="wo-cards">' + coachCard(R) + kindCard(R) + (R.race ? raceCard(R) : '') + statCards(R) + feelCard(R) + (R.signals ? signalsCard(R) : '') + (R.notes ? notesCard(R) : '') + overChart(R) + '</div>' +
-      '<div class="wo-cards">' + detailCards(R) + (R.noPower ? '' : effortsCard(R) + intervalsCard(R)) + '</div>';
+    return '<div class="wo-cards">' + coachCard(R) + kindCard(R) + (R.race ? raceCard(R) : '') + statCards(R) + feelCard(R) + zoneCards(R) + (R.climbs.length ? climbsCard(R) : '') + (R.signals ? signalsCard(R) : '') + (R.notes ? notesCard(R) : '') + overChart(R) + '</div>' +
+      '<div class="wo-cards">' + detailCards(R) + (R.noPower ? '' : (R.efforts.length ? effortsCard(R) : '') + intervalsCard(R)) + '</div>';
   };
   // Where to ride it: the apps and devices that already have the workout first, then the ones to connect, then the file. What is
   // connected is the Profile's (cdApps); Intervals.icu passes the workout on to Garmin and MyWhoosh, and to Zwift from its own settings
@@ -593,15 +732,15 @@
 
   // ---------- Ride data: map and streams, linked ----------
   var STREAMS = [['power', 'Power', 'w', 'var(--color-chart-power)'], ['hr', 'Heart rate', 'bpm', 'var(--color-chart-heart-rate)'], ['cadence', 'Cadence', 'rpm', 'var(--color-chart-cadence)'],
-    ['speed', 'Speed', 'km/h', 'var(--color-zone-blue)'], ['elevation', 'Elevation', 'm', 'var(--color-zone-emerald)'], ['wbal', 'W′bal', '%', 'var(--color-zone-amber)']];
-  var streamsOf = function (R) { return STREAMS.filter(function (s) { return !R.noPower || (s[0] !== 'power' && s[0] !== 'wbal'); }); };
+    ['speed', 'Speed', 'km/h', 'var(--color-zone-blue)'], ['elevation', 'Elevation', 'm', 'var(--color-zone-emerald)'], ['wbal', 'W′bal', '%', 'var(--color-zone-amber)'], ['temp', 'Temperature', '°C', 'var(--color-zone-orange)']];
+  var streamsOf = function (R) { return STREAMS.filter(function (s) { return R.s[s[0]] && (!R.noPower || (s[0] !== 'power' && s[0] !== 'wbal')); }); };
   var iconBtn = function (attr, icon, label) { return '<button class="icon-btn" type="button" ' + attr + ' aria-label="' + label + '" title="' + label + '">' + ICON(icon) + '</button>'; };
   var mapCard = function (R) {
-    var place = function (x, y, t, big) { return '<text x="' + x + '" y="' + y + '" class="wo-map-place' + (big ? ' is-big' : '') + '">' + t + '</text>'; }, floors = R.noPower ? HZ : PZ;
-    return '<div class="card wo-map-card"><div class="wo-map" data-wo-map><svg class="wo-map-svg" viewBox="286 16 368 454" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + R.routeText + '">' + SEA + ROADS +
+    var floors = R.noPower ? HZ : PZ, start = ' cx="' + R.route[0][0] + '" cy="' + R.route[0][1] + '"';
+    return '<div class="card wo-map-card"><div class="wo-map" data-wo-map><svg class="wo-map-svg" viewBox="286 16 368 454" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + R.routeText + '">' + mapOf(R).land +
         '<polyline class="wo-map-route-edge" points="' + R.route.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '"/><g class="wo-map-zones"></g>' +
-        '<g translate="no">' + place(300, 44, 'Vila do Conde') + place(566, 262, 'Maia', true) + place(572, 446, 'Porto', true) + place(446, 398, 'Matosinhos') + place(610, 75, 'Trofa') + place(620, 230, 'Alfena') + '</g>' +
-        '<circle class="wo-map-start" cx="559" cy="422"/><circle class="wo-map-dot" cx="559" cy="422" visibility="hidden"/></svg>' +
+        '<g translate="no">' + mapOf(R).places.map(function (x) { return '<text x="' + x[0] + '" y="' + x[1] + '" class="wo-map-place' + (x[3] ? ' is-big' : '') + '"' + (x[4] ? ' text-anchor="' + x[4] + '"' : '') + '>' + x[2] + '</text>'; }).join('') + '</g>' +
+        '<circle class="wo-map-start"' + start + '/><circle class="wo-map-dot"' + start + ' visibility="hidden"/></svg>' +
         '<div class="wo-map-tools" role="group" aria-label="Map">' + iconBtn('data-wo-mapzoom="in"', 'plus', 'Zoom in') + iconBtn('data-wo-mapzoom="out"', 'minus', 'Zoom out') + iconBtn('data-wo-mapzoom="big" aria-pressed="false"', 'expand', 'Larger map') + '</div>' +
         '<p class="wo-map-note">Map drawing for the prototype</p></div>' +
       '<div class="wo-map-key"><span>' + (R.noPower ? 'Heart rate zones' : 'Power zones') + '</span><ul class="wo-legend">' + floors.map(function (x, i) { return '<li><span class="wo-dot" style="background:' + COLORS[i] + '"></span>Z' + (i + 1) + '</li>'; }).join('') + '</ul></div></div>';
@@ -609,36 +748,35 @@
   var data = function (R) {
     return '<div class="wo-data-top' + (R.route ? '' : ' is-single') + '">' + (R.route ? mapCard(R) : '') +
       '<section class="card wo-card wo-data-card" aria-labelledby="wo-data-h"><h3 class="font-label" id="wo-data-h" aria-live="polite" data-wo-what></h3><dl class="wo-data-stats"></dl></section></div>' +
-      '<section class="card wo-card wo-stream-card" aria-labelledby="wo-str-h"><div class="wo-stream-head"><h3 class="font-label" id="wo-str-h">Streams</h3><div class="wo-stream-tools" role="group" aria-label="Zoom">' +
-        iconBtn('data-wo-zoom="out"', 'minus', 'Zoom out') + iconBtn('data-wo-zoom="in"', 'plus', 'Zoom in') + '<button class="btn btn-md btn-ghost" type="button" data-wo-zoom="all">Reset zoom</button></div></div>' +
+      '<section class="card wo-card wo-stream-card" aria-labelledby="wo-str-h"><div class="card-head"><h3 class="font-label" id="wo-str-h">Streams</h3>' + lineTabs('Charts by', 'axis', [['time', 'Time'], ['km', 'Distance']], byKm ? 'km' : 'time') + '</div>' +
       '<div class="wo-choices" role="group" aria-label="Which streams">' + streamsOf(R).map(function (s) {
         return '<button class="pill wo-stream-btn" type="button" aria-pressed="true" data-wo-stream="' + s[0] + '" style="--c:' + s[3] + '"><i aria-hidden="true"></i>' + s[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="wo-stream-head"><p class="wo-hint"><span class="wo-hint-mouse">Drag across the charts to look closer at a stretch.</span><span class="wo-hint-touch">Pinch the charts to look closer at a stretch.</span></p><div class="wo-stream-tools" role="group" aria-label="Zoom">' +
+        iconBtn('data-wo-zoom="out"', 'minus', 'Zoom out') + iconBtn('data-wo-zoom="in"', 'plus', 'Zoom in') + '<button class="btn btn-md btn-ghost" type="button" data-wo-zoom="all">Reset zoom</button></div></div>' +
       '<div class="wo-streams" data-wo-plot tabindex="0" role="group" aria-label="The ride’s streams. Arrow keys read a moment, plus and minus zoom, zero goes back to the whole ride.">' + streamsOf(R).map(function (s) {
         return '<div class="wo-stream" data-wo-s="' + s[0] + '" style="--c:' + s[3] + '"><p class="wo-stream-name"><span>' + s[1] + '</span><b></b><small></small></p><div class="wo-stream-plot"><svg class="wo-stream-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div><span class="wo-stream-max"></span><span class="wo-stream-min"></span></div>';
       }).join('') + '<div class="wo-time-axis" aria-hidden="true"></div><span class="wo-cursor" hidden><span></span></span><span class="wo-picked" hidden></span></div>' +
-      '<div class="wo-window" data-wo-window hidden><i></i></div>' +
-      '<p class="wo-hint"><span class="wo-hint-mouse">Drag across the charts to look closer at a stretch.</span><span class="wo-hint-touch">Pinch the charts to look closer at a stretch.</span></p></section>';
+      '<div class="wo-window" data-wo-window hidden><i></i></div></section>';
   };
 
-  // ---------- Zones & power ----------
-  var zoneCard = function (title, floors, unit, secs, tipText) { return card(title, zoneRows(floors, unit, secs), { tip: tipText }); };
-  var curveCard = function (id, title, tipText) {
+  // ---------- Curves ----------
+  var curveCard = function (id, title, tipText, tabs) {
     return card(title, '<div class="wo-curve" tabindex="0" role="img" aria-label="' + title + ' of this ride against your best"><svg class="wo-curve-svg" preserveAspectRatio="none" aria-hidden="true"></svg><div class="wo-curve-labels" aria-hidden="true"></div><div class="tooltip wo-curve-tip" role="status" hidden></div></div>',
-      { tip: tipText, aside: '<p class="is-avg" data-wo-range-name></p>', attrs: ' data-wo-curve="' + id + '"' });
+      { tip: tipText, aside: '<p class="is-avg" data-wo-range-name></p>', attrs: ' data-wo-curve="' + id + '"', tabs: tabs });
   };
   var zones = function (R) {
-    return '<div class="wo-cards"><div class="wo-zone-grid">' + (R.noPower ? '' : zoneCard('Power zones', PZ, 'w', R.pz, 'Time in power zones')) + zoneCard('Heart rate zones', HZ, 'bpm', R.hz, 'Time in heart rate zones') + '</div></div>' +
-      '<div class="wo-cards">' + head('Against your best', '', '<div class="section-by">' + lineTabs('Compare with your best over', 'range', RANGES, range) + '</div>') +
-      (R.noPower ? '' : curveCard('power', 'Power curve', 'Your best power for every duration in this ride (solid line) against your best in the period (dashed).') +
+    return '<div class="wo-cards">' + head('Against your best', '', '<div class="section-by">' + lineTabs('Compare with your best over', 'range', RANGES, range) + '</div>') +
+      (R.noPower ? '' : curveCard('power', 'Power curve', 'Your best power for every duration in this ride (solid line) against your best in the period (dashed).', lineTabs('Power in', 'unit', [['w', '<span translate="no">w</span>'], ['kg', '<span translate="no">w/kg</span>']], perKg ? 'kg' : 'w')) +
         card('Best power', '<div data-wo-best></div>', { tip: 'This ride against your best in the period, for the durations Coach tracks. A gold, silver or bronze medal means it is one of your three best of the last 90 days.' })) +
       curveCard('hr', 'Heart rate curve', 'Your highest heart rate held for every duration (solid) against your best in the period (dashed).') + '</div>';
   };
+  var watts = function (v) { return perKg ? (v / KG).toFixed(1) + ' w/kg' : v + ' w'; }; // for the power curve and its table
   var MEDALS = ['gold', 'silver', 'bronze'];
   var bestTable = function () {
     return '<table class="wo-table wo-table-best"><thead><tr><th scope="col">Duration</th><th scope="col">This ride</th><th scope="col">' + RANGES.filter(function (r) { return r[0] === range; })[0][2] + '</th><th scope="col"><span class="sr-only">Share of your best</span></th></tr></thead><tbody>' +
       BEST_ROWS.map(function (b) {
         var i = CD.indexOf(b), v = R.curve.power[i], best = BEST.power[range][i], pct = v ? Math.round(v / best * 100) : 0, rank = range === 'd90' && R.ranks && R.ranks[b];
-        return '<tr><th scope="row">' + cdur(b) + '</th><td>' + (rank ? '<span class="wo-medal" style="--m:var(--color-medal-' + MEDALS[rank - 1] + ')" role="img" aria-label="Rank ' + rank + ' in the last 90 days" title="Rank ' + rank + ' in the last 90 days">' + rank + '</span>' : '') + (v ? v + ' w' : '—') + '</td><td>' + best + ' w</td><td class="wo-td-bar">' + (v ? '<span class="wo-bar"><i style="width:' + pct + '%"></i></span><span class="wo-bar-pct">' + pct + '%</span>' : '') + '</td></tr>';
+        return '<tr><th scope="row">' + cdur(b) + '</th><td>' + (rank ? '<span class="wo-medal" style="--m:var(--color-medal-' + MEDALS[rank - 1] + ')" role="img" aria-label="Rank ' + rank + ' in the last 90 days" title="Rank ' + rank + ' in the last 90 days">' + rank + '</span>' : '') + (v ? watts(v) : '—') + '</td><td>' + watts(best) + '</td><td class="wo-td-bar">' + (v ? '<span class="wo-bar"><i style="width:' + pct + '%"></i></span><span class="wo-bar-pct">' + pct + '%</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table>';
   };
 
@@ -713,6 +851,15 @@
     note: '<p>Just what a Sunday needs: nearly an hour and a half of easy riding, with your heart rate under threshold the whole way.</p>' +
       '<p>There was no power meter on this ride, so the load comes from your heart rate. It is a good estimate for steady rides like this one, and less so for short, hard efforts.</p>',
     suggest: [['Does it count for my fitness?', '<p><strong>It does.</strong> Its load goes into your fitness and your fatigue like any other ride’s. Only your power curve stays as it was.</p>']] });
+  mountain.talk = talk({ at: new Date(2026, 10, 28, 14, 20), score: '9',
+    lead: 'Four climbs, and you rode them all alike: between 181 and 190 w, with the strongest one at the end. That is how a long day in the hills should be paced.',
+    note: '<p>Four climbs, and you rode them all alike. That is how a long day in the hills <strong>should be paced</strong>.</p>' +
+      stats([['Climbing', '1,704 m', 'In 4 climbs'], ['Load', '185', 'No plan that day'], ['Last climb', '190 w', 'The strongest', 'good'], ['Decoupling', '−1.5%', 'Under 5%', 'good']]) +
+      '<ul><li>You spent an hour on the way up to Serra da Freita at 184 w, or 3.1 w/kg, well under your FTP.</li><li>Your heart rate stayed between 158 and 159 bpm on average on every climb, so you never paid for the one before.</li><li>It was 6 °C at the top: a cold descent after a long climb costs more than it looks.</li></ul>' +
+      '<p>Did you eat on the way, or only when you stopped in Manhouce?</p>',
+    suggest: [['I ate all the way', '<p>It shows in the last climb. <strong>Keep that habit</strong>: 60 to 90 g of carbs an hour on any ride over three hours.</p>'],
+      ['Only when I stopped', '<p>Then there is more to gain. Try <strong>something small every 30 minutes</strong> on the next long one, from the first hour, and the last climb will feel easier.</p>'],
+      ['Could I have gone harder?', '<p><strong>On one of them, yes.</strong> At 184 w you were at 74% of your FTP. On the next one, ride the first three like today and take the last one at 210 w.</p>']] });
   var PUT_BACK = 'Put it back as it was';
   planned.talk = talk({ at: new Date(2026, 11, 2, 18, 5), again: true, ask: 'Or describe how you want the workout changed…',
     note: '<p>Tell me what to change and I’ll rebuild the workout around it. The rest of your week stays the same.</p>',
@@ -757,7 +904,8 @@
   var coachTurn = function (m, note) { return '<article class="coach-turn' + (note ? ' wo-note-turn' : '') + '"><div class="coach-body"><div class="coach-msg">' + (m.msg.html || '') + '</div>' + tools(m.at) + '</div></article>'; };
 
   // ---------- Opening one ----------
-  var range = 'd90', from = null, next = null, loadTimer = 0, collapseBy = 0, undo = [];
+  // range: what the curves are compared with; perKg: power in w/kg there; byKm: Ride data's charts by distance instead of time
+  var range = 'd90', perKg = false, byKm = false, from = null, next = null, loadTimer = 0, collapseBy = 0, undo = [];
   var $ = function (s) { return d.querySelector(s); }, $$ = function (s) { return [].slice.call(d.querySelectorAll(s)); };
   // Loading: the loader (Design System > Loading) in the middle of the window; then the ride fades in. Close stays usable meanwhile
   var LOADER = '<div class="wo-loading" role="status" aria-label="Loading your ride">' + window.CD_LOADER('loader') + '</div>';
@@ -770,7 +918,7 @@
     wire();
   }
   function show(id, back) {
-    R = RIDES[id] || done; from = back || null; range = 'd90';
+    R = RIDES[id] || done; from = back || null; range = 'd90'; perKg = byKm = false;
     render();
     clearTimeout(loadTimer);
     d.classList.remove('is-revealed'); d.classList.add('is-loading');
@@ -871,8 +1019,10 @@
     else if (b = on('[data-wo-coach-open]')) openChat(b);
     else if (b = on('.line-tab')) {
       [].forEach.call(b.parentNode.querySelectorAll('.line-tab'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      if (b.parentNode.dataset.woTabs === 'view') $('.wo-ride-chart').dataset.woView = b.dataset.value; else range = b.dataset.value;
+      var what = b.parentNode.dataset.woTabs, v = b.dataset.value;
+      if (what === 'view') $('.wo-ride-chart').dataset.woView = v; else if (what === 'axis') byKm = v === 'km'; else if (what === 'unit') perKg = v === 'kg'; else range = v;
       drawVisible();
+    } else if (b = on('[data-wo-climb]')) { var c = R.climbs[+b.dataset.woClimb]; select('data', true); setView(c.a, c.b);
     } else if (b = on('[data-wo-efforts]')) {
       var open = b.getAttribute('aria-expanded') !== 'true', rows = $$('.wo-effort');
       rows.forEach(function (r, i) { r.hidden = !open && i >= FIRST; });
@@ -1030,8 +1180,14 @@
   // The axes they all share: the values on the right, the time under it. f: { min, max, every, unit, total, from }
   var NICE = [10, 30, 60, 120, 300, 600, 900, 1800, 3600];
   var tick = function (t) { return t ? dur(t) : '0'; };
+  var KMS = [.1, .2, .5, 1, 2, 5, 10, 20, 50];
+  var kmTicks = function (from, to, width) { // [km, its label] for an axis this wide
+    var step = KMS.filter(function (n) { return (to - from) / n <= Math.max(3, width / 90); })[0] || 100, out = [];
+    for (var k = Math.ceil(from / step - 1e-6); k * step <= to - step * .25; k++) out.push([k * step, k ? (k * step).toFixed(step < 1 ? 1 : 0) + ' km' : '0']);
+    return out;
+  };
   function frame(box, f) {
-    var W = box.clientWidth, H = box.clientHeight, L = 1, right = f.unit === 'bpm' ? 58 : 48, T = 10, B = 24, pw = W - L - right, ph = H - T - B, min = f.min || 0, grid = '', lab = '';
+    var W = box.clientWidth, H = box.clientHeight, L = 1, right = f.unit === 'bpm' || f.unit === 'w/kg' ? 58 : 48, T = 10, B = 24, pw = W - L - right, ph = H - T - B, min = f.min || 0, grid = '', lab = '';
     var X = function (t) { return L + t / f.total * pw; }, Y = function (v) { return T + (1 - (clamp(v, min, f.max) - min) / (f.max - min)) * ph; };
     for (var v = min; v <= f.max; v += f.every) { grid += '<line class="pc-grid" x1="' + L + '" x2="' + (L + pw) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/>'; lab += '<span class="pc-ylabel" style="right:0;top:' + (Y(v) - 8) + 'px">' + v + ' ' + f.unit + '</span>'; }
     if (!f.X) { var step = NICE.filter(function (n) { return f.total / n <= Math.max(3, pw / 110); })[0] || 3600; for (var t = 0; t <= f.total - step * .25; t += step) lab += '<span class="pc-xlabel" style="left:' + X(t) + 'px;top:' + (H - 16) + 'px">' + tick(t) + '</span>'; }
@@ -1078,6 +1234,15 @@
       var k = { ArrowRight: 1, ArrowLeft: -1, Home: -1e3, End: 1e3 }[e.key]; if (!k) return;
       e.preventDefault(); zShow(clamp(zCur < 0 ? 0 : zCur + k, 0, R.bars.length - 1));
     });
+  }
+  // The ride's profile by distance, with its climbs in colour and numbered at the top
+  function drawProfile() {
+    var box = $('[data-wo-profile]'); if (!box || !box.clientWidth) return;
+    var E = R.s.elevation, top = Math.max.apply(null, E), every = top > 700 ? 500 : top > 300 ? 200 : 100, total = R.dist[R.n], s = frame(box, { max: top * 1.3, every: every, unit: 'm', total: total, X: true }), floor = s.T + s.ph, k = Math.max(1, Math.round(R.n / 500));
+    var area = function (a, b) { var p = 'M' + s.X(R.dist[a]).toFixed(1) + ' ' + floor; for (var i = a; i < b; i += k) p += 'L' + s.X(R.dist[i]).toFixed(1) + ' ' + s.Y(E[i]).toFixed(1); return p + 'L' + s.X(R.dist[b - 1]).toFixed(1) + ' ' + s.Y(E[b - 1]).toFixed(1) + 'V' + floor + 'Z'; };
+    box.querySelector('svg').innerHTML = s.grid + '<path class="wo-profile-all" d="' + area(0, R.n) + '"/>' + R.climbs.map(function (c, i) { return '<path class="wo-profile-climb" data-wo-climb="' + i + '" d="' + area(c.a, c.b) + '"/>'; }).join('');
+    box.querySelector('.wo-plan-labels').innerHTML = s.lab + kmTicks(0, total, s.pw).map(function (t) { return '<span class="pc-xlabel" style="left:' + s.X(t[0]) + 'px;top:' + (s.H - 16) + 'px">' + t[1] + '</span>'; }).join('') +
+      R.climbs.map(function (c, i) { return '<span class="wo-climb-no" style="left:' + s.X(R.dist[c.b - 1]) + 'px;top:' + (s.Y(E[c.b - 1]) - 24) + 'px">' + (i + 1) + '</span>'; }).join('');
   }
   // Plan vs ride: 1 min power over the planned steps, amber above the plan's ceiling; hover (or the arrow keys) reads both
   var pCur = -1;
@@ -1130,23 +1295,29 @@
     var w = clamp(Math.round(b - a), LEAST, R.n); a = clamp(Math.round(a), 0, R.n - w);
     V = { a: a, b: a + w }; drawData();
   }
-  var zoomBy = function (f, at) { var w = V.b - V.a, c = at === undefined ? (cur >= V.a && cur < V.b ? cur : V.a + w / 2) : at, k = (c - V.a) / w, n = clamp(w * f, LEAST, R.n); setView(c - k * n, c - k * n + n); };
+  // Along the charts: a sample's place, in samples or in km (byKm), and the sample at a place. setSpan: the view, in those
+  var pos = function (i) { return byKm ? R.dist[i] : i; };
+  var sampleAt = function (p) { if (!byKm) return Math.round(p); var lo = 0, hi = R.n; while (lo < hi) { var m = lo + hi >> 1; if (R.dist[m] < p) lo = m + 1; else hi = m; } return lo; };
+  function setSpan(a, w) { var all = pos(R.n); if (w >= all) { setView(0, R.n); return; } a = clamp(a, 0, all - w); setView(sampleAt(a), sampleAt(a + w)); }
+  var zoomBy = function (f) { var a = pos(V.a), w = pos(V.b) - a, c = cur >= V.a && cur < V.b ? pos(cur) : a + w / 2; setSpan(c - (c - a) * f, w * f); };
   function drawData() {
     var w = V.b - V.a, all = whole(), x = all ? R.whole : stretch(R, V.a, V.b), P = !R.noPower;
-    $('[data-wo-what]').textContent = all ? 'Whole ride' : 'From ' + clock(V.a * STEP) + ' to ' + clock(Math.min(R.total, V.b * STEP));
-    $('.wo-data-stats').innerHTML = [['Moving time', clock(all && R.total === 1704 ? 1704 : x.time)], ['Elapsed time', clock(all ? R.total : x.span)], ['Distance', x.km.toFixed(1) + ' km'], ['Elevation', Math.round(x.up) + ' m'], ['Avg speed', x.speed.toFixed(1) + ' km/h'], ['Avg cadence', Math.round(x.cadence) + ' rpm'],
+    var climb = R.climbs.filter(function (c) { return c.a === V.a && c.b === V.b; })[0], p0 = pos(V.a), p1 = pos(V.b - 1), span = (p1 - p0) || 1;
+    $('[data-wo-what]').innerHTML = all ? 'Whole ride' : climb ? '<span>Climb ' + (R.climbs.indexOf(climb) + 1) + '</span>: ' + climbSize(climb) : byKm ? 'From ' + p0.toFixed(1) + ' km to ' + R.dist[V.b].toFixed(1) + ' km' : 'From ' + clock(V.a * STEP) + ' to ' + clock(Math.min(R.total, V.b * STEP));
+    $('.wo-data-stats').innerHTML = [['Moving time', clock(all && R.total === 1704 ? 1704 : x.time)], ['Elapsed time', clock(all ? R.total : x.span)], ['Distance', x.km.toFixed(1) + ' km'], ['Elevation', thousands(x.up) + ' m'], ['Avg speed', x.speed.toFixed(1) + ' km/h'], ['Avg cadence', Math.round(x.cadence) + ' rpm'],
       P && ['Avg power', Math.round(x.power) + ' w'], P && ['Max power', (all ? Math.max.apply(null, R.iv.map(function (r) { return r[4]; })) : x.powerTop) + ' w'], ['Avg HR', Math.round(x.hr) + ' bpm'], ['Max HR', x.hrTop + ' bpm']].filter(Boolean).map(function (s) { return '<div><dt>' + s[0] + '</dt><dd>' + s[1] + '</dd></div>'; }).join('');
     streamsOf(R).forEach(function (st) {
       var el = $('[data-wo-s="' + st[0] + '"]'), arr = R.s[st[0]], r = R.axis[st[0]], path = '';
-      for (var i = V.a; i < V.b; i++) path += (i > V.a ? 'L' : 'M') + ((i - V.a) / (w - 1) * 1000).toFixed(1) + ' ' + ((1 - (arr[i] - r[0]) / (r[1] - r[0])) * 100).toFixed(1);
+      for (var i = V.a; i < V.b; i++) path += (i > V.a ? 'L' : 'M') + ((pos(i) - p0) / span * 1000).toFixed(1) + ' ' + ((1 - (arr[i] - r[0]) / (r[1] - r[0])) * 100).toFixed(1);
       el.querySelector('svg').innerHTML = '<path class="wo-line" d="' + path + '" vector-effect="non-scaling-stroke"/>';
       el.querySelector('.wo-stream-max').textContent = r[1]; el.querySelector('.wo-stream-min').textContent = r[0];
-      el.woSay = { power: [Math.round(x.power) + ' w', 'on average'], hr: [Math.round(x.hr) + ' bpm', 'on average'], cadence: [Math.round(x.cadence) + ' rpm', 'on average'], speed: [x.speed.toFixed(1) + ' km/h', 'on average'], elevation: [Math.round(x.up) + ' m', 'of climbing'], wbal: [Math.min.apply(null, R.s.wbal.slice(V.a, V.b)) + '%', 'at its lowest'] }[st[0]];
+      el.woSay = { power: [Math.round(x.power) + ' w', 'on average'], hr: [Math.round(x.hr) + ' bpm', 'on average'], cadence: [Math.round(x.cadence) + ' rpm', 'on average'], speed: [x.speed.toFixed(1) + ' km/h', 'on average'], elevation: [thousands(x.up) + ' m', 'of climbing'], wbal: [Math.min.apply(null, R.s.wbal.slice(V.a, V.b)) + '%', 'at its lowest'], temp: R.s.temp && [(sum(R.s.temp.slice(V.a, V.b)) / w).toFixed(1) + ' °C', 'on average'] }[st[0]];
     });
     var axis = $('.wo-time-axis'), pw = axis.clientWidth, secs = w * STEP, step = NICE.filter(function (n) { return secs / n <= Math.max(3, pw / 110); })[0] || 3600, lab = '';
-    for (var t = Math.ceil(V.a * STEP / step) * step; t <= V.b * STEP - step * .25; t += step) lab += '<span style="left:' + ((t - V.a * STEP) / secs * 100) + '%">' + (step < 60 ? clock(t) : tick(t)) + '</span>';
+    if (byKm) lab = kmTicks(p0, p1, pw).map(function (t) { return '<span style="left:' + ((t[0] - p0) / span * 100) + '%">' + t[1] + '</span>'; }).join('');
+    else for (var t = Math.ceil(V.a * STEP / step) * step; t <= V.b * STEP - step * .25; t += step) lab += '<span style="left:' + ((t - V.a * STEP) / secs * 100) + '%">' + (step < 60 ? clock(t) : tick(t)) + '</span>';
     axis.innerHTML = lab;
-    var bar = $('[data-wo-window]'); bar.hidden = all; bar.firstChild.style.left = V.a / R.n * 100 + '%'; bar.firstChild.style.width = w / R.n * 100 + '%';
+    var bar = $('[data-wo-window]'); bar.hidden = all; bar.firstChild.style.left = p0 / pos(R.n) * 100 + '%'; bar.firstChild.style.width = (pos(V.b) - p0) / pos(R.n) * 100 + '%';
     $('[data-wo-zoom="out"]').disabled = all; $('[data-wo-zoom="all"]').disabled = all; $('[data-wo-zoom="in"]').disabled = w <= LEAST;
     $$('.wo-map-zones polyline').forEach(function (l) { l.classList.toggle('is-out', +l.dataset.b <= V.a || +l.dataset.a >= V.b); });
     moment(cur >= V.a && cur < V.b ? cur : -1);
@@ -1157,15 +1328,15 @@
     plot.classList.toggle('is-reading', on);
     streamsOf(R).forEach(function (st) {
       var el = $('[data-wo-s="' + st[0] + '"]'), say = on ? [R.s[st[0]][i] + ' ' + st[2], ''] : el.woSay;
-      if (on) say[0] = (st[0] === 'speed' ? R.s.speed[i].toFixed(1) : Math.round(R.s[st[0]][i])) + (st[2] === '%' ? '%' : ' ' + st[2]);
+      if (on) say[0] = (st[0] === 'speed' || st[0] === 'temp' ? R.s[st[0]][i].toFixed(1) : Math.round(R.s[st[0]][i])) + (st[2] === '%' ? '%' : ' ' + st[2]);
       el.querySelector('b').textContent = say[0]; el.querySelector('small').textContent = say[1];
     });
     if (!on) return;
-    var f = (i - V.a) / (V.b - V.a - 1), left = f * $('.wo-time-axis').clientWidth; c.style.left = left + 'px'; c.firstChild.textContent = clock(i * STEP);
+    var f = (pos(i) - pos(V.a)) / ((pos(V.b - 1) - pos(V.a)) || 1), left = f * $('.wo-time-axis').clientWidth; c.style.left = left + 'px'; c.firstChild.textContent = byKm ? R.dist[i].toFixed(1) + ' km' : clock(i * STEP);
     c.firstChild.style.transform = 'translateX(' + (-clamp(f, .04, .96) * 100) + '%)';
-    if (dot) { var p = routeAt(R.dist[i] / R.dist[R.n]); dot.setAttribute('cx', p[0]); dot.setAttribute('cy', p[1]); }
+    if (dot) { var p = routeAt(R, R.dist[i] / R.dist[R.n]); dot.setAttribute('cx', p[0]); dot.setAttribute('cy', p[1]); }
   }
-  function routeAt(f) {
+  function routeAt(R, f) { // the point of a ride's route at a share of its distance
     if (!R.legs) { R.legs = []; R.len = 0; for (var k = 1; k < R.route.length; k++) { var l = Math.hypot(R.route[k][0] - R.route[k - 1][0], R.route[k][1] - R.route[k - 1][1]); R.legs.push(l); R.len += l; } }
     var dist = f * R.len;
     for (var i = 0; i < R.legs.length; i++) { if (dist <= R.legs[i]) { var a = R.route[i], b = R.route[i + 1], u = R.legs[i] ? dist / R.legs[i] : 0; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; } dist -= R.legs[i]; }
@@ -1175,23 +1346,23 @@
     var plot = $('[data-wo-plot]'); if (!plot) return;
     V = { a: 0, b: R.n }; cur = -1;
     R.axis = {}; streamsOf(R).forEach(function (st) {
-      var arr = R.s[st[0]], top = Math.max.apply(null, arr), low = Math.min.apply(null, arr), to = { power: 50, hr: 10, cadence: 10, speed: 5, elevation: 20 }[st[0]];
-      R.axis[st[0]] = st[0] === 'wbal' ? [0, 100] : [st[0] === 'hr' ? Math.floor((low - 2) / 10) * 10 : 0, Math.ceil(top * 1.02 / to) * to];
+      var arr = R.s[st[0]], top = Math.max.apply(null, arr), low = Math.min.apply(null, arr), to = { power: 50, hr: 10, cadence: 10, speed: 5, elevation: top > 300 ? 100 : 20, temp: 1 }[st[0]];
+      R.axis[st[0]] = st[0] === 'wbal' ? [0, 100] : [st[0] === 'hr' ? Math.floor((low - 2) / 10) * 10 : st[0] === 'temp' ? Math.floor(low - .5) : 0, Math.ceil(top * 1.02 / to) * to];
     });
-    var axis = $('.wo-time-axis'), at = function (x) { var r = axis.getBoundingClientRect(); return clamp((x - r.left) / r.width, 0, 1); }, sample = function (x) { return clamp(V.a + Math.round(at(x) * (V.b - V.a - 1)), 0, R.n - 1); };
+    var axis = $('.wo-time-axis'), at = function (x) { var r = axis.getBoundingClientRect(); return clamp((x - r.left) / r.width, 0, 1); }, sample = function (x) { var a = pos(V.a); return clamp(sampleAt(a + at(x) * (pos(V.b - 1) - a)), V.a, V.b - 1); };
     var picked = $('.wo-picked'), fingers = {}, drag = null, pinch = null;
     plot.addEventListener('pointerdown', function (e) {
       fingers[e.pointerId] = e.clientX; var ids = Object.keys(fingers);
       if (e.pointerType !== 'touch') { if (e.button === 0 && at(e.clientX) >= 0) { drag = { x: e.clientX, on: false }; } return; }
-      if (ids.length === 2) { var xs = ids.map(function (k) { return at(fingers[k]); }); pinch = { gap: Math.max(.05, Math.abs(xs[0] - xs[1])), a: V.a, w: V.b - V.a, mid: (xs[0] + xs[1]) / 2 }; moment(-1); }
+      if (ids.length === 2) { var xs = ids.map(function (k) { return at(fingers[k]); }); pinch = { gap: Math.max(.05, Math.abs(xs[0] - xs[1])), a: pos(V.a), w: pos(V.b) - pos(V.a), mid: (xs[0] + xs[1]) / 2 }; moment(-1); }
       else moment(sample(e.clientX));
     });
     plot.addEventListener('pointermove', function (e) {
       if (fingers[e.pointerId] !== undefined) fingers[e.pointerId] = e.clientX;
       var ids = Object.keys(fingers);
       if (pinch && ids.length === 2) { // the moment that was between the two fingers stays there
-        var xs = ids.map(function (k) { return at(fingers[k]); }), w = clamp(pinch.w * pinch.gap / Math.max(.05, Math.abs(xs[0] - xs[1])), LEAST, R.n), held = pinch.a + pinch.mid * pinch.w;
-        setView(held - (xs[0] + xs[1]) / 2 * w, held - (xs[0] + xs[1]) / 2 * w + w); return;
+        var xs = ids.map(function (k) { return at(fingers[k]); }), w = pinch.w * pinch.gap / Math.max(.05, Math.abs(xs[0] - xs[1])), held = pinch.a + pinch.mid * pinch.w;
+        setSpan(held - (xs[0] + xs[1]) / 2 * w, w); return;
       }
       if (pinch) return;
       if (drag && Math.abs(e.clientX - drag.x) > 6 && !drag.on) { drag.on = true; plot.setPointerCapture(e.pointerId); }
@@ -1215,7 +1386,7 @@
     });
     $('.wo-stream-tools').addEventListener('click', function (e) { var b = e.target.closest('[data-wo-zoom]'); if (!b) return; var z = b.dataset.woZoom; if (z === 'all') setView(0, R.n); else zoomBy(z === 'in' ? .5 : 2); if (b.disabled) plot.focus({ preventScroll: true }); });
     // Where the stretch is in the whole ride: a bar to move it along
-    var bar = $('[data-wo-window]'), move = function (e) { var r = bar.getBoundingClientRect(), w = V.b - V.a, c = (e.clientX - r.left) / r.width * R.n; setView(c - w / 2, c + w / 2); };
+    var bar = $('[data-wo-window]'), move = function (e) { var r = bar.getBoundingClientRect(), w = pos(V.b) - pos(V.a); setSpan((e.clientX - r.left) / r.width * pos(R.n) - w / 2, w); };
     bar.addEventListener('pointerdown', function (e) { bar.setPointerCapture(e.pointerId); bar.woOn = true; move(e); }); bar.addEventListener('pointermove', function (e) { if (bar.woOn) move(e); });
     ['pointerup', 'pointercancel'].forEach(function (n) { bar.addEventListener(n, function () { bar.woOn = false; }); });
     if (R.route) wireMap();
@@ -1228,7 +1399,7 @@
     var M = { x: (x0 + Math.max.apply(null, xs) - w0) / 2, y: (y0 + Math.max.apply(null, ys) - h0) / 2, w: w0, h: h0 };
     var arr = R.noPower ? R.s.hr : R.s.power, floors = R.noPower ? HZ : PZ, k = 6, runs = [];
     for (var i = 0; i < R.n; i += k) { var z = zoneOf(floors, sum(arr.slice(i, i + k)) / Math.min(k, R.n - i)), last = runs[runs.length - 1]; if (last && last.z === z) last.b = Math.min(R.n, i + k); else runs.push({ a: i, b: Math.min(R.n, i + k), z: z }); }
-    svg.querySelector('.wo-map-zones').innerHTML = runs.map(function (r) { var pts = []; for (var j = r.a; j <= r.b; j += 3) { var p = routeAt(R.dist[j] / R.dist[R.n]); pts.push(p[0].toFixed(1) + ',' + p[1].toFixed(1)); } return '<polyline class="wo-map-route" data-a="' + r.a + '" data-b="' + r.b + '" style="stroke:' + COLORS[r.z] + '" points="' + pts.join(' ') + '"/>'; }).join('');
+    svg.querySelector('.wo-map-zones').innerHTML = runs.map(function (r) { var pts = []; for (var j = r.a; j <= r.b; j += 3) { var p = routeAt(R, R.dist[j] / R.dist[R.n]); pts.push(p[0].toFixed(1) + ',' + p[1].toFixed(1)); } return '<polyline class="wo-map-route" data-a="' + r.a + '" data-b="' + r.b + '" style="stroke:' + COLORS[r.z] + '" points="' + pts.join(' ') + '"/>'; }).join('');
     var put = function () {
       M.w = clamp(M.w, B.w / 8, B.w); M.h = M.w * B.h / B.w; M.x = clamp(M.x, B.x, B.x + B.w - M.w); M.y = clamp(M.y, B.y, B.y + B.h - M.h);
       svg.setAttribute('viewBox', [M.x, M.y, M.w, M.h].map(function (v) { return v.toFixed(2); }).join(' '));
@@ -1261,24 +1432,25 @@
     put();
   }
 
-  // ---------- Zones & power ----------
+  // ---------- Curves ----------
   // One range for both curves and the best efforts; hover (or the arrow keys) reads the curve. This ride in the charts' colour, the best dashed
   var DOTS = [5, 15, 30, 60, 300, 1200, 3600];
   function drawCurve(sec) {
     var id = sec.dataset.woCurve, box = sec.querySelector('.wo-curve'), ride = R.curve[id], best = BEST[id][range]; if (!box.clientWidth) return;
-    var f = id === 'power' ? { min: 0, max: 800, every: 200, unit: 'w', total: 1, X: true } : { min: 120, max: 200, every: 20, unit: 'bpm', total: 1, X: true }, s = frame(box, f), X = function (t) { return s.L + 6 + Math.log(t) / Math.log(7200) * (s.pw - 12); };
-    var path = function (arr) { var p = ''; arr.forEach(function (v, i) { if (v !== null) p += (p ? 'L' : 'M') + X(CD[i]).toFixed(1) + ' ' + s.Y(v).toFixed(1); }); return p; };
+    var f = id === 'power' ? { min: 0, max: 800, every: 200, unit: 'w', total: 1, X: true } : { min: 120, max: 200, every: 20, unit: 'bpm', total: 1, X: true }; if (id === 'power' && perKg) f = { min: 0, max: 15, every: 5, unit: 'w/kg', total: 1, X: true };
+    var by = id === 'power' && perKg ? KG : 1, s = frame(box, f), Y = function (v) { return s.Y(v / by); }, X = function (t) { return s.L + 6 + Math.log(t) / Math.log(7200) * (s.pw - 12); };
+    var path = function (arr) { var p = ''; arr.forEach(function (v, i) { if (v !== null) p += (p ? 'L' : 'M') + X(CD[i]).toFixed(1) + ' ' + Y(v).toFixed(1); }); return p; };
     box.querySelector('svg').innerHTML = s.grid + '<line class="pc-hover" y1="' + s.T + '" y2="' + (s.T + s.ph) + '" visibility="hidden"/><path class="pc-best" d="' + path(best) + '"/><path class="chart-line" d="' + path(ride) + '"/>' +
-      DOTS.map(function (t) { var v = ride[CD.indexOf(t)]; return v ? '<circle class="wo-pt" r="3.5" cx="' + X(t).toFixed(1) + '" cy="' + s.Y(v).toFixed(1) + '"/>' : ''; }).join('') + '<circle class="wo-best-dot" r="3.5" visibility="hidden"/><circle class="wo-pt is-on" r="5" visibility="hidden"/>';
+      DOTS.map(function (t) { var v = ride[CD.indexOf(t)]; return v ? '<circle class="wo-pt" r="3.5" cx="' + X(t).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '"/>' : ''; }).join('') + '<circle class="wo-best-dot" r="3.5" visibility="hidden"/><circle class="wo-pt is-on" r="5" visibility="hidden"/>';
     box.querySelector('.wo-curve-labels').innerHTML = s.lab + DOTS.filter(function (t) { return t !== 30 || X(30) - X(15) > 28; }).map(function (t) { return '<span class="pc-xlabel" style="left:' + X(t) + 'px;top:' + (s.H - 16) + 'px">' + cdur(t) + '</span>'; }).join('');
-    box.woScale = { X: X, Y: s.Y, W: s.W, id: id, last: ride.filter(function (v) { return v !== null; }).length - 1 };
+    box.woScale = { X: X, Y: Y, W: s.W, id: id, last: ride.filter(function (v) { return v !== null; }).length - 1 };
   }
   function curveShow(box, i) {
     var s = box.woScale, t = box.querySelector('.wo-curve-tip'), set = function (sel, a) { var n = box.querySelector(sel); Object.keys(a).forEach(function (k) { n.setAttribute(k, a[k]); }); }; if (!s) return; box.woAt = i;
     if (i < 0) { t.hidden = true; ['.pc-hover', '.wo-best-dot', '.wo-pt.is-on'].forEach(function (q) { set(q, { visibility: 'hidden' }); }); return; }
-    var v = R.curve[s.id][i], b = BEST[s.id][range][i], unit = s.id === 'power' ? 'w' : 'bpm', x = s.X(CD[i]), dates = BEST_DATES[range];
+    var v = R.curve[s.id][i], b = BEST[s.id][range][i], say = s.id === 'power' ? watts : function (n) { return n + ' bpm'; }, x = s.X(CD[i]), dates = BEST_DATES[range];
     set('.pc-hover', { x1: x, x2: x, visibility: 'visible' }); set('.wo-pt.is-on', { cx: x, cy: s.Y(v), visibility: 'visible' }); set('.wo-best-dot', { cx: x, cy: s.Y(b), visibility: 'visible' });
-    t.innerHTML = '<small>' + cdur(CD[i]) + '</small><b>' + v + ' ' + unit + (s.id === 'power' ? ' · ' + Math.round(v / FTP * 100) + '% FTP' : '') + '</b><small>Best ' + b + ' ' + unit + ' · ' + dates[i % dates.length] + '</small>'; t.hidden = false;
+    t.innerHTML = '<small>' + cdur(CD[i]) + '</small><b><span>' + say(v) + '</span>' + (s.id === 'power' ? ' · <span>' + Math.round(v / FTP * 100) + '% FTP</span>' : '') + '</b><small>Best ' + say(b) + ' · ' + dates[i % dates.length] + '</small>'; t.hidden = false;
     putTip(t, x + 14 + t.offsetWidth > s.W ? x - 14 - t.offsetWidth : x + 14, s.W, Math.max(0, s.Y(v) - 72));
   }
   function wireCurves() {
@@ -1320,7 +1492,7 @@
     if (!d.open) return;
     placeTips(); markTabs();
     var in_ = function (n) { var p = $('#wo-p-' + n); return p && !p.hidden; };
-    if (in_('summary')) { drawZChart(); drawPlan(); }
+    if (in_('summary')) { drawProfile(); drawZChart(); drawPlan(); }
     if (in_('plan')) drawZChart();
     if (in_('data')) drawData();
     if (in_('zones')) drawZones();
