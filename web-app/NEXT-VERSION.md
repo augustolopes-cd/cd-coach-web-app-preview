@@ -77,8 +77,9 @@ then this file starts empty again.
 - Design System: Race > Medal, the medals' colours in Colors, Tabs > Views of a page, and the trophy in Icons. Modal > Profile has the Profile's window.
 
 **Workout window (Workout example in Admin tools, still being designed)**
-- It now has everything today's window has, in the new design: the workout's type, that the rider can change, the race result, Noteworthy, the rider's notes, how it
+- It now has everything today's window has, in the new design: the workout's type, the race result, Noteworthy, the rider's notes, how it
   felt with the app's own words, every stream with zoom, the map by zone, zones, curves, best power with its medals, all the intervals, similar rides, and View on Strava.
+- The workout's type is only shown: the rider can't change it, as they can in today's window.
 - Five examples instead of one: a ride that was done, one that is planned, one that was missed, an indoor race and a ride without power.
 - Planned: everything today's window has, on one page instead of two tabs. Coach's instructions and Modify with Coach come first, then the type with the time in each zone, the numbers
   (average power and work too), the steps, in a chart and as a list, and the riding platforms. What the rider asks Coach changes the workout in the window behind. Deleting it can also

@@ -277,7 +277,7 @@
 
   // A recovery ride, done: the intervals the app detected, 63 of them
   var done = (function () {
-    var R = { id: 'done', name: 'Volta de bicicleta vespertina', when: 'Wed, 2 Dec 2026 · 2:35 PM', short: 'Wed, 2 Dec', where: 'Outdoor ride', link: STRAVA, type: 'Endurance', detected: 'Endurance', plannedAs: 'Recovery', total: 7147, route: ROUTE,
+    var R = { id: 'done', name: 'Volta de bicicleta vespertina', when: 'Wed, 2 Dec 2026 · 2:35 PM', short: 'Wed, 2 Dec', where: 'Outdoor ride', link: STRAVA, type: 'Endurance', plannedAs: 'Recovery', total: 7147, route: ROUTE,
       routeText: 'Route: a loop from Porto north to Vila do Conde and back, 51 km' };
     seed = 20261202;
     var iv = [['Recovery', 480, 52, 74, 331, 121, 151, 55, 1], ['Recovery', 6, 199, null, 205, 138, 142, 85, null], ['Recovery', 57, 103, 86, 266, 146, 159, 75, 0], ['Recovery', 6, 218, null, 248, 133, 134, 90, null],
@@ -317,7 +317,7 @@
 
   // An indoor race (MyWhoosh), the same as in Racing: 14th of 47, 28:24, 234 w, 170 bpm, best minute 352 w, 5 minutes 281 w, 20 minutes 238 w
   var indoor = (function () {
-    var R = { id: 'indoor', name: 'MyWhoosh - Crit Racing', when: 'Thu, 19 Nov 2026 · 7:10 PM', short: 'Thu, 19 Nov', where: 'Indoor race', link: STRAVA, type: 'Race', detected: 'Race', total: 1704, icon: 'indoor', ranks: { 60: 3 } };
+    var R = { id: 'indoor', name: 'MyWhoosh - Crit Racing', when: 'Thu, 19 Nov 2026 · 7:10 PM', short: 'Thu, 19 Nov', where: 'Indoor race', link: STRAVA, type: 'Race', total: 1704, icon: 'indoor', ranks: { 60: 3 } };
     seed = 1911;
     R.iv = starts([[30, 430, 612], [150, 215, 388], [10, 385, 431], [130, 205, 362], [15, 360, 418], [170, 190, 341], [180, 220, 396], [20, 390, 447], [200, 225, 402], [20, 370, 433], [210, 222, 379], [25, 330, 402], [245, 190, 371], [100, 250, 392], [20, 330, 408], [120, 263, 401], [30, 300, 452], [29, 404, 598]].map(function (x) {
       return [x[1] >= 263 ? 'Work' : 'Recovery', x[0], x[1], x[0] < 40 ? null : Math.round(x[1] * 1.04), x[2], 0, 0, x[1] >= 300 ? 101 : 92, x[0] < 40 ? null : Math.round(x[0] * Math.pow(x[1] * 1.04 / FTP, 2) / 36)];
@@ -339,7 +339,7 @@
 
   // A ride with no power meter: time in zones, load and curve come from the heart rate
   var nopower = (function () {
-    var R = { id: 'nopower', name: 'Gravel até Leça, com calma', when: 'Sun, 22 Nov 2026 · 9:12 AM', short: 'Sun, 22 Nov', where: 'Outdoor ride', link: INTERVALS, type: 'Endurance', detected: 'Endurance', total: 5130, route: COAST, noPower: true, routeText: 'Route: a loop from Porto along the coast to Leça da Palmeira and back, 24 km' };
+    var R = { id: 'nopower', name: 'Gravel até Leça, com calma', when: 'Sun, 22 Nov 2026 · 9:12 AM', short: 'Sun, 22 Nov', where: 'Outdoor ride', link: INTERVALS, type: 'Endurance', total: 5130, route: COAST, noPower: true, routeText: 'Route: a loop from Porto along the coast to Leça da Palmeira and back, 24 km' };
     seed = 2211; var iv = [], t = 0;
     while (t < R.total) { var s = Math.min(R.total - t, Math.round(between(90, 420))); if (R.total - t - s < 60) s = R.total - t; iv.push(['Recovery', s, Math.round(between(70, 185)), 0, 0, 0, 0, 78, 0]); t += s; }
     R.iv = starts(iv);
@@ -442,12 +442,11 @@
 
   // ---------- Summary ----------
   // The workout's type: in its zone's colour, read from the time in zones (the bar beside it, its own zones stand out). Coach
-  // detects it and the rider can change it; then it says what it was detected as
+  // detects it, and the rider can't change it
   var kindInner = function (R) {
     var t = typeOf(R.type), secs = R.noPower ? R.hz : R.pz, all = sum(secs), pct = secs.map(function (s) { return Math.round(s / all * 100); }), own = t[2], share = Math.round(sum(own.map(function (i) { return secs[i] || 0; })) / all * 100);
     var bits = [];
     if (own.length) bits.push('<span><b>' + share + '%</b> <span>of the time in ' + (own.length > 1 ? 'Z' + (own[0] + 1) + '–Z' + Math.min(secs.length, own[own.length - 1] + 1) : 'Z' + (own[0] + 1)) + '</span></span>');
-    if (R.detected && R.type !== R.detected) bits.push('<span><span>Detected as</span> <b>' + R.detected + '</b></span>');
     if (R.plannedAs) bits.push('<span><span>Planned as</span> <b>' + R.plannedAs + '</b></span>');
     return '<div class="wo-kind-bar" role="img" aria-label="Time in ' + (R.noPower ? 'heart rate' : 'power') + ' zones: ' + pct.map(function (v, i) { return 'Z' + (i + 1) + ' ' + v + '%'; }).join(', ') + '">' +
       secs.map(function (v, i) { return v ? '<i' + (own.length && own.indexOf(i) < 0 ? ' class="is-dim"' : '') + ' style="flex-grow:' + v + ';background:' + COLORS[i] + '"></i>' : ''; }).join('') + '</div>' +
@@ -464,7 +463,7 @@
   var kindCard = function (R) {
     return '<section class="card wo-kind' + (R.state ? ' is-plan' : '') + '" style="--wo-kind:' + COLORS[typeOf(R.type)[1]] + '" aria-labelledby="wo-kind-h">' +
       '<div class="wo-kind-main"><h3 class="font-label" id="wo-kind-h">Workout type</h3>' +
-        (R.state ? '<p class="wo-kind-type">' + R.type + '</p>' : '<button class="wo-kind-type" type="button" id="wo-type" aria-label="Change workout type"><span data-select-value></span>' + ICON('chevron-down') + '</button>') + '</div>' +
+        '<p class="wo-kind-type">' + R.type + '</p></div>' +
       '<div class="wo-kind-zones">' + (R.state ? '<h3 class="font-label">Time in zone</h3>' + zoneRows(PZ, 'w', R.pz, true) : kindInner(R)) + '</div></section>';
   };
   var statCards = function (R) {
@@ -1314,9 +1313,6 @@
   d.addEventListener('pointerover', placeTip); d.addEventListener('focusin', placeTip);
   function wire() {
     wireFeel(); wireZChart(); wirePlan(); wireEfforts(); wireData(); wireCurves();
-    var type = $('#wo-type');
-    if (type) window.cdSelect(type, { title: 'Workout type', value: R.type, options: TYPES.map(function (t) { return { value: t[0], label: t[0] }; }), onPick: function (v) {
-      R.type = v; $('.wo-kind').style.setProperty('--wo-kind', COLORS[typeOf(v)[1]]); $('.wo-kind-zones').innerHTML = kindInner(R); } });
     if (window.ResizeObserver) { var ro = new ResizeObserver(markTabs); $$('.line-tab').forEach(function (b) { ro.observe(b); }); undo.push(function () { ro.disconnect(); }); } // the words change with the language
   }
   function drawVisible() {
