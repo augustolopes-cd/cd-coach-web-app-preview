@@ -26,7 +26,7 @@ PAGES = {
     'profile.html': ('profile', 'Profile', None, None, (), ('delete', 'lab-data', 'zones', 'number-field', 'select', 'vo2', 'app', 'racing', 'profile')),
     'onboarding.html': ('onboarding', 'Onboarding', None, None, (), ('number-field', 'calendar', 'onboarding', 'app')),
     'you.html': ('you', 'Passport · You', 'you', 'you', ('avatar-sheet', 'archetype-modal', 'upload-modal'),
-                 ('workout', 'vo2', 'app')),
+                 ('select', 'workout', 'vo2', 'app')),
     'ftp.html': ('ftp', 'Passport · Fitness', 'you', 'ftp', (), ('vo2', 'app', 'marble', 'training')),
     'power-profile.html': ('power-profile', 'Passport · Power', 'you', 'power-profile', ('avatar-sheet', 'archetype-modal'),
                            ('delete', 'lab-data', 'zones', 'vo2', 'app', 'power-profile')),

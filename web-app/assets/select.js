@@ -59,10 +59,12 @@
     pop.addEventListener('click', pick);
     sheet.addEventListener('click', pick);
 
-    function place() {
-      var r = btn.getBoundingClientRect();
-      pop.style.minWidth = r.width + 'px';
-      var h = pop.offsetHeight, over = r.bottom + 8 + h > window.innerHeight - 16 && r.top - 8 - h >= 16;
+    function place(e) {
+      if (e && e.target === pop) return; // its own scroll
+      var r = btn.getBoundingClientRect(), under = window.innerHeight - 16 - r.bottom - 8, at = pop.scrollTop;
+      pop.style.minWidth = r.width + 'px'; pop.style.maxHeight = '';
+      var h = pop.offsetHeight, over = h > under && r.top - 8 - h >= 16;
+      if (h > under && !over) { pop.style.maxHeight = Math.max(under, 200) + 'px'; pop.scrollTop = at; } // a long list scrolls
       pop.style.left = Math.max(16, Math.min(r.left, document.documentElement.clientWidth - 16 - pop.offsetWidth)) + 'px';
       pop.style.top = (over ? r.top - 8 - h : r.bottom + 8) + 'px';
       pop.style.transformOrigin = over ? 'bottom' : 'top';

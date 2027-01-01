@@ -76,6 +76,23 @@ then this file starts empty again.
 - Body composition is now called Body (Corpo), in the sidebar and as the page's title.
 - Design System: Race > Medal, the medals' colours in Colors, Tabs > Views of a page, and the trophy in Icons. Modal > Profile has the Profile's window.
 
+**Workout window (Workout example in Admin tools, still being designed)**
+- It now has everything today's window has, in the new design: the workout's type, that the rider can change, the race result, Noteworthy, the rider's notes, how it
+  felt with the app's own words, every stream with zoom, the map by zone, zones, curves, best power with its medals, all the intervals, similar rides, and View on Strava.
+- Five examples instead of one: a ride that was done, one that is planned, one that was missed, an indoor race and a ride without power.
+- Planned: the workout's steps, in a chart and as a list, Coach's instructions, Modify with Coach and Download .zwo. What the rider asks Coach changes the workout in the window
+  behind. Deleting it can also regenerate the plan.
+- Missed: Coach's word comes first, with a way to answer, then what the workout was.
+- Indoor race: its position and the time to the winner, with a link to the race's page in Racing. There is no map, so the chart of the ride takes its place at the top.
+- Without power: heart rate takes the place of power everywhere, and it says that the training load comes from heart rate.
+- Summary: the same numbers everywhere (the average heart rate and the cadence were not the same in two tabs). The details are in four cards: Effort, Body response, Ride and
+  Training context, with Fitness and Fatigue. Hard efforts shows the first six, and Detected intervals opens the whole table.
+- Ride data: the route is there once. The top folds away in this tab, and the map shows the route in the colour of each zone, with zoom and a larger size. Dragging over the charts
+  (two fingers on phones) looks closer at a stretch: its numbers change beside the map, and the rest of the route fades.
+- Zones & power: 90 days, 1 year or All-time is one choice for both curves and the table.
+- The VO2 max 5×4 in Coach's note opens that workout, with a way back.
+- Cards, tabs, buttons and names are the ones in the rest of the app.
+
 **Scans & documents**
 - One list instead of a card for each file: a document doesn't open, and the cards looked as if they did. A row has the file's name, its kind, when it
   was uploaded, Download and More. The name comes first now, and the page is about half as tall.
@@ -97,6 +114,7 @@ then this file starts empty again.
 - Back in the browser with a window open closes the window, and the page stays. Before, the page behind it changed and the window stayed open. With one
   window over another, it closes one at a time. The same for the sheets on phones. A form that asks before closing still asks. Design System > Modal > Behaviour.
 - The tab of the browser has the race's name on a race's page, and in Portuguese Racing is Provas there too.
+- A field's list that fits neither under nor over its field now scrolls (before, its last options were off the screen). Design System > Dropdown.
 - Switches: 40 × 40 to tap on touch screens, the large ones too. They look the same.
 - Portuguese: "Email", "aplicação" and "prova" are written the same way in all of the Profile, some of them in the app's own texts (`locales/wording.json`).
 - Events: in Dark, Train with Coach has no outline. It is a step lighter than the grey behind it, like the buttons on the other cards.
@@ -112,11 +130,16 @@ then this file starts empty again.
   with the switch off, on phones and on tablets, nothing changes.
 
 **For the developer's notes**
+- Workout window (`assets/workout.js`): the rides, their streams, Coach's words and the comparisons are examples, made so that every number agrees with the others: the averages,
+  the zones, the curves and the intervals all come from the same stream. The map is a drawing. In the app, a tap on a similar ride should open it. Not designed here yet: runs (splits by km and
+  pace zones), and a race that was not finished, disqualified or annulled, or with sprint and KOM classifications. They keep the app's words. It opens from `cdWorkout.open(id)` or from any button with `data-workout`.
+- The window's order changes with the workout: Coach's word is first only when it was missed. With no power, the cards and tabs that need it are not shown empty: they are not there.
+- Modify with Coach: the answers are written beforehand. In the app, it is the Modify it already has, in this window's conversation.
 - Racing (`assets/racing.js`, `#racing`, `#racing/palmares`, `#race/<day>`): the events, routes, days, towns, distances and climbing are real, except Tavira's climbing,
   which is not published. The rider's results, how many raced and the shape of the climbs on the medals are examples: in the app the shape comes from the
   ride. Only Augusto's profile has races. The season is the calendar year.
-- Racing's names for a result are the app's own (`activityModal.race`), but in Portuguese Race result is "Resultado da prova" here and "Resultado da corrida" in the
-  app: the rest of the app says "prova". The app also has "Go to Body composition" (`passport.bodyScan.empty.metricCta`), with the page's old name.
+- Racing's names for a result are the app's own (`activityModal.race`), but in Portuguese Race result is "Resultado da prova" here, in the workout window too, and "Resultado da corrida" in the
+  app: the rest of the app says "prova" (`locales/wording.json`). The app also has "Go to Body composition" (`passport.bodyScan.empty.metricCta`), with the page's old name.
 - The race timing (`timing` in `assets/profile.js`, `CD_TIMING` in `assets/profiles.js`): the match is by account, never by name, as names repeat. To confirm with the service:
   a page where the rider allows it (as Strava's), and results that carry the athlete's account. The first step of the window stands in for that page. It is connected in
   Augusto's profile; the others have no races. The climbs on a medal come from the ride; when there is no ride

@@ -222,6 +222,16 @@
       "Os teus resultados de corrida, associados ao treino certo",
       "Os teus resultados em provas, associados ao treino certo",
       "“Prova” is the word for a race in the rest of the app, not “corrida”."
+    ],
+    "activityModal.race.title": [
+      "Resultado da corrida",
+      "Resultado da prova",
+      "“Prova” is the word for a race in the rest of the app, Racing included."
+    ],
+    "activityModal.viewRaceResult": [
+      "Ver resultado da corrida",
+      "Ver resultado da prova",
+      "The same: “prova”."
     ]
   }
 }

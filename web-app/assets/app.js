@@ -1751,7 +1751,7 @@
       { deep: 'onboarding', label: 'Onboarding', items: ['Connect', 'Your profile', 'Your baseline', 'Your target', 'Your riding style', 'Your physical needs', 'Your training week', 'Your training plan'].map(function (l, i) {
         return { href: (window.__cdRouter ? '#onboarding/' : 'onboarding.html#') + (i + 1), n: i + 1, label: l };
       }) }
-    ].concat(document.getElementById('workout-modal') ? [{ open: 'workout-modal', label: 'Workout example' }] : [], [
+    ].concat(document.getElementById('workout-modal') ? [{ deep: 'workout', label: 'Workout example', items: [['done', 'Done'], ['planned', 'Planned'], ['missed', 'Missed'], ['indoor', 'Indoor race'], ['nopower', 'Without power']].map(function (w) { return { open: 'workout-modal', workout: w[0], label: w[1] }; }) }] : [], [
       { feature: 'notifications', label: 'Notifications' }
     ]) };
     // Example states: how does it look when…? Pages that are done, with other data
@@ -1777,7 +1777,7 @@
         if (g.feature) return sheet
           ? '<button class="sheet-row" type="button" role="switch" aria-checked="false" data-feature="' + g.feature + '"><span>' + g.label + '</span><span class="switch" aria-hidden="true"><span></span></span></button>'
           : '<button class="' + cls + '" type="button" role="menuitemcheckbox" aria-checked="false" data-feature="' + g.feature + '"><span>' + g.label + '</span><span class="switch-sm" aria-hidden="true"><span></span></span></button>';
-        return '<button class="' + cls + '" type="button"' + (role ? ' role="' + role + '"' : '') + ' aria-haspopup="dialog" data-open-dialog="' + g.open + '"><span>' + g.label + '</span></button>';
+        return '<button class="' + cls + '" type="button"' + (role ? ' role="' + role + '"' : '') + ' aria-haspopup="dialog" data-open-dialog="' + g.open + '"' + (g.workout ? ' data-workout="' + g.workout + '"' : '') + '><span>' + g.label + '</span></button>';
       }).join('');
     }
     function options(s, cls, role) {

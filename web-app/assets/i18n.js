@@ -54,7 +54,7 @@
   // Parts of the page that belong to another area first
   var CONTEXT = [
     ['[data-view="profile"], .pf-modal, .pf-dialog', ['profilePage', 'profile', 'profileStep', 'notifications', 'baselineStep', 'ridingStyleStep', 'physicalStep', 'goalStep', 'billing', 'voucher', 'settings', 'theme']],
-    ['.wo-modal, .wo-more-sheet, .wo-chat-modal, .wo-confirm', ['activityModal', 'coach']],
+    ['.wo-modal, .wo-more-sheet, .wo-chat-modal, .wo-confirm, #wo-type-sheet', ['activityModal', 'event', 'racing', 'coach']],
     ['.coach-confirm', ['coach', 'activityModal']], // Delete chat? ("This cannot be undone." is the ride window's)
     ['.coach, .coach-side, #coach-drawer, .coach-menu, #coach-chat-sheet', ['coach', 'memories']],
     ['.onb, .cal-pop, .cal-sheet', ['goalStep', 'onboarding', 'connectStep', 'profileStep', 'baselineStep', 'ridingStyleStep', 'physicalStep', 'trainingWeekStep', 'planStep', 'days']],
