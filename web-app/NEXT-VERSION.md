@@ -84,6 +84,8 @@ then this file starts empty again.
 - The workout's type is only shown: the rider can't change it, as they can in today's window.
 - Six examples instead of one: a ride that was done, a mountain ride, one that is planned, one that was missed, an indoor race and a ride without power.
 - Time in the power zones and in the heart rate zones is in the Summary, right after the numbers and How did it feel?, side by side (one under the other on phones). Before, it was in the third tab.
+- Zones over time (and Steps, in a planned workout): the bars are glass, as Training volume's columns, each in the colours of its zone. There is always 1px between two bars, and the shortest
+  ones are 2px wide, so in a long ride on a phone some are a few pixels away from their exact time.
 - Climbs: the climbs of the ride, found in the ride itself, on its profile and then one by one, with the length, the gradient, the time, the power in w and w/kg, and the heart rate. A tap on one
   opens that stretch in Ride data, on the map and in the charts. Without climbs, the card is not there.
 - Weather: temperature, feels like, wind, how much of the ride was against it, and humidity. Not in an indoor ride.

@@ -659,7 +659,7 @@
     var aria = R.state ? 'The steps of the workout, each as wide as it lasts and as tall as its power. Use the arrow keys to read them.' : hr ? 'The ride by heart rate zone, two minutes at a time. Use the arrow keys to read them.'
       : 'The ride by zone: ' + n + ' intervals, each as wide as it lasted and as tall as its average power. Use the arrow keys to read them.';
     var used = {}; R.bars.forEach(function (b) { used[b.z] = true; });
-    var zonesView = '<div class="wo-zchart" data-wo-zchart tabindex="0" role="img" aria-label="' + aria + '"><svg class="wo-plan-svg" preserveAspectRatio="none" aria-hidden="true"></svg><div class="wo-plan-labels" aria-hidden="true"></div><div class="tooltip wo-ztip" role="status" hidden></div></div>' +
+    var zonesView = '<div class="wo-zchart" data-wo-zchart tabindex="0" role="img" aria-label="' + aria + '"><svg class="wo-plan-svg" preserveAspectRatio="none" aria-hidden="true"></svg><canvas class="wo-zbars" aria-hidden="true"></canvas><div class="wo-plan-labels" aria-hidden="true"></div><div class="tooltip wo-ztip" role="status" hidden></div></div>' +
       legend((hr ? HZ : PZ).map(function (x, i) { return used[i] ? '<li><span class="wo-dot" style="background:' + COLORS[i] + '"></span>' + (hr ? 'Z' + (i + 1) : 'Z' + (i + 1) + ' ' + ZNAMES[i]) + '</li>' : ''; }).concat('<li><span class="wo-key wo-key-best"></span>' + (hr ? 'LTHR (' + LTHR + ' bpm)' : 'FTP (' + FTP + ' w)') + '</li>'));
     if (R.state) return card('Steps', zonesView + stepList(R.plan), { aside: '<p>' + FTP + ' w FTP</p>' });
     var sub = hr ? 'Average of every 2 minutes' : n + ' intervals, by average power';
@@ -1198,36 +1198,73 @@
   }
   var putTip = function (el, x, W, y) { el.hidden = false; el.style.left = clamp(x, 0, W - el.offsetWidth) + 'px'; el.style.top = y + 'px'; };
 
-  // Zones over time (or the plan's steps): hover, or the arrow keys once focused, lights one bar and reads it
+  // Zones over time (or the plan's steps): hover, or the arrow keys once focused, lights one bar and reads it.
+  // The bars are glass, on a canvas: each zone has one light behind all of its bars (marble.js). Without WebGL, its plain colour
   var zCur = -1;
+  // Where each bar goes, [from, to]: from its time in the workout to 1px before the next one. None is narrower than 2px, so short
+  // ones in a row push each other aside, together and only as far as it takes. All on whole pixels of the screen
+  function barsAt(s, ratio) {
+    var px = function (v) { return Math.round(v * ratio) / ratio; }, n = R.bars.length, gap = Math.max(1, px(1)), end = s.L + s.pw;
+    var step = gap + Math.max(1 / ratio, Math.min(px(2), Math.floor((s.pw / n - gap) * ratio) / ratio)), groups = [];
+    R.bars.forEach(function (b, i) {
+      var g = { at: s.X(b.t) - i * step, n: 1 }, last;
+      while ((last = groups[groups.length - 1]) && last.at > g.at) { groups.pop(); g = { at: (last.at * last.n + g.at * g.n) / (last.n + g.n), n: last.n + g.n }; }
+      groups.push(g);
+    });
+    var from = [];
+    groups.forEach(function (g) { for (var k = 0; k < g.n; k++) from.push(px(clamp(g.at, s.L, end + gap - n * step) + from.length * step)); });
+    return from.map(function (x, i) { return [x, i < n - 1 ? px(from[i + 1] - gap) : end]; });
+  }
   function drawZChart() {
     var box = $('[data-wo-zchart]'); if (!box || !box.clientWidth) return;
-    var hr = R.noPower, top = Math.max.apply(null, R.bars.map(function (b) { return Math.max(b.a, b.b); }));
-    var s = box.woScale = frame(box, hr ? { min: 80, max: 200, every: 40, unit: 'bpm', total: R.total } : { max: Math.max(300, Math.ceil(top / 50) * 50), every: 100, unit: 'w', total: R.total }), mark = hr ? LTHR : FTP, floor = s.T + s.ph;
-    box.querySelector('svg').innerHTML = s.grid + R.bars.map(function (b, i) {
-      var x = s.X(b.t), x1 = Math.max(x + 1.5, s.X(b.t + b.s) - (b.s > 60 ? 1.5 : .5));
-      return '<path class="wo-zbar" data-i="' + i + '" fill="' + COLORS[b.z] + '" d="M' + x.toFixed(1) + ' ' + floor + 'V' + s.Y(b.a).toFixed(1) + 'L' + x1.toFixed(1) + ' ' + s.Y(b.b).toFixed(1) + 'V' + floor + 'Z"/>';
-    }).join('') + '<line class="wo-ftp" x1="' + s.L + '" x2="' + (s.L + s.pw) + '" y1="' + s.Y(mark) + '" y2="' + s.Y(mark) + '"/>';
+    var hr = R.noPower, top = Math.max.apply(null, R.bars.map(function (b) { return Math.max(b.a, b.b); })), ratio = Math.min(3, window.devicePixelRatio || 1), cv = box.querySelector('canvas');
+    var s = box.woScale = frame(box, hr ? { min: 80, max: 200, every: 40, unit: 'bpm', total: R.total } : { max: Math.max(300, Math.ceil(top / 50) * 50), every: 100, unit: 'w', total: R.total });
+    s.bars = barsAt(s, ratio); s.ratio = ratio; s.mark = s.Y(hr ? LTHR : FTP);
+    cv.width = Math.round(s.W * ratio); cv.height = Math.round(s.H * ratio);
+    var css = getComputedStyle(box), w = cv.width, h = Math.round((s.T + s.ph) * ratio);
+    s.ink = css.getPropertyValue('--color-body-subtle'); s.fills = {};
+    R.bars.forEach(function (b) {
+      if (s.fills[b.z]) return;
+      var colour = css.getPropertyValue(COLORS[b.z].slice(4, -1)).trim(), light = window.cdMarble && window.cdMarble.zone(w, h, b.z, colour);
+      s.fills[b.z] = light ? cv.getContext('2d').createPattern(light, 'no-repeat') : colour;
+    });
+    box.querySelector('svg').innerHTML = s.grid;
     box.querySelector('.wo-plan-labels').innerHTML = s.lab;
-    if (zCur >= 0) zShow(zCur);
+    zShow(zCur);
+  }
+  function zPaint(s, cv) {
+    var c = cv.getContext('2d'), q = s.ratio, floor = Math.round((s.T + s.ph) * q);
+    c.clearRect(0, 0, cv.width, cv.height);
+    R.bars.forEach(function (b, i) { // in the screen's own pixels
+      var x = s.bars[i][0] * q, w = s.bars[i][1] * q - x, y = Math.round(s.Y(b.a) * q), y1 = Math.round(s.Y(b.b) * q), flat = y === y1, r = Math.min(3 * q, w / 3, (floor - y) / 2);
+      c.globalAlpha = zCur < 0 || zCur === i ? 1 : .35; c.fillStyle = s.fills[b.z]; c.beginPath();
+      if (flat) { c.moveTo(x, floor); c.arcTo(x, y, x + w, y, r); c.arcTo(x + w, y, x + w, floor, r); c.lineTo(x + w, floor); } else { c.moveTo(x, floor); c.lineTo(x, y); c.lineTo(x + w, y1); c.lineTo(x + w, floor); }
+      c.closePath(); c.fill();
+      if (!flat || w < 4 * q || floor - y < 4 * q) return; // the glass's edge, on the ones wide enough to have one
+      var g = c.createLinearGradient(0, y, 0, Math.min(floor, y + 70 * q)), e = q / 2; r = Math.max(0, r - e);
+      g.addColorStop(0, 'rgb(255 255 255 / .42)'); g.addColorStop(1, 'rgb(255 255 255 / .06)'); c.strokeStyle = g; c.lineWidth = q;
+      c.beginPath(); c.moveTo(x + e, floor - e); c.arcTo(x + e, y + e, x + w - e, y + e, r); c.arcTo(x + w - e, y + e, x + w - e, floor - e, r); c.lineTo(x + w - e, floor - e); c.closePath(); c.stroke();
+    });
+    c.globalAlpha = 1; c.strokeStyle = s.ink; c.lineWidth = q; c.setLineDash([4 * q, 4 * q]); c.beginPath(); // FTP, or LTHR
+    var m = Math.round(s.mark * q - q / 2) + q / 2; c.moveTo(s.L * q, m); c.lineTo((s.L + s.pw) * q, m); c.stroke(); c.setLineDash([]);
   }
   function zShow(i) {
-    var box = $('[data-wo-zchart]'), t = box && box.querySelector('.wo-ztip'); if (!box) return;
-    zCur = i;
-    box.querySelectorAll('.wo-zbar.is-on').forEach(function (b) { b.classList.remove('is-on'); });
-    box.classList.toggle('is-reading', i >= 0);
+    var box = $('[data-wo-zchart]'), t = box && box.querySelector('.wo-ztip'), s = box && box.woScale; if (!s) return;
+    zCur = i; zPaint(s, box.querySelector('canvas'));
     if (i < 0) { t.hidden = true; return; }
-    var b = R.bars[i], bar = box.querySelector('.wo-zbar[data-i="' + i + '"]'), s = box.woScale;
-    if (bar) bar.classList.add('is-on');
+    var b = R.bars[i];
     t.innerHTML = b.tip + '<span class="text-body-subtle">' + dur(b.s) + '</span>'; t.hidden = false;
-    putTip(t, s.X(b.t + b.s / 2) - t.offsetWidth / 2, s.W, -8);
+    putTip(t, (s.bars[i][0] + s.bars[i][1]) / 2 - t.offsetWidth / 2, s.W, -8);
   }
+  // The light depends on the theme
+  new MutationObserver(drawZChart).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawZChart);
   function wireZChart() {
     var box = $('[data-wo-zchart]'); if (!box) return; zCur = -1;
     box.addEventListener('pointermove', function (e) {
       var s = box.woScale; if (!s) return;
-      var t = clamp((e.clientX - box.getBoundingClientRect().left - s.L) / s.pw, 0, 1) * R.total;
-      for (var i = 0; i < R.bars.length - 1; i++) if (t < R.bars[i].t + R.bars[i].s) break;
+      var x = e.clientX - box.getBoundingClientRect().left;
+      for (var i = 0; i < R.bars.length - 1; i++) if (x < s.bars[i + 1][0]) break;
       if (i !== zCur) zShow(i);
     });
     box.addEventListener('pointerleave', function () { zShow(-1); });

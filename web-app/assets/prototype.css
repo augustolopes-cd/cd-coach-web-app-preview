@@ -2293,14 +2293,10 @@
 .wo-view { display: flex; flex-direction: column; gap: --spacing(4); }
 .wo-zchart, .wo-plan-chart { position: relative; height: 212px; outline: none; touch-action: pan-y; }
 .wo-zchart:focus-visible, .wo-plan-chart:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: var(--radius-8); }
-.wo-zbar { opacity: .7; transition: opacity var(--duration-fast); }
-.wo-zchart.is-reading .wo-zbar { opacity: .3; }
-.wo-zchart .wo-zbar.is-on { opacity: 1; }
-.wo-ftp { stroke: var(--color-body-subtle); stroke-width: 1; stroke-dasharray: 4 4; }
+.wo-zbars { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .wo-ztip { position: absolute; z-index: 2; display: flex; gap: --spacing(2); align-items: baseline; white-space: nowrap; pointer-events: none; }
 .wo-ztip b { font-weight: 600; }
 .wo-ztip-hr { color: var(--color-chart-heart-rate); }
-@media (prefers-reduced-motion: reduce) { .wo-zbar { transition: none; } }
 /* Plan vs ride */
 .wo-plan-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .wo-plan-steps { fill: var(--color-surface-muted); stroke: var(--color-line-strong); stroke-width: 1; stroke-dasharray: 4 3; }

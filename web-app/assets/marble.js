@@ -4,6 +4,8 @@
 // colour is in; t: seconds since it appeared. True once drawn, false where there is no WebGL (coach-ball shows the logo).
 // window.cdMarble.light(w, h, done) makes the columns' light, w by h, and calls done with it as an image file. Without WebGL it
 // doesn't: they keep their plain colour.
+// window.cdMarble.zone(w, h, i, colour) gives the light of a workout's zone as a canvas, w by h. i: 0 to 6, Z1 to Z7; colour: the zone's own.
+// Null without WebGL.
 window.cdMarble = (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)'), system = matchMedia('(prefers-color-scheme: dark)');
   const isDark = () => { const theme = document.documentElement.dataset.theme; return theme ? theme === 'dark' : system.matches; };
@@ -49,7 +51,7 @@ void main() {
   gl_FragColor = o * edge;
 }`, ['n', 'lv', 'was', 'roll', 'gone', 'tw', 'sway', 'dark', 'cap', 'wide', 'tilt', 'cA', 'cB', 'cC', 'cD', 'cE']);
   // Its five colours, deep in both themes so the white sign reads
-  const unit = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const unit = h => (h.length < 7 ? h.replace(/\w/g, '$&$&') : h).match(/\w\w/g).map(v => parseInt(v, 16) / 255); // #rrggbb or #rgb
   const DARK = ['#6a4cff', '#4fa3ff', '#c58bff', '#ff9ad8', '#1a0f5c'].map(unit), LIGHT = ['#5b3df0', '#4f8dff', '#b77cff', '#ff8fd0', '#2a1690'].map(unit);
   const ball = (c, size, { level, t }) => {
     const still = reduce.matches, dark = isDark(), now = still ? 0 : performance.now() / 1000, px = Math.round(size * c.getTransform().a);
@@ -79,14 +81,21 @@ void main() {
 }`, ['size', 't', 'dark', 'cA', 'cB', 'cC', 'cD', 'cE']);
   // The charts' colour (the theme's) and its neighbours: the cool light, the bright crest, its tip and the deep tone
   const GREEN = ['#12cf9c', '#e3f54f', '#fff3a0', '#2f7a12'].map(unit), PURPLE = ['#4b93ff', '#d45cff', '#ff9ad8', '#2a1790'].map(unit);
-  ball.light = (w, h, done) => {
-    const dark = isDark(), cA = unit(getComputedStyle(document.documentElement).getPropertyValue('--color-chart-primary').trim()), [cB, cC, cD, cE] = dark ? GREEN : PURPLE;
-    const out = stream(w, h, { size: [w, h], t: 6, dark: dark ? 1 : 0, cA, cB, cC, cD, cE });
-    if (!out) return;
+  // The zones' neighbours, Z1 to Z7
+  const ZONES = [['#979db3', '#a8aec3', '#b4b4ca', '#6c7288'], ['#2fdcff', '#7f86ff', '#dc8dff', '#1237a8'], ['#1fd2f7', '#b6f52c', '#ffe94d', '#06705f'], ['#ff9a2b', '#fff693', '#ffc09a', '#b86a00'], ['#ffc23d', '#ff5577', '#ff9ad2', '#962c05'], ['#ff8345', '#d455ff', '#ff9fdc', '#85083f'], ['#4b93ff', '#d45cff', '#ff9ad8', '#2a1790']].map(k => k.map(unit));
+  const ZONES_LIGHT = { 2: ['#1fd2f7', '#8fdc1f', '#ffd43a', '#06705f'].map(unit), 3: ['#ff9a2b', '#ffd43a', '#ffb07a', '#b86a00'].map(unit) }; // pale yellow is lost on white
+  const picture = (w, h, colour, [cB, cC, cD, cE]) => { // as a canvas of its own
+    const out = stream(w, h, { size: [w, h], t: 6, dark: isDark() ? 1 : 0, cA: unit(colour), cB, cC, cD, cE });
+    if (!out) return null;
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     cv.getContext('2d').drawImage(out, 0, out.height - h, w, h, 0, 0, w, h);
-    cv.toBlob(done);
+    return cv;
   };
+  ball.light = (w, h, done) => {
+    const cv = picture(w, h, getComputedStyle(document.documentElement).getPropertyValue('--color-chart-primary').trim(), isDark() ? GREEN : PURPLE);
+    if (cv) cv.toBlob(done);
+  };
+  ball.zone = (w, h, i, colour) => picture(w, h, colour, !isDark() && ZONES_LIGHT[i] || ZONES[i]);
   return ball;
 })();
 
