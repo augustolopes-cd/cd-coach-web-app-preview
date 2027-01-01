@@ -2167,7 +2167,7 @@
 .wo-tabs::-webkit-scrollbar { display: none; }
 .wo-tabs .tab { flex: none; }
 .wo-tabs .tab[aria-selected="true"] { background-color: var(--color-surface-raised); box-shadow: var(--shadow-card); color: var(--color-accent-ink); font-weight: 600; }
-.wo-body { min-height: calc(100% - var(--wo-band) - 48px); padding: var(--wo-pad); } /* tall enough to fold the header on every tab */
+.wo-body { flex: none; min-height: calc(100% - var(--wo-band) - 48px); padding: var(--wo-pad); } /* tall enough to fold the header on every tab */
 .wo-modal.is-plan .wo-body { min-height: calc(100% - var(--wo-band)); }
 .wo-panel { display: flex; flex-direction: column; gap: --spacing(8); outline: none; }
 #wo-p-data { gap: --spacing(4); }
