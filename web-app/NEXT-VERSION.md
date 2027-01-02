@@ -148,11 +148,12 @@ then this file starts empty again.
   Indoor bike, when it was last edited, the bike's name, and Added by you.
 - Upload bike fit is now Add, with two choices, as Add VO2 max has: Upload bike fit, and Add studio setup.
 - Saddle height, saddle setback, handlebar height, handlebar reach and crank length. Each is written as it is on the bike, a number or a letter, and one is enough. The
-  Wattbike Atom's crank is always 170 mm, so it isn't asked.
+  Wattbike Atom's crank is always 170 mm, so that field is filled in and can't be changed.
 - Three bikes have a drawing of their own, from their makers' photos: Wahoo KICKR BIKE, Wattbike Atom and Zwift Ride. Another bike has a name to fill in and a general
   drawing. The drawings are not to scale with the values.
 - The window to add and to edit has the drawing beside the fields on desktop (880px, `modal-split`, Design System > Modal). On phones and tablets it is a sheet, with
-  one over the other. The setting of the field in use is lit in the drawing.
+  one over the other. The setting of the field in use is lit in the drawing. It keeps its height when the bike changes: the name of another bike goes beside the bike, and
+  the text under the drawing has the same room for every bike.
 - A setup has a page of its own (`#studio-setup/<id>`), built as a bike fit's: the drawing with the rider pedalling and Show rider, a marker on each setting, the card of the one picked and the
   list. It adds Edit, and has Delete in More. Editing replaces the values: there is no history.
 - On that page the bike is drawn in one riding position, whatever the values, so the rider has no knee angle there.
@@ -161,6 +162,8 @@ then this file starts empty again.
 - Each kind of bike has its own detailed drawing, in the style of the Studio setup's: road, aero road, gravel, mountain and time trial. Before, they all shared one simple outline.
 - The drawing still follows the fit's numbers: the saddle, the handlebar, the stem, the spacers, the frame and the crank move with them. The part behind the chosen measurement is now filled, not only outlined.
 - The bikes have a chain, gears, brakes and pedals. When the rider pedals, the crank and the wheels turn. The bike on the time trial fits has two deep wheels with spokes, no longer a disc at the back.
+- The rider is new, on the fits and on the setups: made of parts with a circle on each joint, in an outline lighter than the bike's, which shows through the whole body. The leg on the
+  other side is lighter still. The foot has its real length, so the knee angle can be up to 2° more than before, and the angle is drawn behind the knee, where it is measured.
 - A bike fit of an indoor bike uses the Studio setup's drawing of that bike.
 - Compare shows the earlier position of the saddle, the handlebar and the stem as a dashed outline of the same drawing.
 

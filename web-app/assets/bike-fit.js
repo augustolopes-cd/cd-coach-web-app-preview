@@ -5,7 +5,7 @@
 //   puts them, and each setting also on the bike's own scale ("Setting on the bike")
 // - The bike draws itself in when it first comes into view
 // - Picking a measurement (diagram, list, arrows, swipe on phones) highlights it and moves the camera to it
-// - "Show rider" puts a rider on the bike and pedals, with the knee angle worked out live
+// - "Show rider" puts a rider on the bike and pedals: made of parts, in a light outline the bike shows through, with the knee angle worked out live
 // - Fits on the same bike: a new fit on a bike that already has one takes its place, and the earlier ones are kept in its
 //   history. Each can be compared with it: its position dashed on the drawing, and what changed beside every measurement
 // - More (⋯, next to the title): Delete this bike fit asks first (delete.js), then goes back to Bike fit, where it is gone
@@ -20,7 +20,7 @@ window.cdBikePage = function (view, pre) {
   var phone = window.matchMedia('(max-width: 639px)');
 
   // Rider segment lengths (mm) for 173 cm
-  var BODY = (window.CD_P && window.CD_P.body) || { femur: 440, tibia: 435, torso: 540, upperArm: 300, forearm: 340, head: 98 };
+  var BODY = (window.CD_P && window.CD_P.body) || { femur: 440, tibia: 435, torso: 540, upperArm: 300, forearm: 340, head: 92 };
 
   // ---------- Fits ----------
   // Geometry in mm and degrees. The measurements on the page are read off this geometry, so they always match the drawing.
@@ -30,16 +30,14 @@ window.cdBikePage = function (view, pre) {
       art: 'road', kind: 'Road bike', bike: 'Scott Addict RC 20', size: 'Bike size 49', location: 'iBike Studio', city: 'Amarante, Portugal',
       date: '14 Jun 2025', ago: 'a year ago', doc: 'Bike-Fit-Augusto-14-06-2025.pdf', uploaded: 'Uploaded a year ago',
       G: { cockpit: 'drop', stack: 512, reach: 375, hta: 72, sta: 74, ht: 120, st: 485, cs: 408, bbDrop: 72, fc: 575, wheel: 340,
-        saddleH: 720, saddleFwd: 138, saddleBack: 130, tilt: -1.0, stem: 110, stemAngle: -17, spacers: 20, headset: 8, stemClamp: 40, crank: 170 },
-      hipOff: [-14, 46], headOff: [118, 112]
+        saddleH: 720, saddleFwd: 138, saddleBack: 130, tilt: -1.0, stem: 110, stemAngle: -17, spacers: 20, headset: 8, stemClamp: 40, crank: 170 }
     },
     aero: {
       art: 'aero', kind: 'Aero road bike', bike: 'Scott Foil RC', size: 'Bike size 49', location: 'Cycling District Studio', city: 'Porto, Portugal',
       date: '22 Aug 2026', ago: '3 months ago', doc: 'Bike-Fit-Augusto-22-08-2026.pdf', uploaded: 'Uploaded 3 months ago',
       // An aero frame: lower at the front than the other road bike, with the saddle a little higher and further forward
       G: { cockpit: 'drop', stack: 505, reach: 382, hta: 72, sta: 74.5, ht: 115, st: 495, cs: 410, bbDrop: 70, fc: 580, wheel: 340,
-        saddleH: 723, saddleFwd: 138, saddleBack: 130, tilt: -1.5, stem: 110, stemAngle: -17, spacers: 10, headset: 8, stemClamp: 40, crank: 170 },
-      hipOff: [-14, 46], headOff: [118, 110]
+        saddleH: 723, saddleFwd: 138, saddleBack: 130, tilt: -1.5, stem: 110, stemAngle: -17, spacers: 10, headset: 8, stemClamp: 40, crank: 170 }
     },
     gravel: {
       art: 'gravel', kind: 'Gravel bike', bike: 'Scott Addict Gravel 10', size: 'Bike size 49', location: 'Cyclos Bike Studio', city: 'Coimbra, Portugal',
@@ -47,7 +45,6 @@ window.cdBikePage = function (view, pre) {
       // Endurance-leaning geometry: taller stack, longer chainstays, 700x45 tyres, flared drop bar, a little higher at the front than the road bike
       G: { cockpit: 'drop', stack: 556, reach: 372, hta: 70.5, sta: 74, ht: 135, st: 470, cs: 425, bbDrop: 74, forkOffset: 50, wheel: 356,
         saddleH: 716, saddleFwd: 138, saddleBack: 130, tilt: -1.0, stem: 90, stemAngle: -6, spacers: 15, headset: 8, stemClamp: 40, crank: 170 },
-      hipOff: [-14, 46], headOff: [116, 116],
       // The earlier fits on this bike, newest first, with only what was different: a longer stem, more spacers, the saddle lower and
       // further back
       history: [
@@ -62,8 +59,7 @@ window.cdBikePage = function (view, pre) {
       date: '2 Mar 2026', ago: '8 months ago', doc: 'Bike-Fit-Augusto-02-03-2026.pdf', uploaded: 'Uploaded 8 months ago',
       // 29er XC race bike: slack head angle, 120 mm fork, 760 mm flat bar with the grips swept back
       G: { cockpit: 'flat', stack: 600, reach: 440, hta: 67.2, sta: 76, ht: 100, st: 420, cs: 435, bbDrop: 55, forkOffset: 44, wheel: 372,
-        saddleH: 712, saddleFwd: 138, saddleBack: 130, tilt: -2.0, stem: 70, stemAngle: -12, spacers: 5, headset: 10, stemClamp: 40, crank: 170, gripBack: 45 },
-      hipOff: [-14, 46], headOff: [110, 120]
+        saddleH: 712, saddleFwd: 138, saddleBack: 130, tilt: -2.0, stem: 70, stemAngle: -12, spacers: 5, headset: 10, stemClamp: 40, crank: 170, gripBack: 45 }
     },
     tt: {
       art: 'tt', kind: 'TT bike', bike: 'Scott Plasma RC', size: 'Bike size S', location: 'Cyclos Bike Studio', city: 'Coimbra, Portugal',
@@ -71,8 +67,7 @@ window.cdBikePage = function (view, pre) {
       // UCI time trial position: saddle nose 50 mm behind the bottom bracket, elbows on the pads, forearms on the extensions
       G: { cockpit: 'aero', stack: 500, reach: 410, hta: 72.5, sta: 77.8, ht: 110, st: 515, cs: 405, bbDrop: 70, forkOffset: 45, wheel: 340,
         saddleH: 715, saddleFwd: 100, saddleBack: 140, tilt: -1.5, stem: 90, stemAngle: -17, spacers: 0, headset: 8, stemClamp: 40, crank: 165,
-        padX: 440, padY: 585, extLen: 330, extAngle: 12 },
-      hipOff: [8, 46], headOff: [132, 70]
+        padX: 440, padY: 585, extLen: 330, extAngle: 12 }
     },
     // Indoor bikes: the fit is the bike's settings. The handlebar is placed straight from the bottom bracket (barX, barY);
     // set: the same settings on the bike's own scale, shown under each value
@@ -81,8 +76,7 @@ window.cdBikePage = function (view, pre) {
       date: '16 Nov 2026', ago: 'a week ago', doc: 'Bike-Fit-Augusto-16-11-2026.pdf', uploaded: 'Uploaded a week ago',
       G: { studio: 'kickr', cockpit: 'drop', sta: 73.5,
         saddleH: 718, saddleFwd: 138, saddleBack: 130, tilt: -1.0, barX: 455, barY: 600, crank: 170,
-        set: { height: '71.8', setback: '6.6', barH: '60.0', barX: '45.5' } },
-      hipOff: [-14, 46], headOff: [118, 112]
+        set: { height: '71.8', setback: '6.6', barH: '60.0', barX: '45.5' } }
     }
   };
 
@@ -321,13 +315,12 @@ window.cdBikePage = function (view, pre) {
   function legAt(theta) {
     var pedal = [G.crank * Math.cos(theta), G.crank * Math.sin(theta)];
     // Ankling: the heel drops a little through the power phase
-    var a = 0.22 + 0.16 * Math.sin(theta + 0.6);
-    var ankle = add(pedal, rot([-58, 84], -a));
-    var toe = add(pedal, rot([62, -8], -a));
-    var heel = add(ankle, rot([-52, -46], -a));
-    var knee = ik(hip, ankle, BODY.femur, BODY.tibia, 1);
-    return { pedal: pedal, ankle: ankle, toe: toe, heel: heel, knee: knee, kneeAng: angleAt(knee, hip, ankle) };
+    var a = 0.22 + 0.16 * Math.sin(theta + 0.6), at = function (x, y) { return add(pedal, rot([x, y], -a)); };
+    var ankle = at(-118, 92), knee = ik(hip, ankle, BODY.femur, BODY.tibia, 1);
+    return { ankle: ankle, toe: at(66, 34), heel: at(-152, 44), knee: knee, kneeAng: angleAt(knee, hip, ankle) };
   }
+  // The hip from the top of the saddle, and the head from the shoulder, on each kind of handlebar
+  var SIT = { drop: { hip: [-20, 66], head: [122, 94] }, flat: { hip: [-20, 66], head: [88, 130] }, aero: { hip: [2, 66], head: [142, 62] } };
 
   // Pick a fit: geometry, measurements, rider pose and camera framing
   function load(set) {
@@ -335,7 +328,7 @@ window.cdBikePage = function (view, pre) {
     G = FIT.G; p = geo(G); M = measurements();
     M.forEach(function (m) { m.set = G.set && G.set[m.key]; });
     CRANK = M.map(function (m) { return m.key; }).indexOf('crank');
-    hip = add(p.sTop, FIT.hipOff);
+    hip = add(p.sTop, SIT[G.cockpit].hip);
     if (G.cockpit === 'aero') {
       // Elbows on the pads, forearms along the extensions
       elbow = p.elbow; hand = p.hand;
@@ -351,8 +344,7 @@ window.cdBikePage = function (view, pre) {
       shoulder = ik(hip, hand, BODY.torso, span, 1);
       elbow = ik(shoulder, hand, ua, fa, -1);
     }
-    // With the lower torso the head sits further forward and lower, looking up the road
-    headC = add(shoulder, G.cockpit === 'drop' ? [FIT.headOff[0] + 16, FIT.headOff[1] - 34] : FIT.headOff);
+    headC = add(shoulder, mul(SIT[G.cockpit].head, BODY.femur / 440));
     var x0 = G.studio ? p.rear[0] - 60 : p.rear[0] - G.wheel - 40, x1 = G.studio ? p.front[0] + 160 : Math.max(p.front[0] + G.wheel, p.extEnd ? p.extEnd[0] + 140 : 0) + 40, y0 = p.floor - 30;
     BOX = { bike: [x0, y0, x1, Math.max(p.sTop[1], p.bar[1], G.padY || 0) + 260], rider: [x0 + 20, y0 + 10, x1 - 20, headC[1] + BODY.head + 50] };
   }
@@ -579,15 +571,6 @@ window.cdBikePage = function (view, pre) {
     var marks = d0.map(function (d, i) {
       return '<g class="bf-mk" data-i="' + i + '"><g class="bf-mk-in"><circle r="11"/><text dy="0.35em">' + (i + 1) + '</text></g></g>';
     }).join('');
-    var rider = function (far) {
-      return '<g class="bf-rider' + (far ? ' bf-rider--far' : '') + '">' +
-        (far ? '' : '<path class="bf-limb bf-torso" data-r="torso"/><path class="bf-limb bf-arm" data-r="upper"/><path class="bf-limb bf-arm" data-r="fore"/>' +
-          '<circle class="bf-head" data-r="head" r="' + BODY.head + '"/>') +
-        '<path class="bf-limb bf-thigh" data-r="thigh"/><path class="bf-limb bf-shin" data-r="shin"/><path class="bf-limb bf-foot" data-r="foot"/>' +
-        '<path class="bf-bone" data-r="bones"/>' +
-        (far || FIT.settings ? '' : '<path class="bf-knee-arc" data-r="arc"/><text class="bf-knee-label" data-r="label"></text>') +
-        '</g>';
-    };
     stage.innerHTML = '<svg class="bf-svg" xmlns="' + NS + '" role="img" aria-label="Diagram of your ' + FIT.kind.toLowerCase() + ' with ' + (FIT.settings ? 'its settings' : 'the fit measurements') + '" style="--bf-glow:url(#' + pre + '-glow)">' +
       '<defs>' +
         '<pattern id="' + pre + '-grid" width="50" height="50" patternUnits="userSpaceOnUse"><path class="bf-grid-line" d="M50 0H0V50"/></pattern>' +
@@ -595,7 +578,7 @@ window.cdBikePage = function (view, pre) {
       '</defs>' +
       '<rect class="bf-grid" x="-3000" y="-3000" width="6000" height="6000" fill="url(#' + pre + '-grid)"/>' +
       '<line class="bf-ground" x1="-1400" y1="' + (-p.floor) + '" x2="1700" y2="' + (-p.floor) + '"/>' +
-      rider(true) + '<g class="bf-bike">' + bike + '</g><g class="bf-ghost" aria-hidden="true"></g>' + rider(false) +
+      riderSvg('far') + '<g class="bf-bike">' + bike + '</g><g class="bf-ghost" aria-hidden="true"></g>' + riderSvg('near') +
       '<g class="bf-dims">' + dimsHtml + '</g><g class="bf-marks">' + marks + '</g></svg>';
 
     svg = stage.querySelector('svg');
@@ -604,11 +587,9 @@ window.cdBikePage = function (view, pre) {
     svg.querySelectorAll('[data-part]').forEach(function (el) {
       (partEls[el.dataset.part] = partEls[el.dataset.part] || []).push(el);
     });
-    ['near', 'far'].forEach(function (k) {
-      var g = svg.querySelector(k === 'far' ? '.bf-rider--far' : '.bf-rider:not(.bf-rider--far)'), o = {};
-      g.querySelectorAll('[data-r]').forEach(function (el) { o[el.dataset.r] = el; });
-      riderEls[k] = o;
-    });
+    riderEls = {};
+    svg.querySelectorAll('[data-r]').forEach(function (el) { (riderEls[el.dataset.r] = riderEls[el.dataset.r] || []).push(el); });
+    sit();
     crankEls.turn = [].slice.call(svg.querySelectorAll('.bf-turn'));
     crankEls.pedals = [].slice.call(svg.querySelectorAll('.bf-pedal')); // the far one first
     spins = [].slice.call(svg.querySelectorAll('.bf-spin'));
@@ -620,7 +601,6 @@ window.cdBikePage = function (view, pre) {
 
   // ---------- Crank + rider pose ----------
   var mkPos = [];
-  function seg(a, b) { return 'M' + P(a) + ' L' + P(b); }
   function setCrank(theta) {
     var pedal = [G.crank * Math.cos(theta), G.crank * Math.sin(theta)];
     crankEls.turn.forEach(function (g) { g.setAttribute('transform', 'rotate(' + (-theta / R).toFixed(2) + ')'); });
@@ -632,30 +612,63 @@ window.cdBikePage = function (view, pre) {
   }
   function pose(theta) {
     setCrank(theta);
-    ['near', 'far'].forEach(function (k) {
-      var e = riderEls[k], l = legAt(k === 'far' ? theta + Math.PI : theta);
-      e.thigh.setAttribute('d', seg(hip, l.knee));
-      e.shin.setAttribute('d', seg(l.knee, l.ankle));
-      e.foot.setAttribute('d', 'M' + P(l.heel) + ' L' + P(l.toe));
-      var bones = seg(hip, l.knee) + seg(l.knee, l.ankle) + seg(l.heel, l.toe);
-      if (k === 'near') {
-        bones += seg(hip, shoulder) + seg(shoulder, elbow) + seg(elbow, hand);
-        e.torso.setAttribute('d', seg(hip, shoulder));
-        e.upper.setAttribute('d', seg(shoulder, elbow));
-        e.fore.setAttribute('d', seg(elbow, hand));
-        e.head.setAttribute('cx', headC[0].toFixed(1)); e.head.setAttribute('cy', (-headC[1]).toFixed(1));
-        if (FIT.settings) { e.bones.setAttribute('d', bones); return; } // a setup is not to scale, so its angle would mean nothing
-        // Knee angle arc + live label
-        var r0 = 96, u = unit(sub(hip, l.knee)), v = unit(sub(l.ankle, l.knee));
-        var s0 = add(l.knee, mul(u, r0)), s1 = add(l.knee, mul(v, r0));
-        var sweep = u[0] * v[1] - u[1] * v[0] > 0 ? 1 : 0;
-        e.arc.setAttribute('d', 'M' + P(s0) + ' A' + r0 + ' ' + r0 + ' 0 0 ' + sweep + ' ' + P(s1));
-        var mid = unit(add(u, v)), lp = add(l.knee, mul(mid, -150));
-        e.label.setAttribute('x', lp[0].toFixed(1)); e.label.setAttribute('y', (-lp[1]).toFixed(1));
-        e.label.textContent = Math.round(l.kneeAng) + '°';
-      }
-      e.bones.setAttribute('d', bones);
-    });
+    leg('near', legAt(theta)); leg('far', legAt(theta + Math.PI));
+  }
+
+  // ---------- The rider's parts ----------
+  // Limbs with a round end at each joint, in the order they are painted: each one covers the ones before it. The bike shows through them all, so
+  // the outline is a mask: the parts painted solid in it leave only the lines that would be seen (.bf-lit), and the leg on the other side also
+  // loses what is behind the body (.bf-cut). A soft tone fills the near side
+  var LEG = ['foot', 'shin', 'thigh', 'ankle', 'knee', 'hip'], NEAR = ['neck', 'back', 'head'].concat(LEG, ['fore', 'upper', 'shoulder', 'elbow']);
+  var JOINTS = ['ankle', 'knee', 'hip', 'shoulder', 'elbow'];
+  function riderSvg(side) {
+    var far = side === 'far', id = pre + '-rider-' + side;
+    var x = -460, y = -headC[1] - 130, w = Math.max(hand[0], headC[0]) + 140 - x, h = 300 - y, box = ' x="' + x + '" y="' + y.toFixed(0) + '" width="' + w.toFixed(0) + '" height="' + h.toFixed(0) + '"';
+    var parts = function (of, list) { return list.map(function (k) { return '<path' + (JOINTS.indexOf(k) < 0 ? '' : ' class="bf-joint"') + ' data-r="' + of + '-' + k + '"/>'; }).join(''); };
+    var solid = parts('near', NEAR.filter(function (k) { return JOINTS.indexOf(k) < 0; }));
+    return '<g class="bf-rider' + (far ? ' bf-rider--far' : '') + '"><mask id="' + id + '" maskUnits="userSpaceOnUse"' + box + '>' +
+      (far ? '<g class="bf-lit">' + parts('far', LEG) + '</g><g class="bf-cut">' + solid + '</g>' : '<g class="bf-lit">' + parts('near', NEAR) + '</g>') + '</mask>' +
+      (far ? '' : '<g class="bf-tone">' + solid + '</g>') + '<rect class="bf-outline" mask="url(#' + id + ')"' + box + '/>' +
+      (far || FIT.settings ? '' : '<path class="bf-knee-arc" data-r="arc"/><text class="bf-knee-label" data-r="label"></text>') + '</g>'; // a setup is not to scale, so its angle would mean nothing
+  }
+  function part(k, d) { (riderEls[k] || []).forEach(function (el) { el.setAttribute('d', d); }); }
+  function ring(c, r) { return 'M' + P(add(c, [-r, 0])) + 'a' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 1 0 ' + (2 * r).toFixed(1) + ' 0a' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 1 0 ' + (-2 * r).toFixed(1) + ' 0Z'; }
+  function arcTo(r, big, b) { return 'A' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 ' + big + ' 1 ' + P(b); }
+  // A limb: a circle of r0 at a, another of r1 at b, and the two lines that touch both
+  function limb(a, b, r0, r1) {
+    var d = sub(b, a), u = unit(d), f = Math.acos(Math.max(-1, Math.min(1, (r0 - r1) / len(d)))), m = rot(u, f), n = rot(u, -f);
+    return 'M' + P(add(a, mul(m, r0))) + 'L' + P(add(b, mul(m, r1))) + arcTo(r1, 0, add(b, mul(n, r1))) + 'L' + P(add(a, mul(n, r0))) + arcTo(r0, 1, add(a, mul(m, r0))) + 'Z';
+  }
+  // The back: the same from the hip to the shoulder, along a curve, because a rider's back is a little round
+  function backOf(r0, r1, round) {
+    var d = sub(shoulder, hip), c = add(add(hip, mul(d, 0.55)), mul(perp(unit(d)), round)), over = [], under = [];
+    for (var i = 0; i <= 12; i++) {
+      var t = i / 12, at = add(add(mul(hip, (1 - t) * (1 - t)), mul(c, 2 * t * (1 - t))), mul(shoulder, t * t));
+      var n = mul(perp(unit(add(mul(sub(c, hip), 1 - t), mul(sub(shoulder, c), t)))), r0 + (r1 - r0) * t);
+      over.push(add(at, n)); under.unshift(sub(at, n));
+    }
+    return 'M' + over.map(P).join('L') + arcTo(r1, 0, under[0]) + 'L' + under.slice(1).map(P).join('L') + arcTo(r0, 0, over[0]) + 'Z';
+  }
+  // What doesn't move when the rider pedals
+  function sit() {
+    var k = BODY.femur / 440, d = sub(headC, shoulder);
+    part('near-neck', limb(shoulder, add(shoulder, mul(unit(d), len(d) - BODY.head * 0.57)), 26 * k, 24 * k));
+    part('near-back', backOf(54 * k, 60 * k, 40 * k));
+    part('near-head', ring(headC, BODY.head));
+    part('near-fore', limb(elbow, hand, 27 * k, 20 * k)); part('near-upper', limb(shoulder, elbow, 36 * k, 27 * k));
+    part('near-shoulder', ring(shoulder, 13 * k)); part('near-elbow', ring(elbow, 10 * k));
+    part('near-hip', ring(hip, 15 * k)); // the one on the other side is always behind the body
+  }
+  function leg(side, l) {
+    var k = BODY.femur / 440;
+    part(side + '-foot', limb(l.heel, l.toe, 26 * k, 17 * k)); part(side + '-shin', limb(l.knee, l.ankle, 38 * k, 25 * k)); part(side + '-thigh', limb(hip, l.knee, 54 * k, 38 * k));
+    part(side + '-ankle', ring(l.ankle, 9 * k)); part(side + '-knee', ring(l.knee, 13 * k));
+    if (side === 'far' || !riderEls.label) return;
+    // The knee's angle, where it is measured: behind the knee, with the number in front of it
+    var u = unit(sub(hip, l.knee)), v = unit(sub(l.ankle, l.knee)), r = 70, at = add(l.knee, mul(unit(add(u, v)), -122)), label = riderEls.label[0];
+    part('arc', 'M' + P(l.knee) + 'L' + P(add(l.knee, mul(u, r))) + 'A' + r + ' ' + r + ' 0 0 ' + (u[0] * v[1] - u[1] * v[0] > 0 ? 0 : 1) + ' ' + P(add(l.knee, mul(v, r))) + 'Z');
+    label.setAttribute('x', at[0].toFixed(1)); label.setAttribute('y', (-at[1]).toFixed(1));
+    label.textContent = Math.round(l.kneeAng) + '°';
   }
 
   // ---------- Camera ----------
@@ -945,7 +958,7 @@ window.cdBikePage = function (view, pre) {
   function show(s, first) {
     if (!stage.clientWidth) return;
     current = s.id;
-    start([mix(s, { G: setupG(s.bike, s.crank), hipOff: [-14, 46], headOff: [118, 112] })], first === undefined ? sel : first);
+    start([mix(s, { G: setupG(s.bike, s.crank) })], first === undefined ? sel : first);
   }
   function start(set, first) {
     built = true; CMP = null;

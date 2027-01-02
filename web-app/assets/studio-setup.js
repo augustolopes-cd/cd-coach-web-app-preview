@@ -112,15 +112,15 @@
     D.innerHTML = '<div class="modal-header"><h2 class="heading-l" id="setup-modal-title">Add studio setup</h2>' +
       '<button class="icon-btn modal-close ml-auto" type="button" data-close aria-label="Close">' + ICON('close', 'text-body-subtle') + '</button></div><div class="hdivider" role="presentation"></div>' +
       '<form class="split" novalidate><div class="split-side">' +
-        '<div class="field"><span class="field-label" id="setup-bike-label">Bike</span><button class="input field-date" id="setup-bike" type="button" aria-labelledby="setup-bike-label setup-bike-value"><span id="setup-bike-value" data-select-value></span>' + ICON('chevron-down', 'text-body-subtle') + '</button></div>' +
-        '<div class="field" data-su-name><label class="field-label" for="setup-name">Name</label><input class="input" id="setup-name" type="text" maxlength="40" autocomplete="off"><p class="field-error" id="setup-name-error" hidden>Enter the name of the bike</p></div>' +
+        '<div class="su-bike"><div class="field"><span class="field-label" id="setup-bike-label">Bike</span><button class="input field-date" id="setup-bike" type="button" aria-labelledby="setup-bike-label setup-bike-value"><span id="setup-bike-value" data-select-value></span>' + ICON('chevron-down', 'text-body-subtle') + '</button></div>' +
+        '<div class="field" data-su-name><label class="field-label" for="setup-name">Name</label><input class="input" id="setup-name" type="text" maxlength="40" autocomplete="off"><p class="field-error" id="setup-name-error" hidden>Enter the name of the bike</p></div></div>' +
         '<div class="su-fields">' + SETTINGS.map(function (x, i) {
           var id = 'setup-' + x.key;
           return '<div class="field" data-su-field="' + x.key + '"><label class="field-label" for="' + id + '"><span class="bf-num" aria-hidden="true">' + (i + 1) + '</span><span>' + x.label + '</span></label>' + (x.key === 'crank'
-            ? '<span class="field-unit"><input class="input" id="' + id + '" type="text" autocomplete="off" aria-describedby="setup-crank-unit"><span id="setup-crank-unit">mm</span></span>'
+            ? '<span class="field-unit"><input class="input" id="' + id + '" type="text" autocomplete="off" aria-describedby="setup-crank-unit setup-hint"><span id="setup-crank-unit">mm</span></span>'
             : '<input class="input" id="' + id + '" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="setup-hint">') + '</div>';
         }).join('') + '</div><p class="field-error" id="setup-error" role="alert" hidden>Add at least one setting</p></div>' +
-      '<div class="split-art"><div data-su-fig></div><p class="font-text-small text-body-muted" id="setup-hint"></p></div>' +
+      '<div class="split-art"><div data-su-fig></div><p class="su-hint font-text-small text-body-muted" id="setup-hint">' + Object.keys(HINT).map(function (k) { return '<span data-bike="' + k + '">' + HINT[k] + '</span>'; }).join('') + '</p></div>' +
       '<div class="split-foot flex justify-end gap-2"><button class="btn btn-lg btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-lg btn-primary" type="submit" data-su-save>Add</button></div></form>';
     document.body.appendChild(D);
     crank = window.cdNumberField($('#setup-crank'), { decimals: 1, digits: 3 });
@@ -131,13 +131,16 @@
     $('form').addEventListener('submit', save);
     D.addEventListener('close', function () { var f = D.cdDone; D.cdDone = null; if (f) f(); });
   }
+  // Nothing here changes the window's height: it would jump from one bike to another
+  var typed = ''; // the crank's length as it was before a bike that has only one
   function setBike(k) {
+    var c = $('#setup-crank');
     bike = k;
     $('[data-su-name]').hidden = k !== 'other';
-    $('[data-su-field="crank"]').hidden = !!CRANK[k];
-    $('#setup-hint').textContent = HINT[k];
+    D.querySelectorAll('.su-hint span').forEach(function (x) { x.classList.toggle('is-on', x.dataset.bike === k); });
     $('[data-su-fig]').innerHTML = fig(k);
-    if (CRANK[k]) $('.su-mk[data-k="crank"]').remove(); // no field for it, so no number either
+    if (!c.readOnly) typed = c.value;
+    c.readOnly = !!CRANK[k]; c.value = CRANK[k] || typed; c.dispatchEvent(new Event('input', { bubbles: true }));
   }
   function wrong(bad) { // the name is missing
     var n = $('#setup-name');
@@ -147,7 +150,7 @@
   function none(bad) { $('#setup-error').hidden = !bad; }
   function form(s, opener) {
     if (!D) build();
-    editing = s;
+    editing = s; $('#setup-crank').readOnly = false;
     $('#setup-modal-title').textContent = s ? 'Edit studio setup' : 'Add studio setup';
     $('[data-su-save]').textContent = s ? 'Save' : 'Add';
     KEYS.forEach(function (k) { var i = $('#setup-' + k); i.value = s && s.v[k] ? String(s.v[k]) : ''; i.dispatchEvent(new Event('input', { bubbles: true })); }); // the crank's number field reads it

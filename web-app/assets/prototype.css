@@ -891,18 +891,18 @@
   .bf-mk.is-selected .bf-mk-in { animation: bf-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
   @keyframes bf-pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
 
-  /* Rider: a translucent body over a thin skeleton, far leg behind the bike */
+  /* Rider: parts in an outline lighter than the bike's, which shows through them. The outline is a mask (bike-fit.js) filled with the line's colour */
   .bf-rider { opacity: 0; transition: opacity .6s; pointer-events: none; }
-  .bf-limb { fill: none; stroke: var(--color-body); stroke-opacity: .09; stroke-linecap: round; stroke-linejoin: round; }
-  .bf-torso { stroke-width: 150px; } .bf-arm { stroke-width: 68px; } .bf-thigh { stroke-width: 118px; } .bf-shin { stroke-width: 84px; } .bf-foot { stroke-width: 44px; }
-  .bf-rider--far .bf-limb { stroke-opacity: .05; }
-  .bf-head { fill: var(--color-body); fill-opacity: .09; }
-  .bf-bone { fill: none; stroke: var(--color-body-muted); stroke-width: calc(var(--u) * 1.5px); stroke-linecap: round; stroke-linejoin: round; }
-  .bf-rider--far .bf-bone { stroke: var(--color-body-subtle); stroke-opacity: .5; }
-  .bf-knee-arc { fill: none; stroke: var(--color-chart-primary); stroke-width: calc(var(--u) * 2px); filter: var(--bf-glow); }
-  .bf-knee-label { fill: var(--color-chart-primary); font-family: var(--font-display); font-weight: 700; font-size: calc(var(--u) * 18px); text-anchor: middle; dominant-baseline: middle; }
   .bf-stage.is-rider .bf-rider { opacity: 1; }
-  .bf-stage.is-rider .bf-rider--far { opacity: .8; }
+  .bf-lit, .bf-cut { fill: #000; }
+  .bf-lit { stroke: #fff; stroke-width: calc(var(--u) * 1.25px); stroke-linejoin: round;
+    & .bf-joint { stroke-width: calc(var(--u) * 1px); } }
+  .bf-outline { fill: color-mix(in srgb, var(--color-body) 38%, var(--color-surface)); }
+  .bf-rider--far .bf-outline { fill: color-mix(in srgb, var(--color-body) 20%, var(--color-surface)); }
+  .bf-tone { fill: var(--color-body); opacity: .035; }
+  .bf-knee-arc { fill: color-mix(in srgb, var(--color-chart-primary) 22%, transparent); stroke: var(--color-chart-primary); stroke-width: calc(var(--u) * 1.5px); stroke-linejoin: round; }
+  .bf-knee-label { fill: var(--color-chart-primary); font-family: var(--font-display); font-weight: 700; font-size: calc(var(--u) * 18px); text-anchor: middle; dominant-baseline: middle;
+    paint-order: stroke; stroke: var(--color-surface); stroke-width: calc(var(--u) * 5px); stroke-linejoin: round; }
   .bf-far { opacity: 0; transition: opacity .6s; } /* the crank and the pedal on the other side */
   .bf-stage.is-rider .bf-far { opacity: 1; }
   .bf-stage.is-rider .bf-ground { opacity: 1; }
@@ -997,7 +997,11 @@
   .su-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: --spacing(4); align-items: end;
     & .field-label { display: flex; align-items: center; gap: --spacing(2); }
     & .bf-num { width: --spacing(5); height: --spacing(5); @apply font-caption-small-semibold; }
-    & .field:focus-within .bf-num { background: var(--color-chart-primary); color: var(--color-surface); } }
+    & .field:focus-within .bf-num { background: var(--color-chart-primary); color: var(--color-surface); }
+    & .input:read-only { background: none; color: var(--color-body-muted); } }
+  /* The window keeps its height from one bike to another: the name sits beside the bike, and the hints are all there, one on top of the other */
+  .su-bike { display: flex; gap: --spacing(4); & .field { flex: 1 1 0; } & .field:first-child { min-width: max-content; } }
+  .su-hint { display: grid; & span { grid-area: 1 / 1; visibility: hidden; } & .is-on { visibility: visible; } }
   @media (prefers-reduced-motion: reduce) { .su-fig svg *, .su-mk { transition: none; } }
 
   /* Document card (the bike fit's and the lab test's "Original document"): type, when it was uploaded, file name, Download.
@@ -2694,11 +2698,11 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
 @media (min-width: 1024px) { .modal.modal-form { width: 480px; } }
 
 /* A modal with a drawing and a form (Add studio setup): beside each other on desktop, the drawing on the left. Below 1024px it is a
-   sheet with everything in one column, and the drawing goes between the first fields and the rest (.split-side's last parts) */
+   sheet with everything in one column, and the drawing goes between the first part of .split-side and the rest */
 .split { display: flex; flex-direction: column; gap: --spacing(4); }
 .split-side { display: contents; }
 .split-art { order: 1; display: flex; flex-direction: column; gap: --spacing(3); .su-fig { max-width: 220px; } }
-.split-side > .field ~ :not(.field) { order: 2; }
+.split-side > :first-child ~ * { order: 2; }
 .split-foot { order: 3; }
 @media (min-width: 1024px) {
   .modal.modal-split { width: 880px; }

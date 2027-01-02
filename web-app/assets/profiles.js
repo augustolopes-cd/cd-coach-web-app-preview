@@ -117,22 +117,20 @@
     level: '<b class="font-semibold text-body">8 w</b> to Elite',
 
     // ----- Bike fits: two Colnagos (newest first) -----
-    body: { femur: 470, tibia: 465, torso: 578, upperArm: 320, forearm: 362, head: 102 },
+    body: { femur: 470, tibia: 465, torso: 578, upperArm: 320, forearm: 362, head: 98 },
     fits: {
       tt: {
         art: 'tt', kind: 'TT bike', bike: 'Colnago TT1', size: 'Bike size L', location: 'Cyclos Bike Studio', city: 'Coimbra, Portugal',
         date: '2 Nov 2026', ago: '3 weeks ago', doc: 'Bike-Fit-Lucia-02-11-2026.pdf', uploaded: 'Uploaded 3 weeks ago',
         G: { cockpit: 'aero', stack: 540, reach: 445, hta: 73, sta: 78, ht: 135, st: 555, cs: 405, bbDrop: 70, forkOffset: 45, wheel: 340,
           saddleH: 772, saddleFwd: 100, saddleBack: 140, tilt: -1.5, stem: 100, stemAngle: -17, spacers: 0, headset: 8, stemClamp: 40, crank: 170,
-          padX: 475, padY: 642, extLen: 360, extAngle: 12 },
-        hipOff: [8, 48], headOff: [138, 74]
+          padX: 475, padY: 642, extLen: 360, extAngle: 12 }
       },
       road: {
         art: 'road', kind: 'Road bike', bike: 'Colnago V4Rs', size: 'Bike size 550', location: 'ProjectoPEDAL', city: 'Porto, Portugal',
         date: '20 Jul 2026', ago: '4 months ago', doc: 'Bike-Fit-Lucia-20-07-2026.pdf', uploaded: 'Uploaded 4 months ago',
         G: { cockpit: 'drop', stack: 575, reach: 393, hta: 73, sta: 73.5, ht: 160, st: 540, cs: 408, bbDrop: 70, forkOffset: 45, wheel: 340,
-          saddleH: 776, saddleFwd: 138, saddleBack: 130, tilt: -1.0, stem: 120, stemAngle: -17, spacers: 10, headset: 8, stemClamp: 40, crank: 175 },
-        hipOff: [-14, 48], headOff: [122, 116]
+          saddleH: 776, saddleFwd: 138, saddleBack: 130, tilt: -1.0, stem: 120, stemAngle: -17, spacers: 10, headset: 8, stemClamp: 40, crank: 175 }
       }
     },
     fitCards: [
