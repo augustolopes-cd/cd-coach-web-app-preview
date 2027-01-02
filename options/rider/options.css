@@ -15,6 +15,9 @@ html[data-option="Atual"] .rd { display: none; }
 .rd-black .rd-fill { fill: #000; stroke: #000; stroke-width: 4px; }
 .rd-black :is(.rd-line, .rd-det, .rd-dot) { display: none; }
 
+/* A hides with its fills, so it needs no mask; B only parts the leg on the other side */
+html[data-option="A"] .rd [mask], html[data-option="B"] .rd .rd-body { mask: none; }
+
 /* A: drawn in the same line as the bike */
 html[data-option="A"] {
   .rd { --skin: color-mix(in srgb, var(--color-body) 2%, var(--color-surface)); --kit: color-mix(in srgb, var(--color-body) 9%, var(--color-surface)); --kit-2: color-mix(in srgb, var(--color-body) 17%, var(--color-surface)); }
@@ -32,7 +35,6 @@ html[data-option="A"] {
 html[data-option="B"] {
   .rd-body { opacity: .13; }
   .rd-far .rd-body { opacity: .06; }
-  .rd-behind { mask: url(#rd-cut-near); }
   .rd-body .rd-fill { fill: var(--color-body); }
   .rd-edge { stroke: var(--color-surface); stroke-width: calc(var(--u) * 1.5px); }
   .rd-line:not(.rd-edge), .rd-det, .rd-dot, .rd-marks, .rd-bone { display: none; }
@@ -43,10 +45,7 @@ html[data-option="C"] {
   .rd-det, .rd-dot, .rd-body .rd-lens { display: none; }
   .rd-body .rd-line { display: none; }
   .rd-body .rd-fill { stroke: var(--ink); stroke-width: calc(var(--u) * 2.5px + 4px); stroke-linejoin: round; }
-  .rd-behind { mask: url(#rd-cut-near); }
   .rd-far .rd-body { opacity: .5; }
-  .rd-near .rd-body { mask: url(#rd-cut-near); }
-  .rd-far .rd-body { mask: url(#rd-cut-far); }
   .rd-bone { fill: none; stroke: var(--color-body-muted); stroke-width: calc(var(--u) * 1.5px); stroke-linejoin: round; }
   .rd-point { r: calc(var(--u) * 4.5px); fill: var(--color-surface-raised); stroke: var(--color-body); stroke-width: calc(var(--u) * 1.5px); }
 }

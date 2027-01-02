@@ -153,7 +153,9 @@ then this file starts empty again.
   drawing. The drawings are not to scale with the values.
 - The window to add and to edit has the drawing beside the fields on desktop (880px, `modal-split`, Design System > Modal). On phones and tablets it is a sheet, with
   one over the other. The setting of the field in use is lit in the drawing.
-- A setup has a page of its own (`#studio-setup/<id>`), with each setting marked on the drawing, Edit, and Delete in More. Editing replaces the values: there is no history.
+- A setup has a page of its own (`#studio-setup/<id>`), built as a bike fit's: the drawing with the rider pedalling and Show rider, a marker on each setting, the card of the one picked and the
+  list. It adds Edit, and has Delete in More. Editing replaces the values: there is no history.
+- On that page the bike is drawn in one riding position, whatever the values, so the rider has no knee angle there.
 
 **Bike fits: the drawings**
 - Each kind of bike has its own detailed drawing, in the style of the Studio setup's: road, aero road, gravel, mountain and time trial. Before, they all shared one simple outline.
@@ -176,7 +178,7 @@ then this file starts empty again.
 - Studio setup (`assets/studio-setup.js`): the two setups are examples, and what is added stays only in the browser tab. Augusto's Wattbike Atom was a bike fit in the example, with a PDF, and is now
   a setup. The values are text, not millimetres: a letter has no length. To confirm with the bike: the Zwift Ride's marks for the saddle setback.
 - Bike fits' drawings (`assets/bike-drawings.js`, before `bike-fit.js` and `studio-setup.js`): one per kind of bike, without brands. `art` on each fit says which one (`road`, `aero`, `gravel`, `mtb`, `tt`),
-  and `studio` which indoor bike. `bike-fit.js` bends the parts to the fit's measurements, so a fit needs no drawing of its own. Augusto's Scott Foil RC is a new example, to show the aero road bike: the fit,
+  and `studio` which indoor bike. The page of a fit and the page of a studio setup are the same code (`cdBikePage` in `bike-fit.js`): a setup gives its settings in place of the measurements. `bike-fit.js` bends the parts to the fit's measurements, so a fit needs no drawing of its own. Augusto's Scott Foil RC is a new example, to show the aero road bike: the fit,
   its numbers and its PDF are made up.
 - Workout window (`assets/workout.js`): the rides, their streams, Coach's words and the comparisons are examples, made so that every number agrees with the others: the averages,
   the zones, the curves and the intervals all come from the same stream. The map is a drawing. In the app, a tap on a similar ride should open it. Not designed here yet: runs (splits by km and

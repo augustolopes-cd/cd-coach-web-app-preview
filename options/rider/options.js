@@ -175,12 +175,13 @@ window.CD_OPTIONS = ['A', 'B', 'C'];
   }
 
   // ---------- On the page ----------
-  var NS = 'http://www.w3.org/2000/svg', watch = null;
+  var NS = 'http://www.w3.org/2000/svg', count = 0;
   function html(shapes) {
     return shapes.map(function (s) { return '<path class="rd-' + s.c + (s.s ? ' rd-fill' : '') + '" d="' + s.d + '"/>' + (s.s ? '<path class="rd-line' + (s.edge ? ' rd-edge' : '') + '" d="' + s.s + '"/>' : '') + (s.h ? '<path class="rd-line" d="' + s.h + '"/>' : ''); }).join('');
   }
   function kindOf(svg) {
     var t = svg.getAttribute('aria-label') || '';
+    if (svg.closest('[data-view="studio-setup"]')) return 'indoor';
     return svg.querySelector('[data-part="pad"]') ? 'tt' : /mountain|btt|mtb|montanha/i.test(t) ? 'mtb' : /indoor/i.test(t) ? 'indoor' : 'road';
   }
   function marker(p, c) { return '<circle class="rd-point' + (c || '') + '" cx="' + p[0].toFixed(1) + '" cy="' + (-p[1]).toFixed(1) + '"/>'; }
@@ -193,12 +194,13 @@ window.CD_OPTIONS = ['A', 'B', 'C'];
     var toe = function (l) { return add(l.pedal, rot([10, 40], l.lean)); }, heel = function (l) { return add(l.pedal, rot([-168, 58], l.lean)); };
     var u = unit(sub(H, N.knee)), v = unit(sub(N.ankle, N.knee)), r = 64, a = add(N.knee, mul(u, r)), b = add(N.knee, mul(v, r)), m = unit(add(u, v)), lp = add(N.knee, mul(m, -128));
     var ang = Math.acos(u[0] * v[0] + u[1] * v[1]) / R, hd = head(P), body = html([hd.neck].concat(torso(P), hd, leg(P, N), arm(P))), farBody = html(leg(P, L));
-    g.far.innerHTML = cut('far', farBody) + cut('near', body) + '<g class="rd-behind"><g class="rd-body">' + farBody + '</g></g>';
-    g.near.innerHTML = '<g class="rd-body">' + body + '</g><g class="rd-hot">' + hot(svg) + '</g>' +
+    g.far.innerHTML = cut('far' + svg.rdId, farBody) + cut('near' + svg.rdId, body) + '<g class="rd-behind" mask="url(#rd-cut-near' + svg.rdId + ')"><g class="rd-body" mask="url(#rd-cut-far' + svg.rdId + ')">' + farBody + '</g></g>';
+    g.near.innerHTML = '<g class="rd-body" mask="url(#rd-cut-near' + svg.rdId + ')">' + body + '</g><g class="rd-hot">' + hot(svg) + '</g>' +
       '<g class="rd-marks"><path class="rd-bone" d="' + bones([P.hand, P.elbow, P.shoulder, H, N.knee, N.ankle]) + bones([heel(N), N.ankle, toe(N), heel(N)]) + '"/>' +
       [P.hand, P.elbow, P.shoulder, H, N.knee, N.ankle, heel(N), toe(N)].map(function (p) { return marker(p); }).join('') + '</g>' +
+      (!svg.querySelector('.bf-rider:not(.rd) .bf-knee-label') ? '' : // a studio setup is not to scale, so it has no angle
       '<path class="rd-angle" d="' + bones([b, N.knee, a]) + 'A' + r + ' ' + r + ' 0 0 ' + (u[0] * v[1] - u[1] * v[0] > 0 ? 0 : 1) + ' ' + b[0].toFixed(1) + ' ' + (-b[1]).toFixed(1) + 'Z"/>' +
-      '<text class="bf-knee-label" x="' + lp[0].toFixed(1) + '" y="' + (-lp[1]).toFixed(1) + '">' + Math.round(ang) + '°</text>';
+      '<text class="bf-knee-label" x="' + lp[0].toFixed(1) + '" y="' + (-lp[1]).toFixed(1) + '">' + Math.round(ang) + '°</text>');
   }
   // B and C: a mask that leaves only what is outside the body. The leg on the other side doesn't show through, and the lines of C make one outline
   function cut(k, shapes) { return document.documentElement.dataset.option === 'A' ? '' : '<mask id="rd-cut-' + k + '" maskUnits="userSpaceOnUse" x="-1400" y="-1500" width="3000" height="2200"><rect x="-1400" y="-1500" width="3000" height="2200" fill="#fff"/><g class="rd-black">' + shapes + '</g></mask>'; }
@@ -222,11 +224,11 @@ window.CD_OPTIONS = ['A', 'B', 'C'];
     svg.setAttribute('viewBox', svg.rdBox);
   }
   function start(svg) {
-    if (svg.querySelector('.rd')) return;
+    if (svg.querySelector('.rd') || !svg.querySelector('.bf-dims')) return;
+    svg.rdId = ++count;
     var g = {}; ['far', 'near'].forEach(function (k) { g[k] = document.createElementNS(NS, 'g'); g[k].setAttribute('class', 'bf-rider rd rd-' + k); });
     svg.insertBefore(g.far, svg.querySelector('.bf-bike')); svg.insertBefore(g.near, svg.querySelector('.bf-dims'));
-    if (watch) watch.disconnect();
-    watch = new MutationObserver(function () { if (document.documentElement.dataset.option !== 'Atual') draw(svg, g); });
+    var watch = new MutationObserver(function () { if (document.documentElement.dataset.option !== 'Atual') draw(svg, g); });
     watch.observe(svg.querySelector('.bf-rider:not(.bf-rider--far):not(.rd) [data-r="bones"]'), { attributes: true, attributeFilter: ['d'] });
     new MutationObserver(function () { room(svg); }).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
     svg.parentNode.addEventListener('click', function () { setTimeout(function () { draw(svg, g); }, 30); });
@@ -234,7 +236,7 @@ window.CD_OPTIONS = ['A', 'B', 'C'];
     draw(svg, g);
     window.addEventListener('cd-option', function () { if (svg.isConnected) draw(svg, g); });
   }
-  function look() { var s = document.querySelector('.bf-svg'); if (s) start(s); }
+  function look() { document.querySelectorAll('.bf-svg').forEach(start); }
   new MutationObserver(look).observe(document.body, { childList: true, subtree: true });
   look();
 })();

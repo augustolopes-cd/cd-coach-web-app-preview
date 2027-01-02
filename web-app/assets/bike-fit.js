@@ -9,9 +9,10 @@
 // - Fits on the same bike: a new fit on a bike that already has one takes its place, and the earlier ones are kept in its
 //   history. Each can be compared with it: its position dashed on the drawing, and what changed beside every measurement
 // - More (⋯, next to the title): Delete this bike fit asks first (delete.js), then goes back to Bike fit, where it is gone
-(function () {
-  var view = document.querySelector('[data-view="bike-fit-detail"]');
-  if (!view) return;
+// - The page of a studio setup (studio-setup.js) is this one too: the same drawing, rider, markers, cards and list, with the settings in
+//   place of the measurements
+// view: the page. pre: what its ids start with. Returns { render: a fit by its id, show: a setup }
+window.cdBikePage = function (view, pre) {
 
   var R = Math.PI / 180;
   var NS = 'http://www.w3.org/2000/svg';
@@ -154,6 +155,20 @@
     return p;
   }
 
+  // A setup is not to scale, because a letter has no length: every bike is drawn with the saddle and the handlebar where they suit the rider.
+  // Its settings are marked on the posts, where they are read (at, in bike-drawings.js)
+  function setupG(bike, crank) {
+    var k = (BODY.femur + BODY.tibia) / 875;
+    return { studio: bike, cockpit: 'drop', sta: 73.5, saddleH: 718 * k, saddleFwd: 138, saddleBack: 130, tilt: 0, barX: 455 * k, barY: 600 * k, crank: crank || 170 };
+  }
+  function dSetting(key) {
+    var b = CD_BIKES.indoor[G.studio], f = b.fit, a = b.at[key], saddle = key === 'height' || key === 'setback';
+    var was = saddle ? f.saddle : f.bar, to = saddle ? p.sTop : p.bar;
+    var at = function (x, y) { return add(to, [(x - was[0]) * f.s, (was[1] - y) * f.s]); };
+    return { a: at(a[0], a[1]), b: at(a[2], a[3]), mk: at(a[4], a[5]) };
+  }
+  var SETTING_PARTS = { height: ['seatpost', 'saddle'], setback: ['saddle'], barH: ['post', 'bar'], barX: ['stem', 'bar'], crank: ['crank'] };
+
   // Indoor bikes: the saddle as on a bike, and the handlebar where the fit puts it. The floor and the ends of the bike (p.rear, p.front: for
   // the framing) come from its drawing
   function studioGeo(G, p) {
@@ -245,6 +260,9 @@
   }
 
   function measurements() {
+    if (FIT.settings) return FIT.settings.map(function (x) {
+      return { key: x.key, label: x.label, desc: x.desc, v: x.v, text: x.text, html: x.html, unit: x.unit, parts: SETTING_PARTS[x.key], dim: x.key === 'crank' ? dCrank : function () { return dSetting(x.key); } };
+    });
     var common = {
       height: { key: 'height', label: 'Saddle height', v: G.saddleH, unit: 'mm', parts: ['seattube', 'seatpost', 'saddle'], desc: DESC.height, dim: dHeight },
       setback: { key: 'setback', label: 'Saddle setback', v: Math.round(-p.nose[0]), unit: 'mm', parts: ['saddle'], desc: DESC.setback, dim: dSetback },
@@ -287,7 +305,7 @@
         desc: 'Length of the aero extensions, from the centre of the arm pads to the tips.', dim: dExt },
       common.stack, common.reach, common.crank, common.tilt];
   }
-  function fmt(m, v) { return (v === undefined ? m.v : v).toFixed(m.dec || (m.v % 1 ? 1 : 0)).replace('-', '−'); }
+  function fmt(m, v) { return m.html ? m.text : (v === undefined ? m.v : v).toFixed(m.dec || (m.v % 1 ? 1 : 0)).replace('-', '−'); }
   function dims(theta) { return M.map(function (m) { return m.dim(theta); }); }
 
   // ---------- Rider (two-link IK) ----------
@@ -312,8 +330,8 @@
   }
 
   // Pick a fit: geometry, measurements, rider pose and camera framing
-  function load(id) {
-    SET = chain(id); FIT = SET[0];
+  function load(set) {
+    SET = set; FIT = SET[0];
     G = FIT.G; p = geo(G); M = measurements();
     M.forEach(function (m) { m.set = G.set && G.set[m.key]; });
     CRANK = M.map(function (m) { return m.key; }).indexOf('crank');
@@ -357,7 +375,7 @@
     var m = a[i], d = Math.round((m.v - b[i].v) * 10) / 10;
     return d ? (d > 0 ? '+' : '−') + Math.abs(d).toFixed(m.dec || (d % 1 ? 1 : 0)) : '';
   }
-  function inUnit(x, m) { return x + (m.unit === '°' ? '°' : ' ' + m.unit); }
+  function inUnit(x, m) { return m.html ? x : x + (m.unit === '°' ? '°' : ' ' + m.unit); }
 
   // ---------- SVG ----------
   var stage = view.querySelector('.bf-stage');
@@ -567,15 +585,15 @@
           '<circle class="bf-head" data-r="head" r="' + BODY.head + '"/>') +
         '<path class="bf-limb bf-thigh" data-r="thigh"/><path class="bf-limb bf-shin" data-r="shin"/><path class="bf-limb bf-foot" data-r="foot"/>' +
         '<path class="bf-bone" data-r="bones"/>' +
-        (far ? '' : '<path class="bf-knee-arc" data-r="arc"/><text class="bf-knee-label" data-r="label"></text>') +
+        (far || FIT.settings ? '' : '<path class="bf-knee-arc" data-r="arc"/><text class="bf-knee-label" data-r="label"></text>') +
         '</g>';
     };
-    stage.innerHTML = '<svg class="bf-svg" xmlns="' + NS + '" role="img" aria-label="Diagram of your ' + FIT.kind.toLowerCase() + ' with the fit measurements">' +
+    stage.innerHTML = '<svg class="bf-svg" xmlns="' + NS + '" role="img" aria-label="Diagram of your ' + FIT.kind.toLowerCase() + ' with ' + (FIT.settings ? 'its settings' : 'the fit measurements') + '" style="--bf-glow:url(#' + pre + '-glow)">' +
       '<defs>' +
-        '<pattern id="bf-grid" width="50" height="50" patternUnits="userSpaceOnUse"><path class="bf-grid-line" d="M50 0H0V50"/></pattern>' +
-        '<filter id="bf-glow" filterUnits="userSpaceOnUse" x="-3000" y="-3000" width="6000" height="6000"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+        '<pattern id="' + pre + '-grid" width="50" height="50" patternUnits="userSpaceOnUse"><path class="bf-grid-line" d="M50 0H0V50"/></pattern>' +
+        '<filter id="' + pre + '-glow" filterUnits="userSpaceOnUse" x="-3000" y="-3000" width="6000" height="6000"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
       '</defs>' +
-      '<rect class="bf-grid" x="-3000" y="-3000" width="6000" height="6000" fill="url(#bf-grid)"/>' +
+      '<rect class="bf-grid" x="-3000" y="-3000" width="6000" height="6000" fill="url(#' + pre + '-grid)"/>' +
       '<line class="bf-ground" x1="-1400" y1="' + (-p.floor) + '" x2="1700" y2="' + (-p.floor) + '"/>' +
       rider(true) + '<g class="bf-bike">' + bike + '</g><g class="bf-ghost" aria-hidden="true"></g>' + rider(false) +
       '<g class="bf-dims">' + dimsHtml + '</g><g class="bf-marks">' + marks + '</g></svg>';
@@ -626,6 +644,7 @@
         e.upper.setAttribute('d', seg(shoulder, elbow));
         e.fore.setAttribute('d', seg(elbow, hand));
         e.head.setAttribute('cx', headC[0].toFixed(1)); e.head.setAttribute('cy', (-headC[1]).toFixed(1));
+        if (FIT.settings) { e.bones.setAttribute('d', bones); return; } // a setup is not to scale, so its angle would mean nothing
         // Knee angle arc + live label
         var r0 = 96, u = unit(sub(hip, l.knee)), v = unit(sub(l.ankle, l.knee));
         var s0 = add(l.knee, mul(u, r0)), s1 = add(l.knee, mul(v, r0));
@@ -700,10 +719,10 @@
       return '<div class="bf-card" data-i="' + i + '" aria-hidden="true">' +
         '<div class="bf-card-head"><span class="bf-num">' + (i + 1) + '</span>' + m.label +
           // Desktop: the description sits behind the info icon; phones show it in the card
-          '<span class="bf-tip-wrap"><button class="bf-info-btn" type="button" aria-label="About ' + m.label.toLowerCase() + '" aria-describedby="bf-tip-' + i + '">' +
+          '<span class="bf-tip-wrap"><button class="bf-info-btn" type="button" aria-label="About ' + m.label.toLowerCase() + '" aria-describedby="' + pre + '-tip-' + i + '">' +
             CD_ICON('info', 'text-body-subtle') +
-          '</button><span class="tooltip-wide bf-tip" role="tooltip" id="bf-tip-' + i + '">' + m.desc + '</span></span></div>' +
-        '<div class="bf-values"><div class="bf-value"><b>' + fmt(m) + '</b><span>' + m.unit + '</span></div>' + was(m, i) + '</div>' +
+          '</button><span class="tooltip-wide bf-tip" role="tooltip" id="' + pre + '-tip-' + i + '">' + m.desc + '</span></span></div>' +
+        '<div class="bf-values"><div class="bf-value"><b>' + (m.html || fmt(m)) + '</b><span>' + (m.html ? '' : m.unit) + '</span></div>' + was(m, i) + '</div>' +
         (m.set ? '<p class="bf-set">Setting on the bike: <b>' + m.set + '</b></p>' : '') +
         '<p class="bf-card-desc">' + m.desc + '</p></div>';
     }).join('');
@@ -711,7 +730,7 @@
       return '<button class="bf-li" type="button" data-i="' + i + '" aria-pressed="false">' +
         '<span class="bf-num">' + (i + 1) + '</span><span class="bf-li-label">' + m.label + '</span>' +
         (CMP && change(M, CMP.M, i) ? '<span class="bf-delta">' + change(M, CMP.M, i) + '</span>' : '') +
-        '<span class="bf-li-val">' + inUnit(fmt(m), m) + '</span></button>';
+        '<span class="bf-li-val">' + inUnit(m.html || fmt(m), m) + '</span></button>';
     }).join('');
     var dots = view.querySelector('.bf-dots');
     if (dots) dots.innerHTML = M.map(function () { return '<span></span>'; }).join('');
@@ -721,6 +740,7 @@
   function countUp(i) {
     cancelAnimationFrame(counting);
     var b = cardsEl.children[i].querySelector('b'), m = M[i];
+    if (m.html) return;
     if (reduce.matches) { b.textContent = fmt(m); return; }
     var t0 = performance.now();
     (function step(now) {
@@ -750,7 +770,7 @@
     [].forEach.call(listEl.children, function (b, k) { b.classList.toggle('is-selected', k === i); b.setAttribute('aria-pressed', String(k === i)); });
     var dots = view.querySelector('.bf-dots');
     if (dots) [].forEach.call(dots.children, function (d, k) { d.classList.toggle('is-on', k === i); });
-    view.querySelector('#bf-live').textContent = M[i].label + ': ' + fmt(M[i]) + ' ' + M[i].unit;
+    view.querySelector('#' + pre + '-live').textContent = M[i].label + ': ' + (M[i].html ? M[i].text : fmt(M[i]) + ' ' + M[i].unit);
     if (changed || opts.force) countUp(i);
     if (!rider) camera(opts.instant);
     // Phones: bring the matching card into the middle of the carousel
@@ -862,13 +882,14 @@
       var v = FIT[el.dataset.bf];
       if (v !== undefined) el.textContent = v;
     });
-    if (!window.__cdRouter) document.title = 'Passport · Bike fit · ' + FIT.bike + ' - CD Coach';
+    if (!window.__cdRouter && !FIT.settings) document.title = 'Passport · Bike fit · ' + FIT.bike + ' - CD Coach';
   }
   // ---------- Fits on this bike ----------
   // This fit and the earlier ones, each with how many measurements changed from the one before it. Compare shows an
   // earlier fit against this one, and the line beside Show rider says which one is dashed, with a button to stop
   var histEl = view.querySelector('[data-bf-history]'), keyEl = view.querySelector('[data-bf-compare]');
   function history() {
+    if (!histEl) return; // a setup has no history
     histEl.hidden = SET.length < 2;
     var all = histEl.hidden ? [] : SET.map(earlier);
     histEl.querySelector('[data-bf-history-title]').textContent = 'Fits on this bike (' + all.length + ')';
@@ -895,11 +916,11 @@
     select(sel, { instant: true });
     if (show && CMP) stage.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' });
   }
-  histEl.addEventListener('click', function (e) {
+  if (histEl) histEl.addEventListener('click', function (e) {
     var b = e.target.closest('[data-bf-cmp]');
     if (b) compare(b.hasAttribute('data-on') ? 0 : +b.dataset.bfCmp, true);
   });
-  keyEl.querySelector('button').addEventListener('click', function () { compare(0); stage.focus({ preventScroll: true }); });
+  if (keyEl) keyEl.querySelector('button').addEventListener('click', function () { compare(0); stage.focus({ preventScroll: true }); });
 
   // Every time the page opens: rider on, first measurement (saddle height) picked, nothing compared
   function reset() {
@@ -916,20 +937,30 @@
     id = ids.indexOf(id) >= 0 ? id : ids[0];
     if (!stage.clientWidth) return; // hidden view: render once it is shown
     if (built && id === current) { reset(); return; }
-    built = true; current = id; CMP = null; keyEl.hidden = true;
-    load(id);
+    current = id; keyEl.hidden = true;
+    start(chain(id), 0);
+  }
+  // A setup: { id, kind, bike: which drawing, crank, settings: [{ key, label, desc, and v (a number) or text and html }] }, and the one to start on (without it,
+  // the one already picked)
+  function show(s, first) {
+    if (!stage.clientWidth) return;
+    current = s.id;
+    start([mix(s, { G: setupG(s.bike, s.crank), hipOff: [-14, 46], headOff: [118, 112] })], first === undefined ? sel : first);
+  }
+  function start(set, first) {
+    built = true; CMP = null;
+    load(set);
     fillInfo();
     build();
     cards();
     history();
-    sel = 0; theta = -1.0;
+    sel = first; theta = -1.0;
     // A different bike draws itself in again
     drawn = false; stage.classList.remove('is-in');
     setRider(true);
-    select(0, { instant: true, force: true });
+    select(sel, { instant: true, force: true });
     if (visible || !('IntersectionObserver' in window)) requestAnimationFrame(reveal);
   }
-  window.__bfRender = render;
   document.addEventListener('cd-deleted', function () { built = false; }); // a bike's fit may be another one now
 
   // More: Delete this bike fit, which asks first. Its report goes too (Scans & documents); then back to Bike fit. With an
@@ -956,5 +987,12 @@
   });
   // Coming back with the browser's back button can restore the old page as it was left
   window.addEventListener('pageshow', function (e) { if (e.persisted && built) reset(); });
-  render(window.__cdRouter ? null : new URLSearchParams(location.search).get('fit'));
+  return { render: render, show: show };
+};
+(function () {
+  var view = document.querySelector('[data-view="bike-fit-detail"]');
+  if (!view) return;
+  var page = window.cdBikePage(view, 'bf');
+  window.__bfRender = page.render;
+  page.render(window.__cdRouter ? null : new URLSearchParams(location.search).get('fit'));
 })();

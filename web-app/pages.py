@@ -41,7 +41,7 @@ PAGES = {
                       ('delete', 'lab-data', 'number-field', 'select', 'app', 'bike-drawings', 'studio-setup', 'lab-tests', 'documents')),
     'bike-fit-detail.html': ('bike-fit-detail', 'Passport · Bike fit · Scott Addict RC 20', 'you', 'bike-fit', ('upload-modal',),
                              ('delete', 'lab-data', 'app', 'bike-drawings', 'bike-fit', 'lab-tests', 'documents')),
-    'studio-setup.html': ('studio-setup', 'Passport · Studio setup', 'you', 'bike-fit', (), ('delete', 'lab-data', 'number-field', 'select', 'app', 'bike-drawings', 'studio-setup')),
+    'studio-setup.html': ('studio-setup', 'Passport · Studio setup', 'you', 'bike-fit', (), ('delete', 'lab-data', 'number-field', 'select', 'app', 'bike-drawings', 'bike-fit', 'studio-setup')),
     'lab-tests.html': ('lab-tests', 'Passport · Lab tests', 'you', 'lab-tests', ('upload-modal',),
                        ('delete', 'lab-data', 'number-field', 'calendar', 'select', 'vo2', 'app', 'lab-tests', 'lab-check', 'documents')),
     'lab-test.html': ('lab-test', 'Passport · Lab test', 'you', 'lab-tests', ('upload-modal',),

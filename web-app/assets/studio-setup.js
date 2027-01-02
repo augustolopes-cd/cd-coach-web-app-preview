@@ -1,7 +1,7 @@
 // Studio setup (Bike fits, under the fits): the settings of an indoor bike, typed in by the rider. Not a bike fit: there is no report,
 // and the values are the ones on the bike's own scales, a number or a letter, never millimetres worked out from them.
 // - Bike fits page: a card for each setup, as the fits', and Add, with a menu of two: Upload bike fit, Add studio setup
-// - #studio-setup/<id> (studio-setup.html?setup=…): the setup's page, with the bike drawn and each setting marked on it. Edit
+// - #studio-setup/<id> (studio-setup.html?setup=…): the setup's page, built as a bike fit's (bike-fit.js): the bike, the rider and each setting marked on it. Edit
 //   changes the values (there is no history), and More has Delete
 // - A bike fit of an indoor bike, with its PDF, is a bike fit like any other (bike-fit.js)
 // - Kept for the browser tab (sessionStorage "cd-setups", per profile). Augusto's two setups are examples
@@ -35,20 +35,19 @@
   // Each one drawn from its maker's side photo (bike-drawings.js), not to scale with the values
   var BIKES = window.CD_BIKES.indoor;
 
-  // A drawing with its numbers over it. on: the setting picked; nums: false leaves only the bike
-  function fig(bike, o) {
-    o = o || {};
+  // The drawing in the form, with a number on each setting
+  function fig(bike) {
     var b = BIKES[bike], v = b.box;
     var arrows = KEYS.map(function (k) {
       var a = b.at[k]; if (a[0] === a[2] && a[1] === a[3]) return '';
       var d = Math.atan2(a[3] - a[1], a[2] - a[0]), h = 15, p = function (x, y, t) { return 'M' + (x + h * Math.cos(t + .6)).toFixed(1) + ' ' + (y + h * Math.sin(t + .6)).toFixed(1) + 'L' + x + ' ' + y + 'L' + (x + h * Math.cos(t - .6)).toFixed(1) + ' ' + (y + h * Math.sin(t - .6)).toFixed(1); };
       return '<path class="su-arrow" data-k="' + k + '" d="M' + a[0] + ' ' + a[1] + 'L' + a[2] + ' ' + a[3] + p(a[0], a[1], d) + p(a[2], a[3], d + Math.PI) + '"/>';
     }).join('');
-    var marks = o.nums === false ? '' : KEYS.map(function (k, i) {
+    var marks = KEYS.map(function (k, i) {
       var a = b.at[k];
       return '<span class="su-mk" data-k="' + k + '" style="left:' + ((a[4] - v[0]) / v[2] * 100).toFixed(2) + '%;top:' + ((a[5] - v[1]) / v[3] * 100).toFixed(2) + '%">' + (i + 1) + '</span>';
     }).join('');
-    return '<div class="su-fig' + (o.cls ? ' ' + o.cls : '') + '" data-on="' + (o.on || '') + '" aria-hidden="true"><div class="su-fig-in" style="aspect-ratio:' + v[2] + '/' + v[3] + '"><svg viewBox="' + v.join(' ') + '">' + b.draw + b.crank + (o.nums === false ? '' : arrows) + '</svg>' + marks + '</div></div>';
+    return '<div class="su-fig" data-on="" aria-hidden="true"><div class="su-fig-in" style="aspect-ratio:' + v[2] + '/' + v[3] + '"><svg viewBox="' + v.join(' ') + '">' + b.draw + b.crank + arrows + '</svg>' + marks + '</div></div>';
   }
   function light(el, k) { // the setting k in the accent colour, in the drawing inside el
     var f = el.querySelector('.su-fig'); if (!f) return;
@@ -67,10 +66,9 @@
   function store(list) { all = kept[PROFILE] = list; try { sessionStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) {} }
   var find = function (id) { return all.filter(function (s) { return s.id === id; })[0]; };
   var title = function (s) { return s.bike === 'other' ? s.name : BIKES[s.bike].name; };
-  // As the rider wrote it: never translated. The crank is a length, so its number follows the page's language
-  function show(s, k) {
-    var v = s.v[k];
-    return !v ? '<span class="text-body-subtle"><span aria-hidden="true">–</span><span class="sr-only">Not set</span></span>' : k === 'crank' ? v + ' mm' : '<span translate="no">' + esc(v) + '</span>';
+  // As the rider wrote it: never translated
+  function show(v) {
+    return v ? '<span translate="no">' + esc(v) + '</span>' : '<span class="text-body-subtle"><span aria-hidden="true">–</span><span class="sr-only">Not set</span></span>';
   }
 
   // ---------- The cards ----------
@@ -86,26 +84,21 @@
   }
 
   // ---------- A setup's page ----------
-  var now = null, sel = 'height';
-  function render(id) {
+  // The bike fits' page (bike-fit.js), with the settings in place of the measurements
+  var now = null, page = view && window.cdBikePage(view, 'su');
+  function render(id, edited) {
     var s = find(id);
     if (!s) { if (!ROUTER) location.replace('bike-fit.html'); else if (location.hash.indexOf('#studio-setup') === 0) location.replace('#bike-fit'); return; }
-    if (now !== id) sel = (KEYS.filter(function (k) { return s.v[k]; })[0]) || 'height'; // another bike starts on its first setting
     now = id;
     view.querySelector('[data-su-title]').textContent = title(s);
     view.querySelector('[data-su-date]').textContent = window.cdLab.date(s.date);
     view.querySelector('[data-su-ago]').textContent = 'Edited ' + window.cdLab.ago(s.date);
-    view.querySelector('[data-su-fig]').innerHTML = fig(s.bike, { cls: 'su-fig-page' });
-    view.querySelector('[data-su-list]').innerHTML = SETTINGS.map(function (x, i) {
-      return '<button class="bf-li" type="button" data-su-pick="' + x.key + '"><span class="bf-num">' + (i + 1) + '</span><span class="bf-li-label">' + x.label + '</span><span class="bf-li-val">' + show(s, x.key) + '</span></button>';
-    }).join('');
-    pick(sel);
-  }
-  function pick(k) {
-    var i = KEYS.indexOf(k), x = SETTINGS[i];
-    sel = k; light(view, k);
-    view.querySelectorAll('[data-su-pick]').forEach(function (b) { var on = b.dataset.suPick === k; b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', String(on)); });
-    view.querySelector('[data-su-now]').innerHTML = '<div class="bf-card-head"><span class="bf-num">' + (i + 1) + '</span>' + x.label + '</div><p class="font-title-3-mobile tabular-nums">' + show(find(now), k) + '</p><p class="font-text-small text-body-muted">' + x.desc + '</p>';
+    page.show({ id: id, kind: 'Indoor bike', bike: s.bike, crank: s.v.crank, settings: SETTINGS.map(function (x) {
+      var v = s.v[x.key], o = { key: x.key, label: x.label, desc: x.desc };
+      if (v && x.key === 'crank') { o.v = v; o.unit = 'mm'; }
+      else { o.text = v || 'Not set'; o.html = show(v); }
+      return o;
+    }) }, edited ? undefined : Math.max(0, KEYS.findIndex(function (k) { return s.v[k]; }))); // it starts on the first setting there is
   }
 
   // ---------- Add or edit ----------
@@ -176,7 +169,7 @@
     D.cdDone = function () {
       store([s].concat(all.filter(function (x) { return x.id !== s.id; }))); // the newest first, as the fits
       list();
-      if (was && view) render(s.id);
+      if (was && view) render(s.id, true);
       window.cdDeleted.announce(was ? 'Studio setup saved.' : 'Studio setup added.');
     };
     window.cdCloseDialog(D);
@@ -201,15 +194,14 @@
       } });
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-su-menu], [data-su-edit], [data-su-more], [data-su-pick], .su-fig-page [data-k]');
+    var t = e.target.closest && e.target.closest('[data-su-menu], [data-su-edit], [data-su-more]');
     if (!t) return;
     if (t.hasAttribute('data-su-menu')) window.cdMore(t, { title: 'Add', words: true, items: [
       { label: 'Upload bike fit', icon: 'document', act: function () { upload(t); } },
       { label: 'Add studio setup', icon: 'edit', act: function () { form(null, t); } }
     ] });
     else if (t.hasAttribute('data-su-edit')) form(find(now), t);
-    else if (t.hasAttribute('data-su-more')) window.cdMore(t, { title: title(find(now)), items: [{ label: 'Delete this studio setup', icon: 'trash', danger: true, act: function () { remove(t); } }] });
-    else pick(t.dataset.suPick || t.dataset.k);
+    else window.cdMore(t, { title: title(find(now)), items: [{ label: 'Delete this studio setup', icon: 'trash', danger: true, act: function () { remove(t); } }] });
   });
 
   list();
