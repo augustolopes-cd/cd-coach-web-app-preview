@@ -139,6 +139,7 @@ then this file starts empty again.
 - A field's list that fits neither under nor over its field now scrolls (before, its last options were off the screen). Design System > Dropdown.
 - Switches: 40 × 40 to tap on touch screens, the large ones too. They look the same.
 - Portuguese: "Email", "aplicação" and "prova" are written the same way in all of the Profile, some of them in the app's own texts (`locales/wording.json`).
+- Coach, New chat: a rider with no data no longer has a line of text under the greeting. It is the same page for everyone.
 - Events: in Dark, Train with Coach has no outline. It is a step lighter than the grey behind it, like the buttons on the other cards.
 
 **Studio setup (new, in Bike fits)**

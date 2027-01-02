@@ -1129,8 +1129,6 @@
       "vsUsual": "{{value}} vs usual"
     },
     "proto": {
-      "intro": "Ask about your training, recovery or races. I know your rides and your Passport.",
-      "introEmpty": "Ask me anything about training. Connect a device and I’ll use your rides too.",
       "serif": "Serif chat text",
       "chat": "Chat",
       "deleteMenu": "Delete…",

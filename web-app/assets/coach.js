@@ -318,8 +318,7 @@
   function emptyState() {
     return '<div class="coach-empty">' +
       '<coach-ball></coach-ball>' +
-      '<div class="flex flex-col items-center gap-2"><h1 class="font-title-3-mobile lg:font-title-3">' + esc(FIRST) + ', how can I help?</h1>' +
-      (EMPTY ? '<p class="font-text-default text-body-muted">Ask me anything about training. Connect a device and I’ll use your rides too.</p>' : '') + '</div>' +
+      '<div class="flex flex-col items-center gap-2"><h1 class="font-title-3-mobile lg:font-title-3">' + esc(FIRST) + ', how can I help?</h1></div>' +
       '<div class="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">' + STARTERS.map(function (s, i) {
         return '<button class="card coach-starter" type="button" style="--i: ' + i + '" data-ask="' + esc(s.q) + '">' + CD_COACH_TYPING + '<span>' + esc(s.q) + '</span></button>';
       }).join('') + '</div></div>';

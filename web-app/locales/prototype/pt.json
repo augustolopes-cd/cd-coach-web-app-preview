@@ -1129,8 +1129,6 @@
       "vsUsual": "{{value}} vs. o habitual"
     },
     "proto": {
-      "intro": "Pergunta sobre o teu treino, recuperação ou provas. Conheço os teus treinos e o teu Passaporte.",
-      "introEmpty": "Pergunta-me o que quiseres sobre treino. Liga um dispositivo e passo a usar também os teus treinos.",
       "serif": "Letra serifada nas conversas",
       "chat": "Chat",
       "deleteMenu": "Eliminar…",
