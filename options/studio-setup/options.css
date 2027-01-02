@@ -1,0 +1,86 @@
+/* Studio setup in the Bike fits page, in three looks (options.js). "Atual" is the app as it is */
+html:is([data-option="A"], [data-option="B"], [data-option="C"]) {
+  & main[data-view="bike-fit"] > .page-top > [data-open="upload-modal"], & .su-moved { display: none; }
+}
+html[data-option="Atual"] .su-add { display: none; }
+main.su-on > :not(.su-page) { display: none; }
+.su-page { display: none; }
+main.su-on > .su-page { display: flex; flex-direction: column; gap: 24px; }
+
+.su { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+.su-title { display: flex; flex-direction: column; gap: 2px; }
+.su-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .su-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .su-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .su-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.su-card { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 16px; color: inherit; transition: transform var(--duration-base) var(--ease-enter); }
+@media (hover: hover) { .su-card:hover { transform: scale(var(--scale-hover)); } }
+.su-card:active { transform: scale(var(--scale-press)); }
+.su-card:focus-visible, .su-tr:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.su-head { display: flex; align-items: center; gap: 8px; height: 20px; padding-right: 20px; white-space: nowrap; }
+.su-head > i { width: 1px; height: 16px; background: var(--color-line-strong); }
+.su-none { color: var(--color-body-subtle); }
+.su dt, .su-td > small, .su-who > small, .su-th { font: 500 12px/16px var(--font-sans); color: var(--color-body-muted); }
+.su dd, .su-td > b { font: 600 14px/24px var(--font-sans); font-variant-numeric: tabular-nums; }
+
+/* A: the fits' card, with the values */
+.su-vals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding-top: 12px; border-top: 1px solid var(--color-line); }
+.su-vals dd { font-size: 18px; line-height: 24px; }
+
+/* B: the bike, and the values by their number */
+.su-card--draw { gap: 16px; }
+.su-card--draw .su-fig-in { max-width: 260px; }
+.su-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.su-rows > div { display: flex; align-items: center; gap: 12px; min-height: 36px; border-bottom: 1px solid var(--color-line); }
+.su-rows > div:last-child { border-bottom: 0; }
+.su .su-rows dt { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; font-size: 14px; line-height: 20px; color: var(--color-body); }
+.su-card--draw .bf-num, .su-form .bf-num { width: 20px; height: 20px; font-size: 11px; }
+@media (min-width: 640px) { .su-card--draw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px; padding: 16px 24px 16px 16px; } .su-card--draw > .card-arrow { top: 16px; } }
+
+/* C: one table */
+.su-table { padding: 4px 16px; container-type: inline-size; }
+.su-tr { position: relative; display: grid; color: inherit; border-radius: 8px; }
+.su-table li + li { border-top: 1px solid var(--color-line); }
+.su-who { display: flex; flex-direction: column; min-width: 0; } .su-who > b { font: 600 14px/24px var(--font-sans); }
+.su-td { display: flex; flex-direction: column; min-width: 0; }
+.su-th { display: none; }
+@container (width < 800px) { ul .su-tr { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding: 12px 0; } .su-who { grid-column: 1 / -1; padding-right: 24px; } ul .su-tr > .card-arrow { top: 12px; right: -8px; } }
+@container (width >= 800px) {
+  .su-tr { grid-template-columns: minmax(0, 2fr) repeat(5, minmax(0, 1fr)) 20px; align-items: center; gap: 16px; min-height: 64px; }
+  .su-th { display: grid; min-height: 40px; border-bottom: 1px solid var(--color-line); } .su-td > small { display: none; }
+  .su-tr > .card-arrow { position: static; }
+}
+@media (hover: hover) { a.su-tr:hover .card-arrow { color: var(--color-body); } }
+
+/* The drawing. Its numbers are text over it, so they keep their size */
+.su-fig { display: flex; justify-content: center; }
+.su-fig-in { position: relative; width: 100%; }
+.su-fig svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke: color-mix(in srgb, var(--color-body) 62%, var(--color-surface-elevated)); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round;
+  & * { vector-effect: non-scaling-stroke; }
+  & .k { fill: color-mix(in srgb, var(--color-body) 5%, var(--color-surface-elevated)); } & .w { fill: var(--color-surface-elevated); }
+  & .e { fill-rule: evenodd; } & .f { stroke: color-mix(in srgb, var(--color-body) 26%, var(--color-surface-elevated)); } & .b { stroke-width: 3px; }
+  & .is-on { stroke: var(--color-chart-primary); } }
+.su-fig .su-arrow { stroke: color-mix(in srgb, var(--color-body) 40%, var(--color-surface-elevated)); stroke-width: 1.5px; fill: none; transition: stroke var(--duration-base); }
+.su-fig .su-arrow.is-on { stroke: var(--color-chart-primary); stroke-width: 2.5px; }
+.su-mk { position: absolute; display: grid; width: 20px; height: 20px; place-items: center; translate: -50% -50%; border: 1px solid var(--color-line-strong); border-radius: 999px; background: var(--color-surface-raised); color: var(--color-body-muted); font: 600 11px/1 var(--font-sans); transition: background-color var(--duration-base), color var(--duration-base); }
+.su-mk.is-on { border-color: var(--color-chart-primary); background: var(--color-chart-primary); color: var(--color-surface); }
+
+/* A setup's page */
+.su-body { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .su-body { grid-template-columns: minmax(0, 1fr) calc((100% - 32px) / 3); gap: 32px; } }
+.su-stage { position: relative; display: flex; min-width: 0; flex-direction: column; gap: 8px; }
+@media (min-width: 1024px) { .su-stage { justify-content: center; min-height: 420px; } .su-stage > h2 { position: absolute; top: 16px; left: 16px; } }
+.su-fig--page .su-fig-in { max-width: 620px; }
+.su-fig--page svg { stroke-width: 2px; }
+.su-fig--page .su-mk { width: 26px; height: 26px; font-size: 12px; cursor: pointer; }
+.su-fig--page .su-arrow { cursor: pointer; }
+.su-body .su-side { gap: 16px; } .su-now { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.su-big { font: 600 24px/32px var(--font-sans); font-variant-numeric: tabular-nums; }
+
+/* The form */
+.su-fig--form { padding: 8px 0; } .su-fig--form .su-fig-in { width: 230px; }
+@media (max-width: 639px) { .su-fig--form { padding: 0; } .su-fig--form .su-fig-in { width: 200px; } }
+.su-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: end; }
+.su-fields .field-label { display: flex; align-items: center; gap: 8px; }
+.su-fields .field:focus-within .bf-num { background: var(--color-chart-primary); color: var(--color-surface); }
+.su-form [hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .su-card, .su-mk, .su-arrow { transition: none; } }
