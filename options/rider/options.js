@@ -1,10 +1,8 @@
-window.CD_OPTIONS = ['A', 'B', 'C', 'D'];
-// The rider on the bike fits' and the studio setups' drawings, second round: four stick men. "Atual" is the app as it is.
-//   A: today's, refined: a soft body in one tone, limbs that taper, and a thin line through them
-//   B: jointed, made of parts drawn in the same line as the bike
-//   C: a pictogram, thick rounded limbs in one colour
-//   D: only a line, with a dot on each joint
-// The joints are read from the app's rider every time it moves, so the four follow the fit and the pedals as it does.
+window.CD_OPTIONS = ['B', 'B1', 'B2', 'B3', 'B4'];
+// The rider on the bike fits' and the studio setups' drawings, third round: quieter versions of the B of the second round,
+// a rider made of parts. "Atual" is the app as it is.
+//   B: as it was   B1: see-through, only a light outline   B2: no outline, a soft tone   B3: slim   B4: only the leg that is measured is drawn
+// The joints are read from the app's rider every time it moves, so all of them follow the fit and the pedals as it does.
 (function () {
   var R = Math.PI / 180;
   function add(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
@@ -49,9 +47,7 @@ window.CD_OPTIONS = ['A', 'B', 'C', 'D'];
   }
   function ring(c, r) { return 'M' + n(c[0] - r) + ' ' + n(-c[1]) + 'a' + n(r) + ' ' + n(r) + ' 0 1 0 ' + n(2 * r) + ' 0a' + n(r) + ' ' + n(r) + ' 0 1 0 ' + n(-2 * r) + ' 0Z'; }
   function lines(l) { return 'M' + l.map(at).join('L'); }
-  // The back is a little round: a curve from the hip to the shoulder
-  function spine(P, o) { var d = sub(P.shoulder, P.hip), m = add(add(P.hip, mul(d, 0.55)), mul(left(unit(d)), o * P.k)); return 'M' + at(P.hip) + 'Q' + at(m) + ' ' + at(P.shoulder); }
-  // The same curve with a body: r0 at the hip, r1 at the shoulder
+  // The body: a back that is a little round, r0 at the hip, r1 at the shoulder
   function trunk(P, o, r0, r1) {
     var d = sub(P.shoulder, P.hip), m = add(add(P.hip, mul(d, 0.55)), mul(left(unit(d)), o * P.k)), a = [], b = [], N = 12, e;
     for (var i = 0; i <= N; i++) {
@@ -64,49 +60,35 @@ window.CD_OPTIONS = ['A', 'B', 'C', 'D'];
   function path(c, d, w) { return '<path class="' + c + '" d="' + d + '"' + (w ? ' style="stroke-width:' + n(w) + 'px"' : '') + '/>'; }
   function foot(L, x, y) { return add(L.pedal, rot([x, y], L.lean)); }
 
+  // ---------- The parts ----------
+  // The jointed rider. w: how wide the parts are, hd: how big the head is. top: body, head and arm; near and far: the legs
+  function parts(P, w, hd) {
+    var k = P.k * w, S = P.shoulder, H = P.hip, h = P.head, r = 92 * P.k * hd;
+    var leg = function (L) {
+      var toe = foot(L, 66, 34), heel = foot(L, -152 + 26 * (1 - w), 44 - 6 * (1 - w));
+      return path('k', limb(heel, toe, 26 * k, 17 * k)) + path('k', limb(L.knee, L.ankle, 38 * k, 25 * k)) + path('k', limb(H, L.knee, 54 * k, 38 * k)) + path('j', ring(L.ankle, 9 * k)) + path('j', ring(L.knee, 13 * k));
+    };
+    return {
+      top: path('k', limb(S, add(S, mul(unit(sub(h, S)), len(sub(h, S)) - r * 0.57)), 26 * k, 24 * k)) + path('k', trunk(P, 40, 54 * k, 60 * k)) + path('k', ring(h, r)),
+      arm: path('k', limb(P.elbow, P.hand, 27 * k, 20 * k)) + path('k', limb(S, P.elbow, 36 * k, 27 * k)) + path('j', ring(S, 13 * k)) + path('j', ring(P.elbow, 10 * k)),
+      near: leg(P.near) + path('j', ring(H, 15 * k)), far: leg(P.far)
+    };
+  }
+  // Only the lines you would see if the parts were solid, so the bike shows through them
+  function outline(id, lit, over) {
+    return '<mask id="' + id + '" maskUnits="userSpaceOnUse" x="-1400" y="-1500" width="3000" height="2200"><g class="lit">' + lit + '</g>' + (over ? '<g class="cut">' + over + '</g>' : '') + '</mask><path class="ink" mask="url(#' + id + ')" d="M-1400 -1500h3000v2200h-3000z"/>';
+  }
   var LOOK = {
-    // ---------- A ----------
-    A: function (P) {
-      var k = P.k, S = P.shoulder, H = P.hip;
-      var leg = function (L) {
-        return path('b', limb(H, L.knee, 74 * k, 50 * k)) + path('b', limb(L.knee, L.ankle, 48 * k, 30 * k)) + path('b', limb(foot(L, -150, 46), foot(L, 56, 32), 28 * k, 18 * k)) + path('b', limb(L.ankle, foot(L, 0, 40), 30 * k, 20 * k));
-      };
-      var thin = function (L) { return path('l', lines([H, L.knee, L.ankle, foot(L, 62, 30)])); };
-      var body = path('b', trunk(P, 46, 76 * k, 64 * k)) + path('b', limb(S, P.elbow, 46 * k, 34 * k)) + path('b', limb(P.elbow, P.hand, 34 * k, 24 * k)) + path('b', limb(S, P.head, 34 * k, 34 * k)) + path('b', ring(P.head, 98 * k)) + leg(P.near), id = 'rd-cut' + P.id;
-      // The leg on the other side shows only outside the body, so no part is darker than the rest
-      return { far: '<mask id="' + id + '" maskUnits="userSpaceOnUse" x="-1400" y="-1500" width="3000" height="2200"><path fill="#fff" d="M-1400 -1500h3000v2200h-3000z"/><g class="cut">' + body + '</g></mask><g mask="url(#' + id + ')"><g class="tone">' + leg(P.far) + '</g></g>' + thin(P.far),
-        near: '<g class="tone">' + body + '</g>' + path('l', spine(P, 46)) + path('l', lines([S, P.elbow, P.hand])) + thin(P.near) };
-    },
-    // ---------- B ----------
-    B: function (P) {
-      var k = P.k, S = P.shoulder, H = P.hip;
-      var leg = function (L) {
-        var toe = foot(L, 66, 34), heel = foot(L, -152, 44);
-        return path('k', limb(heel, toe, 26 * k, 17 * k)) + path('k', limb(L.knee, L.ankle, 38 * k, 25 * k)) + path('k', limb(H, L.knee, 54 * k, 38 * k)) + path('j', ring(L.ankle, 9 * k)) + path('j', ring(L.knee, 13 * k));
-      };
-      var h = P.head, r = 92 * k, tilt = P.kind === 'tt' ? -4 : -10;
-      // The helmet: the top of the head, down to a line that looks where the rider looks
-      var cap = function () { var a = add(h, rot([r, 0], (tilt + 10) * R)), b = add(h, rot([r, 0], (tilt + 194) * R)); return 'M' + at(a) + 'A' + n(r) + ' ' + n(r) + ' 0 0 0 ' + at(b) + 'Z'; };
-      return { far: leg(P.far),
-        near: path('k', limb(S, add(S, mul(unit(sub(h, S)), len(sub(h, S)) - 40 * k)), 26 * k, 24 * k)) + path('k', trunk(P, 40, 58 * k, 60 * k)) + path('k', ring(h, r)) + (P.kind === 'indoor' ? '' : path('k c', cap())) +
-          leg(P.near) + path('j', ring(H, 15 * k)) + path('k', limb(P.elbow, P.hand, 27 * k, 20 * k)) + path('k', limb(S, P.elbow, 36 * k, 27 * k)) + path('j', ring(S, 13 * k)) + path('j', ring(P.elbow, 10 * k)) };
-    },
-    // ---------- C ----------
-    C: function (P) {
-      var k = P.k, S = P.shoulder, H = P.hip;
-      var leg = function (L) { return [lines([H, L.knee, foot(L, -112, 62), foot(L, 52, 40)]), 58]; };
-      var all = function (l) { // the gap around it first, so it parts from the bike and not from itself
-        return l.map(function (x) { return path('h', x[0], x[1] * k + 18); }).join('') + l.map(function (x) { return path('b', x[0], x[1] * k); }).join('');
-      };
-      return { far: all([leg(P.far)]), near: all([[spine(P, 56), 88], leg(P.near), [lines([S, P.elbow, P.hand]), 48]]) + path('o', ring(P.head, 84 * k)) };
-    },
-    // ---------- D ----------
-    D: function (P) {
-      var S = P.shoulder, H = P.hip, k = P.k, neck = add(P.head, mul(unit(sub(S, P.head)), 84 * k));
-      var leg = function (L) { return path('l', lines([H, L.knee, L.ankle, foot(L, -160, 30), foot(L, 66, 24), L.ankle])); };
-      var dot = function (p) { return '<circle class="d" cx="' + n(p[0]) + '" cy="' + n(-p[1]) + '"/>'; };
-      return { far: leg(P.far), near: path('l', spine(P, 60)) + path('l', lines([S, neck])) + path('l o', ring(P.head, 84 * k)) + path('l', lines([S, P.elbow, P.hand])) + leg(P.near) + [S, P.elbow, P.hand, H, P.near.knee, P.near.ankle].map(dot).join('') };
-    }
+    // The one picked in the second round
+    B: function (P) { var p = parts(P, 1, 1); return { far: p.far, near: p.top + p.near + p.arm }; },
+    // See-through: only the outline, lighter than the bike's
+    B1: function (P) { var p = parts(P, 1, 1), all = p.top + p.near + p.arm; return { far: outline('rd-f' + P.id, p.far, all), near: '<g class="tone">' + all + '</g>' + outline('rd-n' + P.id, all) }; },
+    // No outline: the same parts in a soft tone, with a fine gap between them
+    B2: function (P) { var p = parts(P, 1, 1); return { far: '<g class="tone">' + p.far + '</g>', near: '<g class="tone">' + p.top + p.near + p.arm + '</g>' }; },
+    // Slim: half as wide, with a smaller head
+    B3: function (P) { var p = parts(P, 0.5, 0.76); return { far: p.far, near: p.top + p.near + p.arm }; },
+    // Only the leg that is measured is drawn. The rest is a soft tone
+    B4: function (P) { var p = parts(P, 1, 1); return { far: '<g class="tone">' + p.far + '</g>', near: '<g class="tone">' + p.top + p.arm + '</g>' + p.near }; }
   };
 
   // ---------- On the page ----------
@@ -123,9 +105,9 @@ window.CD_OPTIONS = ['A', 'B', 'C', 'D'];
     return '<path class="rd-angle" d="' + lines([b, N.knee, a]) + 'A' + r + ' ' + r + ' 0 0 ' + (u[0] * v[1] - u[1] * v[0] > 0 ? 0 : 1) + ' ' + at(b) + 'Z"/>' +
       '<text class="bf-knee-label" x="' + n(lp[0]) + '" y="' + n(-lp[1]) + '">' + Math.round(Math.acos(u[0] * v[0] + u[1] * v[1]) / R) + '°</text>';
   }
-  // B and C: the parts of the measurement picked, seen through the body
+  // The solid ones: the parts of the measurement picked, seen through the body
   function hot(svg) {
-    if (now() !== 'B' && now() !== 'C') return '';
+    if (!/^B[34]?$/.test(now())) return '';
     var base = svg.querySelector('.bf-bike').getCTM().inverse();
     return [].map.call(svg.querySelectorAll('.bf-bike .p.is-hot:not(.f)'), function (e) {
       var m = base.multiply(e.getCTM()), c = e.cloneNode(false);
