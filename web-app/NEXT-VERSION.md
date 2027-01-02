@@ -178,7 +178,7 @@ then this file starts empty again.
   with the switch off, on phones and on tablets, nothing changes.
 
 **For the developer's notes**
-- Studio setup (`assets/studio-setup.js`): the two setups are examples, and what is added stays only in the browser tab. Augusto's Wattbike Atom was a bike fit in the example, with a PDF, and is now
+- Studio setup (`assets/studio-setup.js`): the three setups are examples, and what is added stays only in the browser tab. Augusto's Wattbike Atom was a bike fit in the example, with a PDF, and is now
   a setup. The values are text, not millimetres: a letter has no length. To confirm with the bike: the Zwift Ride's marks for the saddle setback.
 - Bike fits' drawings (`assets/bike-drawings.js`, before `bike-fit.js` and `studio-setup.js`): one per kind of bike, without brands. `art` on each fit says which one (`road`, `aero`, `gravel`, `mtb`, `tt`),
   and `studio` which indoor bike. The page of a fit and the page of a studio setup are the same code (`cdBikePage` in `bike-fit.js`): a setup gives its settings in place of the measurements. `bike-fit.js` bends the parts to the fit's measurements, so a fit needs no drawing of its own. Augusto's Scott Foil RC is a new example, to show the aero road bike: the fit,

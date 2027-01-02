@@ -4,7 +4,7 @@
 // - #studio-setup/<id> (studio-setup.html?setup=…): the setup's page, built as a bike fit's (bike-fit.js): the bike, the rider and each setting marked on it. Edit
 //   changes the values (there is no history), and More has Delete
 // - A bike fit of an indoor bike, with its PDF, is a bike fit like any other (bike-fit.js)
-// - Kept for the browser tab (sessionStorage "cd-setups", per profile). Augusto's two setups are examples
+// - Kept for the browser tab (sessionStorage "cd-setups", per profile). Augusto's three setups are examples
 (function () {
   var cards = document.querySelector('[data-su-cards]'), view = document.querySelector('[data-view="studio-setup"]');
   if (!cards && !view) return;
@@ -58,6 +58,7 @@
   // ---------- The rider's setups ----------
   var EXAMPLES = PROFILE !== 'augusto' ? [] : [
     { id: 'zwift-ride', bike: 'zwift', date: '2026-11-20', v: { height: 'K', setback: '20', barH: 'K', barX: 'K', crank: 170 } },
+    { id: 'kickr-bike', bike: 'kickr', date: '2026-11-16', v: { height: '71.8', setback: '6.6', barH: '60.0', barX: '45.5', crank: 170 } }, // as the scales in its bike fit (bike-fit.js)
     { id: 'wattbike-atom', bike: 'wattbike', date: '2026-09-18', v: { height: '71', setback: '5', barH: '62', barX: '3', crank: 170 } }
   ];
   var kept = {};
