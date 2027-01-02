@@ -972,6 +972,31 @@
   .bf-li.is-selected { background: var(--color-surface-raised); box-shadow: var(--shadow-card); }
   .bf-li-label { flex: 1 1 0; min-width: 0; @apply font-text-small-semibold; }
   .bf-li-val { min-width: 72px; text-align: right; @apply font-text-default-semibold; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* Studio setup (studio-setup.js): an indoor bike drawn in outline, a light fill in its parts, with an arrow and a number on each setting. Not
+     to scale with the values. The numbers are text over the drawing, so they keep their size. .is-on: the setting picked */
+  .su-fig { --su-ink: color-mix(in srgb, var(--color-body) 62%, var(--color-surface-elevated)); position: relative; width: 100%; margin-inline: auto;
+    & svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--su-ink); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; }
+    & svg * { vector-effect: non-scaling-stroke; transition: stroke var(--duration-base); }
+    & .k { fill: color-mix(in srgb, var(--color-body) 5%, var(--color-surface-elevated)); }
+    & .e { fill-rule: evenodd; }
+    & .f { stroke: color-mix(in srgb, var(--color-body) 26%, var(--color-surface-elevated)); }
+    & .su-arrow { stroke: color-mix(in srgb, var(--color-body) 40%, var(--color-surface-elevated)); }
+    & svg .is-on { stroke: var(--color-chart-primary); }
+    & .su-arrow.is-on { stroke-width: 2.5px; } }
+  .su-mk { position: absolute; display: grid; place-items: center; width: --spacing(5); height: --spacing(5); translate: -50% -50%; border: 1px solid var(--color-line-strong); border-radius: var(--radius-full); background: var(--color-surface-raised);
+    @apply font-caption-small-semibold; color: var(--color-body-muted); transition: background-color var(--duration-base), border-color var(--duration-base), color var(--duration-base);
+    &.is-on { border-color: var(--color-chart-primary); background: var(--color-chart-primary); color: var(--color-surface); } }
+  .su-fig-page { max-width: 620px; /* its page: larger, and each setting can be picked on it */
+    & svg { stroke-width: 2px; }
+    & .su-mk { width: --spacing(6.5); height: --spacing(6.5); }
+    & [data-k] { cursor: pointer; } }
+  /* The form's fields, two by two, each with its number in the drawing */
+  .su-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: --spacing(4); align-items: end;
+    & .field-label { display: flex; align-items: center; gap: --spacing(2); }
+    & .bf-num { width: --spacing(5); height: --spacing(5); @apply font-caption-small-semibold; }
+    & .field:focus-within .bf-num { background: var(--color-chart-primary); color: var(--color-surface); } }
+  @media (prefers-reduced-motion: reduce) { .su-fig svg *, .su-mk { transition: none; } }
+
   /* Document card (the bike fit's and the lab test's "Original document"): type, when it was uploaded, file name, Download.
      Desktop: a Primary button at the bottom right. Phones: an icon button at the top right (like the card arrow). */
   @keyframes doc-in { from { opacity: 0; transform: translateY(-8px); } }
@@ -2664,6 +2689,21 @@ details[open] > summary .wo-all-chev { transform: rotate(180deg); }
 
 /* A modal that is a short form (Add VO2 max): the confirm modals' width. Below 1024px it is a sheet, like every modal */
 @media (min-width: 1024px) { .modal.modal-form { width: 480px; } }
+
+/* A modal with a drawing and a form (Add studio setup): beside each other on desktop, the drawing on the left. Below 1024px it is a
+   sheet with everything in one column, and the drawing goes between the first fields and the rest (.split-side's last parts) */
+.split { display: flex; flex-direction: column; gap: --spacing(4); }
+.split-side { display: contents; }
+.split-art { order: 1; display: flex; flex-direction: column; gap: --spacing(3); .su-fig { max-width: 220px; } }
+.split-side > .field ~ :not(.field) { order: 2; }
+.split-foot { order: 3; }
+@media (min-width: 1024px) {
+  .modal.modal-split { width: 880px; }
+  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: --spacing(6) --spacing(8); }
+  .split-side { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: --spacing(4); }
+  .split-art { grid-column: 1; grid-row: 1; justify-content: center; .su-fig { max-width: 380px; } > p { text-align: center; text-wrap: balance; } }
+  .split-foot { grid-column: 1 / -1; }
+}
 
 /* A modal that is a long form (Check the values): wider, and its actions stay at the bottom as its title stays at the top */
 @media (min-width: 1024px) { .modal.modal-check { width: 640px; } }

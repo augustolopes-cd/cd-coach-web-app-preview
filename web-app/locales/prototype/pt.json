@@ -296,6 +296,35 @@
       "uploadUpdate": "{{file}} anexado. Se já tens um bike fit nesta bicicleta, é atualizado e o anterior fica guardado para comparar.",
       "cardAriaBike": "{{bike}}, bike fit em {{studio}}. Ver detalhes"
     },
+    "studioSetup": {
+      "title": "Setup estúdio",
+      "add": "Adicionar setup estúdio",
+      "edit": "Editar setup estúdio",
+      "byYou": "Adicionado por ti",
+      "edited": "Editado {{when}}",
+      "cardAria": "{{name}}, setup estúdio. Ver detalhes",
+      "summary": "Resumo do setup estúdio",
+      "settings": "Regulações na bicicleta",
+      "handlebarHeight": "Altura do guiador",
+      "notSet": "Por definir",
+      "anotherBike": "Outra bicicleta",
+      "descHeight": "O espigão do selim, para cima ou para baixo.",
+      "descSetback": "O selim, para a frente ou para trás.",
+      "descBarHeight": "A coluna do guiador, para cima ou para baixo.",
+      "descBarReach": "O guiador, mais perto ou mais longe.",
+      "hintKickr": "Copia os números das réguas que estão nas colunas.",
+      "hintWattbike": "Copia os números das escalas da bicicleta, em cm. As bielas têm 170 mm.",
+      "hintZwift": "Copia as letras que estão na bicicleta, e o número do recuo do selim se a tua tiver.",
+      "hintOther": "Copia o número ou a letra de cada escala da bicicleta.",
+      "noName": "Escreve o nome da bicicleta",
+      "none": "Adiciona pelo menos uma regulação",
+      "delete": "Eliminar este setup estúdio",
+      "deleteTitle": "Eliminar este setup estúdio?",
+      "deleteText": "As regulações de {{name}} vão ser eliminadas.",
+      "added": "Setup estúdio adicionado.",
+      "saved": "Setup estúdio guardado.",
+      "deleted": "Setup estúdio eliminado."
+    },
     "summary": {
       "augusto": {
         "energy": "A tua energia hoje é 81: pronto para treinar. Um bom sono e um sinal forte de recuperação durante a noite compensam um pouco de fadiga do fim de semana.",
@@ -343,7 +372,8 @@
       "porto": "Porto, Portugal",
       "teamLab": "Laboratório da equipa",
       "altitudeCamp": "Estágio em altitude",
-      "livigno": "Livigno, Itália"
+      "livigno": "Livigno, Itália",
+      "zwiftRide": "Zwift Ride"
     },
     "documents": {
       "inbody_one": "Exame InBody",

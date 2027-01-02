@@ -141,6 +141,20 @@ then this file starts empty again.
 - Portuguese: "Email", "aplicação" and "prova" are written the same way in all of the Profile, some of them in the app's own texts (`locales/wording.json`).
 - Events: in Dark, Train with Coach has no outline. It is a step lighter than the grey behind it, like the buttons on the other cards.
 
+**Studio setup (new, in Bike fits)**
+- The settings of an indoor bike, typed in by the rider and edited at any time. It is not a bike fit: there is no report. A bike fit of an indoor bike, with its PDF,
+  is still a bike fit, whatever the bike.
+- Bike fits has a second section, Studio setup, under the fits and only when there is one. It is separated as More data is in Body, and its cards are the fits' cards:
+  Indoor bike, when it was last edited, the bike's name, and Added by you.
+- Upload bike fit is now Add, with two choices, as Add VO2 max has: Upload bike fit, and Add studio setup.
+- Saddle height, saddle setback, handlebar height, handlebar reach and crank length. Each is written as it is on the bike, a number or a letter, and one is enough. The
+  Wattbike Atom's crank is always 170 mm, so it isn't asked.
+- Three bikes have a drawing of their own, from their makers' photos: Wahoo KICKR BIKE, Wattbike Atom and Zwift Ride. Another bike has a name to fill in and a general
+  drawing. The drawings are not to scale with the values.
+- The window to add and to edit has the drawing beside the fields on desktop (880px, `modal-split`, Design System > Modal). On phones and tablets it is a sheet, with
+  one over the other. The setting of the field in use is lit in the drawing.
+- A setup has a page of its own (`#studio-setup/<id>`), with each setting marked on the drawing, Edit, and Delete in More. Editing replaces the values: there is no history.
+
 **Prototype only**
 - Admin tools: WIP features had 14 things of different kinds, and is now three lists, each for one question. Experiments, does it stay or not: Side
   navigation, Avatar borders, Chat groups, Serif chat text. WIP features, what is still being designed: What's new, Get started, Onboarding, Workout
@@ -152,6 +166,8 @@ then this file starts empty again.
   with the switch off, on phones and on tablets, nothing changes.
 
 **For the developer's notes**
+- Studio setup (`assets/studio-setup.js`): the two setups are examples, and what is added stays only in the browser tab. Augusto's Wattbike Atom was a bike fit in the example, with a PDF, and is now
+  a setup. The values are text, not millimetres: a letter has no length. To confirm with the bike: the Zwift Ride's marks for the saddle setback.
 - Workout window (`assets/workout.js`): the rides, their streams, Coach's words and the comparisons are examples, made so that every number agrees with the others: the averages,
   the zones, the curves and the intervals all come from the same stream. The map is a drawing. In the app, a tap on a similar ride should open it. Not designed here yet: runs (splits by km and
   pace zones), and a race that was not finished, disqualified or annulled, or with sprint and KOM classifications. They keep the app's words. It opens from `cdWorkout.open(id)` or from any button with `data-workout`.

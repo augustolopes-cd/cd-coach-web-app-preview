@@ -72,14 +72,6 @@
         saddleH: 718, saddleFwd: 138, saddleBack: 130, tilt: -1.0, barX: 455, barY: 600, stemLen: 110, crank: 170,
         set: { height: '71.8', setback: '6.6', barH: '60.0', barX: '45.5' } },
       hipOff: [-14, 46], headOff: [118, 112]
-    },
-    wattbike: {
-      kind: 'Indoor bike', bike: 'Wattbike Atom', size: 'One size, fully adjustable', location: 'Cycling District Studio', city: 'Porto, Portugal',
-      date: '22 Aug 2026', ago: '3 months ago', doc: 'Bike-Fit-Augusto-22-08-2026.pdf', uploaded: 'Uploaded 3 months ago',
-      G: { studio: 'wattbike', cockpit: 'drop', sta: 73, st: 400, bbDrop: 50, wheel: 340,
-        saddleH: 716, saddleFwd: 138, saddleBack: 130, tilt: -1.5, barX: 470, barY: 615, stemLen: 120, crank: 170,
-        set: { height: '14', setback: 'D', barH: '9', barX: 'F' } },
-      hipOff: [-14, 46], headOff: [118, 112]
     }
   };
 

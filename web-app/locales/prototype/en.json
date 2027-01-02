@@ -296,6 +296,35 @@
       "uploadUpdate": "{{file}} attached. If you already have a fit on this bike, it is updated and the earlier one is kept to compare.",
       "cardAriaBike": "{{bike}}, bike fit at {{studio}}. View details"
     },
+    "studioSetup": {
+      "title": "Studio setup",
+      "add": "Add studio setup",
+      "edit": "Edit studio setup",
+      "byYou": "Added by you",
+      "edited": "Edited {{when}}",
+      "cardAria": "{{name}}, studio setup. View details",
+      "summary": "Studio setup summary",
+      "settings": "Settings on the bike",
+      "handlebarHeight": "Handlebar height",
+      "notSet": "Not set",
+      "anotherBike": "Another bike",
+      "descHeight": "The saddle post, up or down.",
+      "descSetback": "The saddle, forwards or backwards.",
+      "descBarHeight": "The handlebar post, up or down.",
+      "descBarReach": "The handlebar, closer or further away.",
+      "hintKickr": "Copy the numbers from the rulers on the posts.",
+      "hintWattbike": "Copy the numbers from the scales on the bike, in cm. Its cranks are 170 mm.",
+      "hintZwift": "Copy the letters on the bike, and the number of the saddle setback if yours has one.",
+      "hintOther": "Copy the number or the letter on each scale of the bike.",
+      "noName": "Enter the name of the bike",
+      "none": "Add at least one setting",
+      "delete": "Delete this studio setup",
+      "deleteTitle": "Delete this studio setup?",
+      "deleteText": "The settings of {{name}} will be deleted.",
+      "added": "Studio setup added.",
+      "saved": "Studio setup saved.",
+      "deleted": "Studio setup deleted."
+    },
     "summary": {
       "augusto": {
         "energy": "Your energy is 81 today: ready to train. Good sleep and a strong recovery signal overnight make up for a touch of fatigue from the weekend.",
@@ -343,7 +372,8 @@
       "porto": "Porto, Portugal",
       "teamLab": "Team lab",
       "altitudeCamp": "Altitude camp",
-      "livigno": "Livigno, Italy"
+      "livigno": "Livigno, Italy",
+      "zwiftRide": "Zwift Ride"
     },
     "documents": {
       "inbody_one": "InBody scan",

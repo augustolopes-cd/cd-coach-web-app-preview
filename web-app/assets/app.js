@@ -222,7 +222,7 @@
 
   // "Bike fit" becomes "Bike fits" once there is more than one fit.
   // The Bike fit page counts its own cards; other pages use BIKE_FITS.
-  var BIKE_FITS = window.CD_P && window.CD_P.fitCards ? window.CD_P.fitCards.length : 6;
+  var BIKE_FITS = window.CD_P && window.CD_P.fitCards ? window.CD_P.fitCards.length : 5;
   var fitCount = document.querySelectorAll('.bf-list-cards [data-card]').length || BIKE_FITS;
   if (fitCount > 1) {
     document.querySelectorAll('[data-sidebar] a[href="bike-fit.html"], [data-sidebar] a[href="#bike-fit"], [data-bf-title]').forEach(function (el) {

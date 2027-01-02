@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 CLI = os.path.join(ROOT, '.tools', 'tailwindcss')
 IN, OUT, ART = 'assets/tailwind.css', 'assets/tw.css', 'artifact.html'
 SCRIPTS = ('icons', 'profiles', 'locales', 'i18n', 'delete', 'lab-data', 'zones', 'number-field', 'calendar', 'select', 'onboarding', 'workout', 'vo2', 'vo2-scenarios', 'app',
-           'power-profile', 'detail', 'marble', 'training', 'bike-fit', 'design-system', 'lab-tests', 'lab-check', 'documents', 'racing', 'events-data', 'events', 'profile', 'coach')
+           'power-profile', 'detail', 'marble', 'training', 'bike-fit', 'studio-setup', 'design-system', 'lab-tests', 'lab-check', 'documents', 'racing', 'events-data', 'events', 'profile', 'coach')
 
 
 def read(path):
