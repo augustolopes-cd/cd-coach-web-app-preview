@@ -1,0 +1,54 @@
+/* Empty states of the Passport, in three looks (options.js). "Atual" is the app as it is */
+.es { display: none; }
+html:is([data-option="A"], [data-option="B"], [data-option="C"]) {
+  & main[data-es]:not([data-view="detail"]) > .es, & main.es-on > .es { display: flex; flex: 1; flex-direction: column; gap: 16px; }
+  & main[data-es="none"]:not([data-view="detail"]) > :not(.page-top, .es), & main.es-on > :not(.page-top, .es) { display: none; }
+  & main[data-view="you"] > section:not(.arch-top), & main[data-view="ftp"] > section, & main[data-view="power-profile"] > section { display: none; }
+  /* One button a page: the title's Upload would say the same */
+  & main[data-es="none"]:not([data-view="detail"]) > .page-top > [data-open="upload-modal"] { display: none; }
+}
+.es strong { font-weight: 600; white-space: nowrap; }
+.es .section-head { margin-top: 16px; }
+.es-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.es-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 640px) { .es-grid--2, .es-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .es-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .es-grid--level { grid-template-columns: 396px minmax(0, 1fr); } }
+
+/* A: a drawing */
+.es-a { display: flex; flex-direction: column; padding: 16px; }
+.es-a-in { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px 0 32px; text-align: center; }
+@media (min-width: 640px) { .es-a--page { flex: 0 1 560px; } .es-a--page .es-a-in { padding-block: 48px; } }
+.es-a .es-text { max-width: 46ch; text-wrap: pretty; }
+.es-a .es-btns { justify-content: center; margin-top: 16px; }
+.es-draw { width: 100%; max-width: 400px; height: auto; margin-bottom: 24px; overflow: visible; fill: none; stroke: color-mix(in srgb, var(--color-body) 34%, transparent); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round;
+  & * { vector-effect: non-scaling-stroke; }
+  & .f { stroke: var(--color-line); } & .s { stroke-dasharray: 4 5; } & .a { stroke: var(--color-chart-primary); } & .t { stroke-width: 3px; }
+  & .d { fill: var(--color-chart-primary); stroke: none; } & .n { r: 3px; fill: color-mix(in srgb, var(--color-body) 50%, var(--color-surface-elevated)); stroke: none; }
+  & .g { fill: var(--color-line); stroke: none; } & .h { fill: color-mix(in srgb, var(--color-body) 26%, transparent); stroke: none; } & .b { fill: var(--color-chart-primary); stroke: none; }
+  & .k { fill: var(--color-surface-elevated); } }
+.es-a--page .es-draw { max-width: 480px; margin-bottom: 32px; }
+.es-a--page .es-draw--bike { max-width: 400px; }
+@media (max-width: 639px) { .es-a .es-draw { max-width: 260px; margin-bottom: 16px; } .es-a .es-draw--bike { max-width: 210px; } } /* on a phone the button is seen without scrolling */
+.es-mini { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 16px; color: inherit; }
+.es-mini .es-draw { flex: 1; max-width: none; height: 40px; min-height: 32px; margin: auto 0 0; stroke: var(--color-line-strong); stroke-dasharray: 4 6; } /* dashed, as the FTP's: a full line would look like the rider's own */
+
+/* B: a place to fill */
+.es-slot { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 132px; padding: 16px; border-radius: 16px; border: 1px dashed color-mix(in srgb, var(--color-body) 28%, transparent); color: var(--color-body); text-align: left; text-wrap: pretty; cursor: pointer; transition: background-color var(--duration-fast), border-color var(--duration-fast); }
+.es-slot > .font-label { padding-right: 40px; }
+.es-slot-t { margin-top: 8px; padding-right: 24px; }
+.es-slot-i { position: absolute; top: 12px; right: 12px; display: grid; width: 28px; height: 28px; place-items: center; border-radius: 999px; color: var(--color-body-muted); transition: background-color var(--duration-fast), color var(--duration-fast); }
+.es-slot:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (hover: hover) { .es-slot:not(.es-slot--next):hover { border-color: var(--color-accent-ink); background: var(--color-surface-elevated); } .es-slot:not(.es-slot--next):hover .es-slot-i { background: var(--color-accent); color: #fff; } }
+.es-card-first > .es-slot { align-self: start; } /* beside a taller card it keeps its own height */
+.es-slot--next { opacity: calc(.62 - var(--i) * .1); cursor: default; }
+.es-rows { display: flex; flex-direction: column; gap: 8px; } .es-rows .es-slot { min-height: 0; } .es-rows .es-slot--row { height: 56px; }
+@media (max-width: 639px) { .es-slot { min-height: 0; } .es-slot--next { height: 96px; } .es-slot--next:nth-last-child(-n+2) { display: none; } }
+
+/* C: Coach asks */
+.es-hero { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px 0 72px; text-align: center; }
+.es-hero-t { display: flex; max-width: 50ch; flex-direction: column; gap: 8px; text-wrap: pretty; }
+.es-hero .es-btns { justify-content: center; }
+.es-note { display: flex; align-items: flex-start; gap: 12px; padding: 16px; }
+.es-note-in { display: flex; flex: 1; flex-direction: column; gap: 16px; min-width: 0; padding-top: 2px; }
+.es-note p { max-width: 72ch; text-wrap: pretty; }
