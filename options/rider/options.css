@@ -1,51 +1,44 @@
-/* The rider on the bike fits' drawings, in three looks (options.js). "Atual" is the app as it is */
+/* The rider on the bike fits' and the studio setups' drawings, second round: four stick men (options.js). "Atual" is the app as it is */
 html:not([data-option="Atual"]) .bf-rider:not(.rd) { display: none; }
 html[data-option="Atual"] .rd { display: none; }
 
+/* The bike's own colours */
 .rd { --ink: color-mix(in srgb, var(--color-body) 55%, var(--color-surface)); --ink-2: color-mix(in srgb, var(--color-body) 27%, var(--color-surface)); }
-.rd path, .rd circle { vector-effect: none; }
-.rd-fill, .rd-dot { stroke: none; }
-.rd-line { fill: none; stroke: var(--ink); stroke-width: calc(var(--u) * 1.25px); stroke-linecap: round; stroke-linejoin: round; }
-.rd-det, .rd-dot { fill: none; stroke: var(--ink-2); stroke-width: calc(var(--u) * 1px); stroke-linecap: round; stroke-linejoin: round; }
-
+.rd path { stroke-linecap: round; stroke-linejoin: round; }
 /* The angle of the knee, where it is measured */
-.rd-angle { fill: color-mix(in srgb, var(--color-chart-primary) 22%, transparent); stroke: var(--color-chart-primary); stroke-width: calc(var(--u) * 1.5px); stroke-linejoin: round; }
+.rd-angle { fill: color-mix(in srgb, var(--color-chart-primary) 22%, transparent); stroke: var(--color-chart-primary); stroke-width: calc(var(--u) * 1.5px); }
 .rd .bf-knee-label { paint-order: stroke; stroke: var(--color-surface); stroke-width: calc(var(--u) * 5px); stroke-linejoin: round; }
-.rd-black { --color-body: #000; }
-.rd-black .rd-fill { fill: #000; stroke: #000; stroke-width: 4px; }
-.rd-black :is(.rd-line, .rd-det, .rd-dot) { display: none; }
+.rd-seen { fill: color-mix(in srgb, var(--color-chart-primary) 10%, transparent); stroke: var(--color-chart-primary); stroke-opacity: .45; stroke-width: calc(var(--u) * 1px); }
 
-/* A hides with its fills, so it needs no mask; B only parts the leg on the other side */
-html[data-option="A"] .rd [mask], html[data-option="B"] .rd .rd-body { mask: none; }
-
-/* A: drawn in the same line as the bike */
+/* A: today's, refined */
 html[data-option="A"] {
-  .rd { --skin: color-mix(in srgb, var(--color-body) 2%, var(--color-surface)); --kit: color-mix(in srgb, var(--color-body) 9%, var(--color-surface)); --kit-2: color-mix(in srgb, var(--color-body) 17%, var(--color-surface)); }
-  .rd-skin, .rd-sock { fill: var(--skin); }
-  .rd-jersey, .rd-sleeve, .rd-helmet { fill: var(--kit); }
-  .rd-shorts, .rd-glove, .rd-sole, .rd-lens { fill: var(--kit-2); }
-  .rd-shoe { fill: var(--skin); }
-  .rd-marks, .rd-bone { display: none; }
-  .rd-far { --kit-2: color-mix(in srgb, var(--color-body) 9%, var(--color-surface)); }
-  .rd-far .rd-line { stroke: var(--ink-2); }
-  .rd-seen { fill: color-mix(in srgb, var(--color-chart-primary) 10%, transparent); stroke: var(--color-chart-primary); stroke-opacity: .45; stroke-width: calc(var(--u) * 1px); vector-effect: none; }
-  .bf-stage.is-rider :is(.bf-dim, .bf-mk):not(.is-selected):not(.is-peek) { opacity: 0; }
+  .rd .tone { opacity: .12; }
+  .rd-far .tone { opacity: .06; }
+  .rd .b { fill: var(--color-body); stroke: none; }
+  .rd .cut .b { fill: #000; }
+  .rd .l { fill: none; stroke: var(--color-body-muted); stroke-width: calc(var(--u) * 1.5px); }
+  .rd-far .l { stroke: var(--ink-2); }
 }
-/* B: a soft silhouette, in one tone */
+/* B: jointed, drawn as the bike */
 html[data-option="B"] {
-  .rd-body { opacity: .13; }
-  .rd-far .rd-body { opacity: .06; }
-  .rd-body .rd-fill { fill: var(--color-body); }
-  .rd-edge { stroke: var(--color-surface); stroke-width: calc(var(--u) * 1.5px); }
-  .rd-line:not(.rd-edge), .rd-det, .rd-dot, .rd-marks, .rd-bone { display: none; }
+  .rd .k { fill: color-mix(in srgb, var(--color-body) 3%, var(--color-surface)); stroke: var(--ink); stroke-width: calc(var(--u) * 1.25px); }
+  .rd .k.c { fill: color-mix(in srgb, var(--color-body) 13%, var(--color-surface)); }
+  .rd .j { fill: none; stroke: var(--ink); stroke-width: calc(var(--u) * 1px); }
+  .rd-far :is(.k, .j) { stroke: var(--ink-2); }
 }
-/* C: the outline, and the points a bike fitter marks */
+/* C: a pictogram */
 html[data-option="C"] {
-  .rd-body .rd-fill { fill: none; }
-  .rd-det, .rd-dot, .rd-body .rd-lens { display: none; }
-  .rd-body .rd-line { display: none; }
-  .rd-body .rd-fill { stroke: var(--ink); stroke-width: calc(var(--u) * 2.5px + 4px); stroke-linejoin: round; }
-  .rd-far .rd-body { opacity: .5; }
-  .rd-bone { fill: none; stroke: var(--color-body-muted); stroke-width: calc(var(--u) * 1.5px); stroke-linejoin: round; }
-  .rd-point { r: calc(var(--u) * 4.5px); fill: var(--color-surface-raised); stroke: var(--color-body); stroke-width: calc(var(--u) * 1.5px); }
+  .rd { --fig: color-mix(in srgb, var(--color-body) 42%, var(--color-surface)); }
+  .rd-far { --fig: color-mix(in srgb, var(--color-body) 16%, var(--color-surface)); }
+  .rd .b { fill: none; stroke: var(--fig); }
+  .rd .h { fill: none; stroke: var(--color-surface); }
+  .rd .o { fill: var(--fig); }
 }
+/* D: only a line */
+html[data-option="D"] {
+  .rd .l { fill: none; stroke: color-mix(in srgb, var(--color-body) 80%, var(--color-surface)); stroke-width: calc(var(--u) * 2.5px); }
+  .rd-far .l { stroke: var(--ink-2); stroke-width: calc(var(--u) * 2px); }
+  .rd .d { r: calc(var(--u) * 4px); fill: var(--color-surface-raised); stroke: color-mix(in srgb, var(--color-body) 80%, var(--color-surface)); stroke-width: calc(var(--u) * 2px); }
+}
+/* B and C are solid: the numbers of the other measurements would show over the body */
+html:is([data-option="B"], [data-option="C"]) .bf-stage.is-rider :is(.bf-dim, .bf-mk):not(.is-selected):not(.is-peek) { opacity: 0; }
