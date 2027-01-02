@@ -18,7 +18,7 @@
   // [fit, its report]: the fit ids are bike-fit.js's (FITS) and profiles.js's. The gravel bike has three fits, one report each
   var FIT_DOCS = P ? Object.keys(P.fits || {}).map(function (k) { return [k, P.fits[k].doc]; }) : [
     ['kickr', 'Bike-Fit-Augusto-16-11-2026.pdf'], ['gravel', 'Bike-Fit-Augusto-30-10-2026.pdf'], ['gravel', 'Bike-Fit-Augusto-08-03-2026.pdf'],
-    ['gravel', 'Bike-Fit-Augusto-22-11-2025.pdf'], ['tt', 'Bike-Fit-Augusto-18-09-2026.pdf'],
+    ['gravel', 'Bike-Fit-Augusto-22-11-2025.pdf'], ['tt', 'Bike-Fit-Augusto-18-09-2026.pdf'], ['aero', 'Bike-Fit-Augusto-22-08-2026.pdf'],
     ['mtb', 'Bike-Fit-Augusto-02-03-2026.pdf'], ['road', 'Bike-Fit-Augusto-14-06-2025.pdf']
   ];
   // Lab tests (lab-data.js): each test's report; deleting the report deletes the test. A report that isn't a test yet (its

@@ -837,24 +837,30 @@
   .bf-ground { stroke: var(--color-line-strong); stroke-width: calc(var(--u) * 1.5px); stroke-dasharray: 60 60; stroke-dashoffset: calc(var(--ground) * 1px); opacity: 0; transition: opacity .5s; }
 
   /* Bike strokes keep the same on-screen width at any zoom (--u = SVG units per pixel) */
-  .bf-bike .p { fill: none; stroke: var(--color-body-muted); stroke-width: calc(var(--u) * 1.5px); stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--duration-enter), opacity var(--duration-enter); }
-  .bf-bike .bf-thick { stroke-width: calc(var(--u) * 3px); }
-  .bf-bike .bf-tyre { stroke-width: calc(var(--u) * 2px); }
-  .bf-bike .bf-fat { stroke-width: calc(var(--u) * 5px); }
-  .bf-bike .bf-tyre-in { stroke: var(--color-body-subtle); }
-  .bf-disc { fill: var(--color-body); fill-opacity: .05; stroke: none; } /* TT rear disc wheel */
-  .bf-bike .bf-ring { stroke: var(--color-body-subtle); }
-  .bf-bike .bf-pedal { stroke-width: calc(var(--u) * 3px); }
-  .bf-rim { fill: none; stroke: var(--color-line-strong); stroke-width: calc(var(--u) * 1px); stroke-dasharray: 22 40; }
-  .bf-hub, .bf-bbdot { fill: var(--color-body-muted); }
-  .bf-stage .bf-bike .p.is-hot { stroke: var(--color-chart-primary); }
-  .bf-stage.is-in .bf-bike .p:not(.is-hot) { stroke: var(--color-body-subtle); }
+  /* k: a part, with a light fill that hides what is behind it; t: a tyre, a little darker; f: a detail; e: with holes */
+  .bf-bike { --bf-ink: color-mix(in srgb, var(--color-body) 55%, var(--color-surface)); --bf-ink-2: color-mix(in srgb, var(--color-body) 27%, var(--color-surface)); --bf-fill: color-mix(in srgb, var(--color-body) 5%, var(--color-surface)); }
+  .bf-bike .p { fill: none; stroke: var(--bf-ink); stroke-width: calc(var(--u) * 1.25px); stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--duration-enter), fill var(--duration-enter), opacity .6s, fill-opacity .6s; }
+  .bf-bike .k { fill: var(--bf-fill); }
+  .bf-bike .t { fill: color-mix(in srgb, var(--color-body) 10%, var(--color-surface)); }
+  .bf-bike .e { fill-rule: evenodd; }
+  .bf-bike .f { stroke: var(--bf-ink-2); stroke-width: calc(var(--u) * 1px); }
+  .bf-bike .bf-teeth { stroke-width: 6px; stroke-dasharray: 6.35 6.35; stroke-linecap: butt; } /* 12.7 mm from tooth to tooth */
+  .bf-bike .bf-knobs { stroke-dasharray: 16 12; stroke-linecap: butt; }
+  .bf-chain { fill: none; stroke: var(--bf-ink-2); stroke-width: calc(8px + var(--u) * 1px); }
+  .bf-chain-in { stroke: var(--bf-fill); stroke-width: calc(8px - var(--u) * 1px); }
+  .bf-bike .bf-light { stroke: none; } /* the seat tube and the head tube, which are one piece with the frame: only seen when picked */
+  .bf-stage .bf-bike .p.is-hot { stroke: var(--color-chart-primary); fill: color-mix(in srgb, var(--color-chart-primary) 14%, var(--color-surface)); }
 
   /* Draw-in: each line traces itself (pathLength="1"), staggered by --d */
   .bf-bike .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
   .bf-stage.is-in .bf-bike .dr { animation: bf-draw 1.1s cubic-bezier(.6, 0, .2, 1) var(--d, 0s) forwards; }
-  .bf-rim, .bf-hub, .bf-bbdot, .bf-crank, .bf-dims, .bf-marks { opacity: 0; transition: opacity .6s .9s; }
-  .bf-stage.is-in .bf-rim, .bf-stage.is-in .bf-hub, .bf-stage.is-in .bf-bbdot, .bf-stage.is-in .bf-crank,
+  /* Then the fills and the details come in */
+  .bf-stage:not(.is-in) .bf-bike .k { fill-opacity: 0; }
+  .bf-stage:not(.is-in) .bf-bike .f, .bf-stage:not(.is-in) .bf-chain, .bf-stage:not(.is-in) .bf-spin { opacity: 0; }
+  .bf-chain, .bf-spin { transition: opacity .6s; }
+  .bf-stage.is-in .bf-bike .k { transition-delay: 0s, 0s, .7s, .7s; }
+  .bf-stage.is-in .bf-bike .f, .bf-stage.is-in .bf-chain, .bf-stage.is-in .bf-spin { transition-delay: 0s, 0s, .9s; }
+  .bf-dims, .bf-marks { opacity: 0; transition: opacity .6s .9s; }
   .bf-stage.is-in .bf-dims, .bf-stage.is-in .bf-marks { opacity: 1; }
   .bf-stage.is-in .bf-dims, .bf-stage.is-in .bf-marks { transition-delay: 1.2s; }
   @keyframes bf-draw { to { stroke-dashoffset: 0; } }
@@ -897,6 +903,8 @@
   .bf-knee-label { fill: var(--color-chart-primary); font-family: var(--font-display); font-weight: 700; font-size: calc(var(--u) * 18px); text-anchor: middle; dominant-baseline: middle; }
   .bf-stage.is-rider .bf-rider { opacity: 1; }
   .bf-stage.is-rider .bf-rider--far { opacity: .8; }
+  .bf-far { opacity: 0; transition: opacity .6s; } /* the crank and the pedal on the other side */
+  .bf-stage.is-rider .bf-far { opacity: 1; }
   .bf-stage.is-rider .bf-ground { opacity: 1; }
   .bf-stage.is-rider .bf-dim:not(.is-selected):not(.is-peek), .bf-stage.is-rider .bf-mk:not(.is-selected):not(.is-peek) { opacity: .2; }
 
@@ -917,7 +925,6 @@
   /* Comparing with an earlier fit on the same bike: its position dashed on the drawing, which one it is beside Show rider, and what
      changed beside every value (never on a line of its own, so nothing moves) */
   .bf-ghost .p { fill: none; stroke: var(--color-accent-mark); stroke-width: calc(var(--u) * 1.5px); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: calc(var(--u) * 5px) calc(var(--u) * 5px); }
-  .bf-ghost .bf-thick { stroke-width: calc(var(--u) * 3px); }
   .bf-key { display: flex; align-items: center; gap: --spacing(1.5); @apply font-text-small; color: var(--color-body-muted);
     &[hidden] { display: none; }
     &::before { content: ""; width: 16px; border-top: 1.5px dashed var(--color-accent-mark); }
@@ -962,7 +969,7 @@
     .bf-bike .dr { stroke-dasharray: none; stroke-dashoffset: 0; }
     .bf-stage.is-in .bf-bike .dr, .bf-dim.is-selected .bf-dl-hot, .bf-mk.is-selected .bf-mk-in { animation: none; }
     .bf-dim.is-selected .bf-dl-hot { stroke-dashoffset: 0; }
-    .bf-card, .bf-tip, .bf-rim, .bf-hub, .bf-bbdot, .bf-crank, .bf-dims, .bf-marks, .bf-rider { transition: none; }
+    .bf-card, .bf-tip, .bf-bike .p, .bf-chain, .bf-spin, .bf-far, .bf-dims, .bf-marks, .bf-rider { transition: none; }
   }
 
   /* All measurements */

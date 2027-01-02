@@ -155,6 +155,13 @@ then this file starts empty again.
   one over the other. The setting of the field in use is lit in the drawing.
 - A setup has a page of its own (`#studio-setup/<id>`), with each setting marked on the drawing, Edit, and Delete in More. Editing replaces the values: there is no history.
 
+**Bike fits: the drawings**
+- Each kind of bike has its own detailed drawing, in the style of the Studio setup's: road, aero road, gravel, mountain and time trial. Before, they all shared one simple outline.
+- The drawing still follows the fit's numbers: the saddle, the handlebar, the stem, the spacers, the frame and the crank move with them. The part behind the chosen measurement is now filled, not only outlined.
+- The bikes have a chain, gears, brakes and pedals. When the rider pedals, the crank and the wheels turn. The bike on the time trial fits has two deep wheels with spokes, no longer a disc at the back.
+- A bike fit of an indoor bike uses the Studio setup's drawing of that bike.
+- Compare shows the earlier position of the saddle, the handlebar and the stem as a dashed outline of the same drawing.
+
 **Prototype only**
 - Admin tools: WIP features had 14 things of different kinds, and is now three lists, each for one question. Experiments, does it stay or not: Side
   navigation, Avatar borders, Chat groups, Serif chat text. WIP features, what is still being designed: What's new, Get started, Onboarding, Workout
@@ -168,6 +175,9 @@ then this file starts empty again.
 **For the developer's notes**
 - Studio setup (`assets/studio-setup.js`): the two setups are examples, and what is added stays only in the browser tab. Augusto's Wattbike Atom was a bike fit in the example, with a PDF, and is now
   a setup. The values are text, not millimetres: a letter has no length. To confirm with the bike: the Zwift Ride's marks for the saddle setback.
+- Bike fits' drawings (`assets/bike-drawings.js`, before `bike-fit.js` and `studio-setup.js`): one per kind of bike, without brands. `art` on each fit says which one (`road`, `aero`, `gravel`, `mtb`, `tt`),
+  and `studio` which indoor bike. `bike-fit.js` bends the parts to the fit's measurements, so a fit needs no drawing of its own. Augusto's Scott Foil RC is a new example, to show the aero road bike: the fit,
+  its numbers and its PDF are made up.
 - Workout window (`assets/workout.js`): the rides, their streams, Coach's words and the comparisons are examples, made so that every number agrees with the others: the averages,
   the zones, the curves and the intervals all come from the same stream. The map is a drawing. In the app, a tap on a similar ride should open it. Not designed here yet: runs (splits by km and
   pace zones), and a race that was not finished, disqualified or annulled, or with sprint and KOM classifications. They keep the app's words. It opens from `cdWorkout.open(id)` or from any button with `data-workout`.

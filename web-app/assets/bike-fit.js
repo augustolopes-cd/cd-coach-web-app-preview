@@ -1,7 +1,8 @@
 // Bike fit: a bike drawn from real geometry, with every fit measurement on it.
-// - One page for every fit: road, gravel, mountain (MTB) and time trial (TT) bikes, each with its own frame, cockpit and measurements
-// - Indoor bikes (Wahoo KICKR BIKE, Wattbike Atom): no wheels, the bike's own frame and flywheel, the handlebar set
-//   straight from the bottom bracket, and each setting also on the bike's own scale ("Setting on the bike")
+// - One page for every fit: road, aero road, gravel, mountain (MTB) and time trial (TT) bikes. Each kind is its own drawing (bike-drawings.js),
+//   and each fit moves its parts to its own measurements
+// - Indoor bikes (Wahoo KICKR BIKE, Wattbike Atom, Zwift Ride): the drawings of the studio setups, with the saddle and the handlebar where the fit
+//   puts them, and each setting also on the bike's own scale ("Setting on the bike")
 // - The bike draws itself in when it first comes into view
 // - Picking a measurement (diagram, list, arrows, swipe on phones) highlights it and moves the camera to it
 // - "Show rider" puts a rider on the bike and pedals, with the knee angle worked out live
@@ -22,19 +23,28 @@
 
   // ---------- Fits ----------
   // Geometry in mm and degrees. The measurements on the page are read off this geometry, so they always match the drawing.
+  // art: which drawing (bike-drawings.js)
   var FITS = {
     road: {
-      kind: 'Road bike', bike: 'Scott Addict RC 20', size: 'Bike size 49', location: 'iBike Studio', city: 'Amarante, Portugal',
+      art: 'road', kind: 'Road bike', bike: 'Scott Addict RC 20', size: 'Bike size 49', location: 'iBike Studio', city: 'Amarante, Portugal',
       date: '14 Jun 2025', ago: 'a year ago', doc: 'Bike-Fit-Augusto-14-06-2025.pdf', uploaded: 'Uploaded a year ago',
-      G: { cockpit: 'drop', stack: 512, reach: 375, hta: 72, sta: 74, ht: 120, st: 485, cs: 408, bbDrop: 72, fc: 575, wheel: 340, rim: 300,
+      G: { cockpit: 'drop', stack: 512, reach: 375, hta: 72, sta: 74, ht: 120, st: 485, cs: 408, bbDrop: 72, fc: 575, wheel: 340,
         saddleH: 720, saddleFwd: 138, saddleBack: 130, tilt: -1.0, stem: 110, stemAngle: -17, spacers: 20, headset: 8, stemClamp: 40, crank: 170 },
       hipOff: [-14, 46], headOff: [118, 112]
     },
+    aero: {
+      art: 'aero', kind: 'Aero road bike', bike: 'Scott Foil RC', size: 'Bike size 49', location: 'Cycling District Studio', city: 'Porto, Portugal',
+      date: '22 Aug 2026', ago: '3 months ago', doc: 'Bike-Fit-Augusto-22-08-2026.pdf', uploaded: 'Uploaded 3 months ago',
+      // An aero frame: lower at the front than the other road bike, with the saddle a little higher and further forward
+      G: { cockpit: 'drop', stack: 505, reach: 382, hta: 72, sta: 74.5, ht: 115, st: 495, cs: 410, bbDrop: 70, fc: 580, wheel: 340,
+        saddleH: 723, saddleFwd: 138, saddleBack: 130, tilt: -1.5, stem: 110, stemAngle: -17, spacers: 10, headset: 8, stemClamp: 40, crank: 170 },
+      hipOff: [-14, 46], headOff: [118, 110]
+    },
     gravel: {
-      kind: 'Gravel bike', bike: 'Scott Addict Gravel 10', size: 'Bike size 49', location: 'Cyclos Bike Studio', city: 'Coimbra, Portugal',
+      art: 'gravel', kind: 'Gravel bike', bike: 'Scott Addict Gravel 10', size: 'Bike size 49', location: 'Cyclos Bike Studio', city: 'Coimbra, Portugal',
       date: '30 Oct 2026', ago: '3 weeks ago', doc: 'Bike-Fit-Augusto-30-10-2026.pdf', uploaded: 'Uploaded 3 weeks ago',
       // Endurance-leaning geometry: taller stack, longer chainstays, 700x45 tyres, flared drop bar, a little higher at the front than the road bike
-      G: { cockpit: 'drop', stack: 556, reach: 372, hta: 70.5, sta: 74, ht: 135, st: 470, cs: 425, bbDrop: 74, forkOffset: 50, wheel: 356, rim: 311, tyreIn: true,
+      G: { cockpit: 'drop', stack: 556, reach: 372, hta: 70.5, sta: 74, ht: 135, st: 470, cs: 425, bbDrop: 74, forkOffset: 50, wheel: 356,
         saddleH: 716, saddleFwd: 138, saddleBack: 130, tilt: -1.0, stem: 90, stemAngle: -6, spacers: 15, headset: 8, stemClamp: 40, crank: 170 },
       hipOff: [-14, 46], headOff: [116, 116],
       // The earlier fits on this bike, newest first, with only what was different: a longer stem, more spacers, the saddle lower and
@@ -47,19 +57,19 @@
       ]
     },
     mtb: {
-      kind: 'Mountain bike', bike: 'Scott Spark RC', size: 'Bike size M', location: 'ProjectoPEDAL', city: 'Porto, Portugal',
+      art: 'mtb', kind: 'Mountain bike', bike: 'Scott Spark RC', size: 'Bike size M', location: 'ProjectoPEDAL', city: 'Porto, Portugal',
       date: '2 Mar 2026', ago: '8 months ago', doc: 'Bike-Fit-Augusto-02-03-2026.pdf', uploaded: 'Uploaded 8 months ago',
       // 29er XC race bike: slack head angle, 120 mm fork, 760 mm flat bar with the grips swept back
-      G: { cockpit: 'flat', stack: 600, reach: 440, hta: 67.2, sta: 76, ht: 100, st: 420, cs: 435, bbDrop: 55, forkOffset: 44, wheel: 372, rim: 318, susp: true,
+      G: { cockpit: 'flat', stack: 600, reach: 440, hta: 67.2, sta: 76, ht: 100, st: 420, cs: 435, bbDrop: 55, forkOffset: 44, wheel: 372,
         saddleH: 712, saddleFwd: 138, saddleBack: 130, tilt: -2.0, stem: 70, stemAngle: -12, spacers: 5, headset: 10, stemClamp: 40, crank: 170, gripBack: 45 },
       hipOff: [-14, 46], headOff: [110, 120]
     },
     tt: {
-      kind: 'TT bike', bike: 'Scott Plasma RC', size: 'Bike size S', location: 'Cyclos Bike Studio', city: 'Coimbra, Portugal',
+      art: 'tt', kind: 'TT bike', bike: 'Scott Plasma RC', size: 'Bike size S', location: 'Cyclos Bike Studio', city: 'Coimbra, Portugal',
       date: '18 Sep 2026', ago: '2 months ago', doc: 'Bike-Fit-Augusto-18-09-2026.pdf', uploaded: 'Uploaded 2 months ago',
       // UCI time trial position: saddle nose 50 mm behind the bottom bracket, elbows on the pads, forearms on the extensions
-      G: { cockpit: 'aero', stack: 500, reach: 410, hta: 72.5, sta: 77.8, ht: 110, st: 470, cs: 405, bbDrop: 70, forkOffset: 45, wheel: 340, rim: 262, disc: true,
-        saddleH: 715, saddleFwd: 100, saddleBack: 140, tilt: -1.5, stem: 90, stemAngle: -17, spacers: 15, headset: 8, stemClamp: 40, crank: 165,
+      G: { cockpit: 'aero', stack: 500, reach: 410, hta: 72.5, sta: 77.8, ht: 110, st: 515, cs: 405, bbDrop: 70, forkOffset: 45, wheel: 340,
+        saddleH: 715, saddleFwd: 100, saddleBack: 140, tilt: -1.5, stem: 90, stemAngle: -17, spacers: 0, headset: 8, stemClamp: 40, crank: 165,
         padX: 440, padY: 585, extLen: 330, extAngle: 12 },
       hipOff: [8, 46], headOff: [132, 70]
     },
@@ -68,8 +78,8 @@
     kickr: {
       kind: 'Indoor bike', bike: 'Wahoo KICKR BIKE', size: 'One size, fully adjustable', location: 'Cycling District Studio', city: 'Porto, Portugal',
       date: '16 Nov 2026', ago: 'a week ago', doc: 'Bike-Fit-Augusto-16-11-2026.pdf', uploaded: 'Uploaded a week ago',
-      G: { studio: 'kickr', cockpit: 'drop', sta: 73.5, st: 430, bbDrop: 50, wheel: 340,
-        saddleH: 718, saddleFwd: 138, saddleBack: 130, tilt: -1.0, barX: 455, barY: 600, stemLen: 110, crank: 170,
+      G: { studio: 'kickr', cockpit: 'drop', sta: 73.5,
+        saddleH: 718, saddleFwd: 138, saddleBack: 130, tilt: -1.0, barX: 455, barY: 600, crank: 170,
         set: { height: '71.8', setback: '6.6', barH: '60.0', barX: '45.5' } },
       hipOff: [-14, 46], headOff: [118, 112]
     }
@@ -106,6 +116,7 @@
   function geo(G) {
     var p = {}, h = G.hta * R;
     p.bb = [0, 0];
+    p.floor = G.bbDrop - G.wheel;
     if (G.studio) return studioGeo(G, p);
     p.rear = [-Math.sqrt(G.cs * G.cs - G.bbDrop * G.bbDrop), G.bbDrop];
     p.htTop = [G.reach, G.stack];
@@ -119,20 +130,16 @@
       p.front = add(p.forkAxis, mul(fwd, G.forkOffset));
     }
     p.stDir = [-Math.cos(G.sta * R), Math.sin(G.sta * R)];
-    p.stTop = mul(p.stDir, G.st);
     p.sTop = mul(p.stDir, G.saddleH);
     p.sDir = [Math.cos(G.tilt * R), Math.sin(G.tilt * R)];
     p.nose = add(p.sTop, mul(p.sDir, G.saddleFwd));
     p.tail = add(p.sTop, mul(p.sDir, -G.saddleBack));
-    p.clamp = add(p.sTop, mul(p.stDir, -44));
     p.spTop = add(p.htTop, mul(p.hUp, G.spacers));
     p.capTop = add(p.spTop, mul(p.hUp, G.headset));
     p.stemC = add(p.capTop, mul(p.hUp, G.stemClamp / 2));
     p.steerTop = add(p.capTop, mul(p.hUp, G.stemClamp + 4));
     p.stemDir = rot([Math.sin(h), Math.cos(h)], G.stemAngle * R);
     p.bar = add(p.stemC, mul(p.stemDir, G.stem));
-    p.ttFront = add(p.htTop, mul(p.hDown, 18));
-    p.dtFront = add(p.htBot, mul(p.hUp, 22));
     if (G.cockpit === 'drop') { p.hand = [p.bar[0] + 86, p.bar[1] + 24]; p.ref = p.bar; p.refTop = p.bar[1] + 16; }
     if (G.cockpit === 'flat') { p.grip = [p.bar[0] - G.gripBack, p.bar[1]]; p.hand = [p.grip[0], p.grip[1] + 8]; p.ref = p.grip; p.refTop = p.grip[1] + 16; }
     if (G.cockpit === 'aero') {
@@ -147,21 +154,18 @@
     return p;
   }
 
-  // Indoor bikes: the seat mast and saddle as on a bike; the handlebar where the fit puts it, on a stem that slides on a
-  // post; feet on the floor instead of wheels (p.rear and p.front are the ends of the feet, for the framing)
+  // Indoor bikes: the saddle as on a bike, and the handlebar where the fit puts it. The floor and the ends of the bike (p.rear, p.front: for
+  // the framing) come from its drawing
   function studioGeo(G, p) {
+    var b = CD_BIKES.indoor[G.studio], f = b.fit;
     p.stDir = [-Math.cos(G.sta * R), Math.sin(G.sta * R)];
-    p.stTop = mul(p.stDir, G.st);
     p.sTop = mul(p.stDir, G.saddleH);
     p.sDir = [Math.cos(G.tilt * R), Math.sin(G.tilt * R)];
     p.nose = add(p.sTop, mul(p.sDir, G.saddleFwd));
     p.tail = add(p.sTop, mul(p.sDir, -G.saddleBack));
-    p.clamp = add(p.sTop, mul(p.stDir, -44));
-    p.floor = G.bbDrop - G.wheel;
+    p.floor = (f.bb[1] - f.floor) * f.s;
     p.bar = [G.barX, G.barY];
-    p.postTop = [G.barX - G.stemLen, G.barY - 20];
-    p.postBase = G.studio === 'wattbike' ? [410, 150] : [530, p.floor + 100]; // the post leans back towards the rider, as a head tube does
-    p.rear = [-560, p.floor]; p.front = [660, p.floor];
+    p.rear = [(b.box[0] - f.bb[0]) * f.s + 40, p.floor]; p.front = [(b.box[0] + b.box[2] - f.bb[0]) * f.s - 40, p.floor];
     p.hand = [p.bar[0] + 86, p.bar[1] + 24]; p.ref = p.bar; p.refTop = p.bar[1] + 16;
     return p;
   }
@@ -331,20 +335,21 @@
     }
     // With the lower torso the head sits further forward and lower, looking up the road
     headC = add(shoulder, G.cockpit === 'drop' ? [FIT.headOff[0] + 16, FIT.headOff[1] - 34] : FIT.headOff);
-    var x0 = G.studio ? p.rear[0] - 60 : p.rear[0] - G.wheel - 40, x1 = G.studio ? p.front[0] + 160 : Math.max(p.front[0] + G.wheel, p.extEnd ? p.extEnd[0] + 140 : 0) + 40, y0 = G.bbDrop - G.wheel - 30;
+    var x0 = G.studio ? p.rear[0] - 60 : p.rear[0] - G.wheel - 40, x1 = G.studio ? p.front[0] + 160 : Math.max(p.front[0] + G.wheel, p.extEnd ? p.extEnd[0] + 140 : 0) + 40, y0 = p.floor - 30;
     BOX = { bike: [x0, y0, x1, Math.max(p.sTop[1], p.bar[1], G.padY || 0) + 260], rider: [x0 + 20, y0 + 10, x1 - 20, headC[1] + BODY.head + 50] };
   }
 
   // ---------- Earlier fits on the same bike ----------
-  // An earlier fit worked out with the same code as this one: its measurements, and a drawing of the parts a fit moves
+  // An earlier fit worked out with the same code as this one: its measurements, and the outline of the parts a fit moves
   // (seatpost and saddle, spacers, stem and handlebar)
   var CMP = null; // the one being compared
   function earlier(f) {
-    var keep = [G, p], e = { fit: f };
-    G = f.G; p = geo(G); e.M = measurements();
-    e.svg = ((G.studio ? line(add(p.postTop, [-30, 0]), p.bar) : line(p.htTop, p.spTop) + line(p.spTop, p.steerTop) + line(p.stemC, p.bar)) +
-      cockpit() + line(p.stTop, p.clamp) + path(saddle())).replace(/ data-part="[^"]*"| pathLength="1"| style="[^"]*"/g, '').replace(/class="p dr/g, 'class="p');
-    G = keep[0]; p = keep[1];
+    var keep = [FIT, G, p], e = { fit: f };
+    FIT = f; G = f.G; p = geo(G); e.M = measurements();
+    ghost = true;
+    e.svg = G.studio ? indoor() : moving();
+    ghost = false;
+    FIT = keep[0]; G = keep[1]; p = keep[2];
     return e;
   }
   // What changed in measurement i from b to a: "+8", "−1.0", or nothing
@@ -360,77 +365,167 @@
   var listEl = view.querySelector('.bf-list');
   var toggleEl = view.querySelector('[data-bf-rider]');
 
-  var drawN = 0;
-  function dr(delay) { return ' pathLength="1" class="p dr" style="--d:' + (delay !== undefined ? delay : (0.06 * drawN++)).toFixed(2) + 's"'; }
-  function line(a, b, part, delay, extra) {
-    return '<line x1="' + a[0].toFixed(1) + '" y1="' + (-a[1]).toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + (-b[1]).toFixed(1) + '"' +
-      dr(delay).replace('class="p dr"', 'class="p dr' + (extra ? ' ' + extra : '') + '"') + (part ? ' data-part="' + part + '"' : '') + '/>';
-  }
-  function path(d, part, delay, extra) {
-    return '<path d="' + d + '"' + dr(delay).replace('class="p dr"', 'class="p dr' + (extra ? ' ' + extra : '') + '"') + (part ? ' data-part="' + part + '"' : '') + '/>';
-  }
-  function wheel(c, i) {
-    var disc = G.disc && i === 0; // TT: rear disc wheel
-    return '<g class="bf-wheel" data-cx="' + c[0] + '" data-cy="' + (-c[1]) + '">' +
-      (disc ? '<circle class="bf-disc" cx="' + c[0].toFixed(1) + '" cy="' + (-c[1]).toFixed(1) + '" r="' + G.wheel + '"/>' : '') +
-      '<circle cx="' + c[0].toFixed(1) + '" cy="' + (-c[1]).toFixed(1) + '" r="' + G.wheel + '"' + dr(0.1 + i * 0.15).replace('class="p dr"', 'class="p dr bf-tyre"') + '/>' +
-      (G.tyreIn || G.wheel - G.rim > 50 ? '<circle cx="' + c[0].toFixed(1) + '" cy="' + (-c[1]).toFixed(1) + '" r="' + (G.wheel - (G.susp ? 54 : 32)) + '"' + dr(0.2 + i * 0.15).replace('class="p dr"', 'class="p dr bf-tyre-in"') + '/>' : '') +
-      '<circle class="bf-rim" cx="' + c[0].toFixed(1) + '" cy="' + (-c[1]).toFixed(1) + '" r="' + G.rim + '"/>' +
-      '<circle class="bf-hub" cx="' + c[0].toFixed(1) + '" cy="' + (-c[1]).toFixed(1) + '" r="14"/>' +
-    '</g>';
-  }
-  function saddle() {
-    var under = add(p.sTop, mul(perp(p.sDir), -24));
-    return 'M' + P(p.tail) + ' L' + P(p.nose) + ' Q' + P(add(under, mul(p.sDir, 70))) + ' ' + P(add(under, mul(p.sDir, -30))) +
-      ' Q' + P(add(p.tail, mul(perp(p.sDir), -26))) + ' ' + P(p.tail);
-  }
-  function fork() {
-    if (G.susp) {
-      // Suspension fork: stanchions into fatter lowers, with the crown under the head tube
-      var mid = lerp(p.htBot, p.forkAxis, 0.48);
-      return line(p.htBot, mid, 'fork', 0.75, 'bf-thick') + line(mid, p.forkAxis, 'fork', 0.8, 'bf-fat') + line(p.forkAxis, p.front, 'fork', 0.85) +
-        line(add(p.htBot, [-34, -10]), add(p.htBot, [34, 10]), 'fork', 0.75, 'bf-thick');
+  // ---------- Drawing ----------
+  // A drawing is in its photo's pixels (bike-drawings.js). Here each part goes to where this fit puts it: the frame and the fork bend to the
+  // frame's own points, and the seatpost, the saddle, the spacers, the stem, the handlebar and the pads follow the fit. Everything after
+  // that is in SVG space: mm from the bottom bracket, y down
+  var CD_BIKES = window.CD_BIKES, ghost = false; // ghost: only the outlines, for an earlier fit
+  function Y(a) { return [a[0], -a[1]]; }
+  // A smooth map that takes each point of a list to its own in the other list, and bends what is around them as little as it can
+  // (a thin-plate spline). With two points it only moves, turns and scales
+  function bend(from, to) {
+    if (from.length === 2) {
+      var u = sub(from[1], from[0]), v = sub(to[1], to[0]), l = u[0] * u[0] + u[1] * u[1];
+      var c = (u[0] * v[0] + u[1] * v[1]) / l, d = (u[0] * v[1] - u[1] * v[0]) / l;
+      return function (q) { var x = q[0] - from[0][0], y = q[1] - from[0][1]; return [to[0][0] + x * c - y * d, to[0][1] + x * d + y * c]; };
     }
-    return path('M' + P(p.htBot) + ' C' + P(add(p.htBot, mul(p.hDown, 160))) + ' ' + P([p.front[0] - 30, p.front[1] + 70]) + ' ' + P(p.front), 'fork', 0.75);
-  }
-  function cockpit() {
-    var b = p.bar;
-    if (G.cockpit === 'drop') return path('M' + P(b) + ' C' + P([b[0] + 40, b[1] + 10]) + ' ' + P([b[0] + 82, b[1] + 8]) + ' ' + P([b[0] + 86, b[1] - 34]) +
-      ' C' + P([b[0] + 92, b[1] - 92]) + ' ' + P([b[0] + 70, b[1] - 128]) + ' ' + P([b[0] + 14, b[1] - 128]), 'bar', 1.0);
-    if (G.cockpit === 'flat') return line(b, p.grip, 'bar', 1.0) + line(add(p.grip, [-26, 0]), add(p.grip, [26, 0]), 'bar', 1.05, 'bf-fat') +
-      line(add(p.grip, [10, 6]), add(p.grip, [78, -22]), 'bar', 1.1); // grip + brake lever
-    // Aero: base bar, pad risers, arm pads and the extensions with a ski-tip end
-    var tip = add(p.extEnd, rot(mul(p.extDir, 46), 26 * R));
-    return path('M' + P(b) + ' L' + P([b[0] + 70, b[1]]) + ' Q' + P([b[0] + 118, b[1]]) + ' ' + P([b[0] + 124, b[1] - 46]), 'bar', 1.0) +
-      line([G.padX, b[1]], [G.padX, G.padY - 10], 'pad', 1.05) +
-      line([G.padX - 48, G.padY], [G.padX + 48, G.padY], 'pad', 1.1, 'bf-fat') +
-      path('M' + P(p.extStart) + ' L' + P(p.extEnd) + ' Q' + P(add(p.extEnd, mul(p.extDir, 24))) + ' ' + P(tip), 'ext', 1.15, 'bf-thick');
-  }
-  // Indoor bike frame: feet on the floor, the legs and the beam, the post with the sliding stem, and the flywheel
-  // (spins with the pedals, as the wheels do). KICKR BIKE: the flywheel behind the cranks; Wattbike: in front, in its housing
-  function studioFrame() {
-    var f = p.floor + 14, mast = lerp(p.bb, p.stTop, 0.55), atom = G.studio === 'wattbike';
-    var fly = atom ? [250, -40] : [-230, -60], r = atom ? 190 : 150;
-    var s = '<g class="bf-wheel" data-cx="' + fly[0] + '" data-cy="' + (-fly[1]) + '">' +
-      '<circle class="bf-disc" cx="' + fly[0] + '" cy="' + (-fly[1]) + '" r="' + (r + 28) + '"/>' +
-      '<circle cx="' + fly[0] + '" cy="' + (-fly[1]) + '" r="' + (r + 28) + '"' + dr(0.1).replace('class="p dr"', 'class="p dr bf-tyre"') + ' data-part="flywheel"/>' +
-      '<circle class="bf-rim" cx="' + fly[0] + '" cy="' + (-fly[1]) + '" r="' + r + '"/><circle class="bf-hub" cx="' + fly[0] + '" cy="' + (-fly[1]) + '" r="14"/></g>';
-    s += line([p.rear[0] + 40, f], [p.rear[0] + 300, f], 'feet', 0.2, 'bf-fat') + line([p.front[0] - 300, f], [p.front[0] - 40, f], 'feet', 0.25, 'bf-fat');
-    if (atom) {
-      // One deep beam from the rear foot, under the seat mast, to the flywheel housing and the front foot
-      s += path('M' + P([p.rear[0] + 170, f]) + ' C' + P([-300, 60]) + ' ' + P([-140, 80]) + ' ' + P(mast), 'frame', 0.35, 'bf-thick') +
-        path('M' + P(mast) + ' C' + P([60, 200]) + ' ' + P([200, 220]) + ' ' + P(p.postBase), 'frame', 0.45, 'bf-thick') +
-        line([fly[0] + 90, fly[1] - r - 10], [p.front[0] - 170, f], 'frame', 0.5, 'bf-thick');
-    } else {
-      // A bike-like frame: the rear leg, the down beam to the front post and its foot, a top beam to the post
-      s += path('M' + P([p.rear[0] + 170, f]) + ' C' + P([-380, -120]) + ' ' + P([-120, -20]) + ' ' + P(p.bb), 'frame', 0.35, 'bf-thick') +
-        line(p.bb, p.postBase, 'frame', 0.4, 'bf-thick') + line(p.postBase, [p.front[0] - 170, f], 'frame', 0.45, 'bf-thick') +
-        line(add(p.stTop, mul(p.stDir, -60)), lerp(p.postBase, p.postTop, 0.55), 'frame', 0.5);
+    var n = from.length, N = n + 3, A = [], f = from.map(function (q) { return mul(q, 0.004); }), i, j, k;
+    function U(a, b) { var x = a[0] - b[0], y = a[1] - b[1], r = x * x + y * y; return r ? r * Math.log(r) : 0; }
+    for (i = 0; i < N; i++) {
+      A.push([]);
+      for (j = 0; j < N; j++) A[i].push(i < n && j < n ? U(f[i], f[j]) : i < n ? [1].concat(f[i])[j - n] : j < n ? [1].concat(f[j])[i - n] : 0);
+      A[i] = A[i].concat(i < n ? to[i] : [0, 0]);
     }
-    s += line(p.postBase, p.postTop, 'post', 0.65, 'bf-thick') +
-      line(add(p.postTop, [-30, 0]), p.bar, 'stem', 0.9, 'bf-thick') +
-      line(p.bb, p.stTop, 'seattube', 0.3, 'bf-thick');
-    return s;
+    for (i = 0; i < N; i++) {
+      for (k = i, j = i + 1; j < N; j++) if (Math.abs(A[j][i]) > Math.abs(A[k][i])) k = j;
+      var t = A[i]; A[i] = A[k]; A[k] = t;
+      A = A.map(function (row, r) { if (r === i) return row; var m = row[i] / A[i][i]; return row.map(function (x, c) { return x - m * A[i][c]; }); });
+    }
+    var W = A.map(function (row, r) { return [row[N] / row[r], row[N + 1] / row[r]]; });
+    return function (q) {
+      var a = mul(q, 0.004), o = add(W[n], add(mul(W[n + 1], a[0]), mul(W[n + 2], a[1])));
+      f.forEach(function (b, r) { o = add(o, mul(W[r], U(a, b))); });
+      return o;
+    };
+  }
+  function put(at, to, s) { return function (q) { return add(to, mul(sub(q, at), s)); }; } // moves and scales
+
+  // The list of shapes of a part, taken through a map. part: what a measurement lights up; delay: when its outline starts to draw itself
+  function shapes(list, map, s, part, delay) {
+    return list.map(function (x) {
+      var small = x[0].indexOf('f') >= 0 || x[0] === 'b';
+      if (ghost && (small || x[0] === 'c')) return '';
+      var cls = ghost ? 'p' : 'p ' + (x[0] === 'c' ? 'k' : x[0] === 'b' ? 'f' : x[0]) + (small ? '' : ' dr');
+      var a = ' class="' + cls + '"' + (small || ghost ? '' : ' pathLength="1" style="--d:' + (delay || 0) + 's"') + (part && !small && !ghost ? ' data-part="' + part + '"' : '');
+      if (x.length > 2) { var c = map([x[1], x[2]]); return '<circle' + a + ' cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + ((x[3] || 3) * s).toFixed(1) + '"/>'; }
+      return '<path' + a + ' d="' + x[1].replace(/(-?[\d.]+) (-?[\d.]+)/g, function (m, qx, qy) { var q = map([+qx, +qy]); return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }) + '"/>';
+    }).join('');
+  }
+  function disc(r, cls, extra) { return '<circle class="p ' + cls + '" r="' + r.toFixed(1) + '"' + (extra || '') + '/>'; }
+  function hoop(r, r2) { // a ring, seen through in the middle
+    var c = function (q) { return 'M' + q + ' 0A' + q + ' ' + q + ' 0 1 0 ' + -q + ' 0A' + q + ' ' + q + ' 0 1 0 ' + q + ' 0Z'; };
+    return c(r.toFixed(1)) + (typeof r2 === 'string' ? r2 : c(r2.toFixed(1)));
+  }
+  function polar(r, a) { return (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); }
+
+  // A wheel: the tyre, and what turns (rim, spokes, hub, and the brake disc or the cassette)
+  function wheel(A, c, i, s) {
+    var R0 = G.wheel, r1 = A.rim[0] * s, r2 = A.rim[1] * s, n = A.spokes, t = 2 * Math.PI, k, spokes = '', rim = r2, rotor = '';
+    if (A.wave) { // a rim with waves: deeper between the spokes
+      rim = '';
+      for (k = 0; k <= 240; k++) rim += (k ? 'L' : 'M') + polar(r2 - A.wave * s * (1 - Math.cos(n * t * k / 240)) / 2, t * k / 240);
+      rim += 'Z';
+    }
+    for (k = 0; k < n; k++) spokes += 'M' + polar(21, t * k / n + (k % 2 ? 1.25 : -1.25)) + 'L' + polar(r2, t * k / n);
+    if (i) for (k = 0; k < 6; k++) rotor += 'M' + polar(24, t * k / 6) + 'L' + polar(63, t * k / 6 + 0.5);
+    return '<g class="bf-wheel" transform="translate(' + c[0].toFixed(1) + ' ' + c[1].toFixed(1) + ')">' +
+      '<path class="p k e t dr" pathLength="1" style="--d:' + (0.1 + i * 0.15) + 's" d="' + hoop(R0, r1) + '"/>' +
+      '<g class="bf-spin">' + (A.knobs ? disc(R0 - 7, 'f bf-knobs') : '') + '<path class="p k e" d="' + hoop(r1, rim) + '"/>' +
+        (i ? disc(80, 'f') + disc(64, 'f') + '<path class="p f" d="' + rotor + '"/>' : '') +
+        '<path class="p f" d="' + spokes + 'M0 ' + (-r2).toFixed(1) + 'V' + (34 - r2).toFixed(1) + '"/>' + disc(21, 'k f') +
+        (i ? '' : A.cogs.map(function (r, k) { return (k ? '' : disc(r * s, 'f bf-teeth')) + disc(r * s - 3, k ? 'f' : 'k f'); }).join('')) +
+      '</g></g>';
+  }
+  // The chain, in two straight runs and around the chainring, and the chainring and the crank, which turn together
+  // (back: the part behind the frame, from the cassette to just before the seat tube)
+  function drive(A, s, back) {
+    var c = Y(p.rear), r = A.ring * s, q = [c[0] + (A.pulley[0] - A.rear[0]) * s, c[1] + (A.pulley[1] - A.rear[1] + A.chain[1] - 2) * s];
+    var at = function (a) { return a[0].toFixed(1) + ' ' + a[1].toFixed(1); }, cog = [c[0], c[1] - A.chain[0] * s], top = [0, -r], mid = lerp(cog, top, 0.72);
+    var d = back ? 'M' + at(cog) + 'L' + at(mid) : 'M' + at(mid) + 'L' + at(top) + 'A' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 0 1 ' + at([0, r]) + 'L' + at(q);
+    return '<path class="bf-chain" d="' + d + '"/><path class="bf-chain bf-chain-in" d="' + d + '"/>';
+  }
+  function crankArm(far) {
+    var L = G.crank, d = 'M0 -25C' + (L * 0.3) + ' -21 ' + (L * 0.6) + ' -17 ' + L + ' -15A15 15 0 0 1 ' + L + ' 15C' + (L * 0.6) + ' 18 ' + (L * 0.3) + ' 23 0 25A25 25 0 0 1 0 -25Z';
+    return '<g class="bf-turn' + (far ? ' bf-far' : '') + '"><path class="p k' + (far ? ' f' : ' dr') + '"' + (far ? ' transform="rotate(180)"' : ' pathLength="1" style="--d:.9s" data-part="crank"') + ' d="' + d + '"/>' +
+      (far ? '' : disc(11, 'f') + disc(6, 'f', ' cx="' + L + '"')) + '</g>';
+  }
+  function pedal(far) {
+    return '<g class="bf-pedal' + (far ? ' bf-far' : '') + '"><path class="p k' + (far ? ' f' : '') + '"' + (far ? '' : ' data-part="crank"') + ' d="M-46 -5C-36 -10 -18 -9 0 -9L32 -9C42 -9 47 -6 46 -1L38 7L-34 7C-42 5 -46 0 -46 -5Z"/>' + disc(4, 'f') + '</g>';
+  }
+  function chainring(A, s) {
+    var r = A.ring * s, t = 2 * Math.PI, k, d = '';
+    for (k = 0; k < A.arms; k++) [-0.16, 0.16].forEach(function (w) { d += 'M' + polar(r * 0.46, t * k / A.arms + w * 1.9) + 'L' + polar(r * 0.84, t * k / A.arms + w); });
+    return '<g class="bf-turn">' + disc(r, 'f bf-teeth') + disc(r - 3, 'k dr', ' pathLength="1" style="--d:.5s"') + disc(r * 0.84, 'f') + (d ? '<path class="p f" d="' + d + '"/>' : disc(r * 0.7, 'f')) + disc(r * 0.46, 'k f') + '</g>';
+  }
+
+  // The parts a fit moves, at the front and at the back. Their photo's points are tied to this fit's
+  function seat(A, s, frame) {
+    var S = A.saddle, top = bend([S.tail, S.nose], [Y(p.tail), Y(p.nose)]), at = A.post.at;
+    return shapes(A.post.d, bend(at, [frame(at[0]), frame(at[1]), top(at[2]), top(at[3])]), s, 'seatpost', 0.8) + shapes(A.clamp, top, s, 'seatpost', 0.9) +
+      shapes((S.from || S).d, S.from ? function (q) { return top([S.tail[0] + (q[0] - S.from.tail[0]) * (S.nose[0] - S.tail[0]) / (S.from.nose[0] - S.from.tail[0]), q[1]]); } : top, s, 'saddle', 1);
+  }
+  function front(A, s) {
+    var st = A.stem, fwd = [Math.sin(G.hta * R), Math.cos(G.hta * R)], out = '', i;
+    // Spacers: one ring for each 10 mm
+    var n = Math.ceil(G.spacers / 10), corner = function (h, w) { return P(add(add(p.htTop, mul(p.hUp, h)), mul(fwd, w * s))); };
+    for (i = 0; i < n; i++) out += '<path class="p' + (ghost ? '' : ' k" data-part="spacers') + '" d="M' + [[i, 0], [i, 1], [i + 1, 1], [i + 1, 0]].map(function (c) { return corner(G.spacers * c[0] / n, A.spacer[c[1]]); }).join('L') + 'Z"/>';
+    // The stem: its clamp on the steerer, and its end at the handlebar
+    var up = unit(sub(st.to, st.from)), w = mul([-up[1], up[0]], 20), W = mul(fwd, 20 * s), v = [0, 8];
+    var top = add(p.stemC, mul(p.hUp, 14)), V = st.end ? [0, 8 * s] : mul(perp(p.stemDir), -8 * s);
+    var from = [sub(st.from, w), add(st.from, w), sub(st.to, w), add(st.to, w), sub(st.bar, v), add(st.bar, v)];
+    var to = [sub(p.spTop, W), add(p.spTop, W), sub(top, W), add(top, W)].map(Y).concat(st.end ? [sub(Y(p.bar), V), add(Y(p.bar), V)] : [sub(Y(p.bar), Y(V)), add(Y(p.bar), Y(V))]);
+    if (st.end) { var e = add(Y(p.bar), mul(sub(st.end, st.bar), s)); from.push(sub(st.end, v), add(st.end, v)); to.push(sub(e, V), add(e, V)); } // the base bar: always level
+    var stem = bend(from, to);
+    if (A.pad) { // the tower of the pads, from the base bar up to under them
+      var t = A.pad.tower, X = function (q) { return p.pad[0] + (q[0] - A.pad.at[0]) * s; }, low = -p.bar[1], high = -p.pad[1] + 12;
+      out += shapes(A.pad.post, bend(t, [[X(t[0]), low], [X(t[1]), low], [X(t[2]), high], [X(t[3]), high]]), s, 'pad', 1);
+    }
+    out += shapes(st.d, stem, s, st.end ? 'bar' : 'stem', 0.9);
+    if (A.bar) out += shapes(A.bar.d, put(A.bar.at, Y(p.grip || p.bar), s), s, 'bar', 1);
+    if (A.pad) {
+      // The pads and the extensions: from the middle of the pads to the tips
+      var pads = bend([A.pad.at, A.pad.tip], [Y(p.pad), Y(add(p.pad, mul(p.extDir, G.extLen)))]);
+      out += shapes(A.pad.ext, pads, s, 'ext', 1.1) + shapes(A.pad.d, pads, s, 'pad', 1.05);
+    }
+    return out;
+  }
+  function frameMap(A, s) {
+    // The top of the seat tube: as far from the bottom bracket as the frame's, and as far from the line to the saddle as in the photo
+    var S = A.saddle, k = G.saddleBack / (G.saddleBack + G.saddleFwd), u = unit(sub(lerp(S.tail, S.nose, k), A.bb)), q = sub(A.seat, A.bb);
+    var d = Y(p.stDir), top = add(mul(d, G.st), mul(perp(d), (q[1] * u[0] - q[0] * u[1]) * s));
+    return bend([A.rear, A.bb, A.seat, A.htTop, A.htBot, A.front], [Y(p.rear), [0, 0], top, Y(p.htTop), Y(p.htBot), Y(p.front)]);
+  }
+  function scaleOf(A) { return G.wheel / A.wheel; }
+  function moving() { var A = CD_BIKES.out[FIT.art], s = scaleOf(A); return front(A, s) + seat(A, s, frameMap(A, s)); }
+  function outdoor() {
+    var A = CD_BIKES.out[FIT.art], s = scaleOf(A), map = frameMap(A, s), rd = typeof A.rd === 'string' ? CD_BIKES.out[A.rd] : A;
+    return crankArm(true) + pedal(true) + wheel(A, Y(p.rear), 0, s) + wheel(A, Y(p.front), 1, s) + shapes(A.fork, map, s, 'fork', 0.65) + drive(A, s, true) +
+      shapes(A.frame, map, s, '', 0.3) + '<path class="p bf-light" data-part="seattube" d="' + light(A.seattube, map) + '"/><path class="p bf-light" data-part="headtube" d="' + light(A.headtube, map) + '"/>' +
+      shapes(A.fd || [], put(A.bb, [0, 0], s), s) + drive(A, s) + shapes(rd.rd, put(rd.rear, Y(p.rear), s), s) +
+      shapes([['b', A.pulley[0], A.pulley[1], A.pulley[2]], ['b', A.pulley[0], A.pulley[1]]], put(A.rear, Y(p.rear), s), s) +
+      chainring(A, s) + crankArm() + pedal() + front(A, s) + seat(A, s, map);
+  }
+  function light(d, map) { return d.replace(/(-?[\d.]+) (-?[\d.]+)/g, function (m, x, y) { var q = map([+x, +y]); return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }); }
+
+  // An indoor bike: the drawing as it is, with the saddle's parts and the handlebar's moved to this fit
+  var PARTS = { height: 'seatpost', setback: 'saddle', barH: 'post', barX: 'bar' };
+  function indoor() {
+    var b = CD_BIKES.indoor[G.studio], f = b.fit, c = f.bb, n = 0;
+    var by = function (q, to) { return [to[0] / f.s + c[0] - q[0], -to[1] / f.s + c[1] - q[1]]; };
+    var ds = by(f.saddle, p.sTop), db = by(f.bar, p.bar), go = { s: ds, sx: [ds[0], 0], b: db, bx: [db[0], 0] };
+    var draw = b.draw.replace(/<(path|circle)([^>]*)\/>/g, function (m, tag, a) {
+      var cls = (a.match(/class="([^"]*)"/) || [])[1] || '', k = (a.match(/data-k="(\w+)"/) || [])[1], how = (a.match(/data-m="(\w+)"/) || [])[1] || (k && (k === 'height' || k === 'setback' ? 's' : 'b'));
+      var small = cls.indexOf('f') >= 0;
+      if (ghost && (small || !k)) return '';
+      return '<' + tag + ' class="p ' + (ghost ? '' : cls + (small ? '' : ' dr') + (how === 'fly' ? ' bf-knobs bf-spin' : '')) + '"' + (small || ghost ? '' : ' pathLength="1" style="--d:' + (0.05 * n++).toFixed(2) + 's"') +
+        (k && !small && !ghost ? ' data-part="' + PARTS[k] + '"' : '') + (go[how] ? ' transform="translate(' + go[how][0].toFixed(1) + ' ' + go[how][1].toFixed(1) + ')"' : '') +
+        (how === 'fly' ? ' data-at=" ' + a.match(/cx="([^"]*)"/)[1] + ' ' + a.match(/cy="([^"]*)"/)[1] + '"' : '') + a.replace(/ (class|data-k|data-m)="[^"]*"/g, '') + '/>';
+    });
+    draw = '<g transform="scale(' + f.s + ') translate(' + -c[0] + ' ' + -c[1] + ')">' + draw + '</g>';
+    if (ghost) return draw;
+    var arm = sub(f.pedal, c);
+    return crankArm(true) + pedal(true) + draw + '<g class="bf-turn"><g transform="rotate(' + (-Math.atan2(arm[1], arm[0]) / R).toFixed(1) + ') scale(' + (G.crank / len(arm)).toFixed(3) + ') translate(' + -c[0] + ' ' + -c[1] + ')">' +
+      b.crank.replace(/<path[^>]*data-m="pedal"[^>]*\/>/, '').replace(/class="k" data-k="crank"/g, 'class="p k" data-part="crank"').replace(/class="f"/g, 'class="p f"') + '</g></g>' + pedal();
   }
   function dimSvg(d) {
     var s = '';
@@ -456,35 +551,11 @@
     return s;
   }
 
-  var svg, mkEls = [], dimEls = [], partEls = {}, riderEls = {}, crankEls = {};
+  var svg, mkEls = [], dimEls = [], partEls = {}, riderEls = {}, crankEls = {}, spins = [];
   function build() {
-    drawN = 0;
     partEls = {};
     var d0 = dims(-1.0);
-    var aero = G.cockpit === 'aero';
-    var bike = G.studio ? studioFrame() + cockpit() +
-      line(p.stTop, p.clamp, 'seatpost', 0.9) +
-      path(saddle(), 'saddle', 1.05) +
-      '<circle cx="0" cy="0" r="100"' + dr(0.5).replace('class="p dr"', 'class="p dr bf-ring"') + '/>' +
-      '<g class="bf-crank" data-part="crank"><line class="p" data-part="crank" x1="0" y1="0" x2="0" y2="0"/><line class="p bf-pedal" data-part="crank" x1="0" y1="0" x2="0" y2="0"/></g>' +
-      '<circle class="bf-bbdot" cx="0" cy="0" r="12"/>' : '' +
-      wheel(p.rear, 0) + wheel(p.front, 1) +
-      line(p.rear, p.bb, 'chainstay', 0.35) +
-      line(p.rear, add(p.stTop, mul(p.stDir, -26)), 'seatstay', 0.45) +
-      line(p.bb, p.stTop, 'seattube', 0.3, aero ? 'bf-thick' : '') +
-      line(p.stTop, p.ttFront, 'toptube', 0.55) +
-      line(p.bb, p.dtFront, 'downtube', 0.4, aero || G.susp ? 'bf-thick' : '') +
-      line(p.htBot, p.htTop, 'headtube', 0.65, 'bf-thick') +
-      fork() +
-      line(p.htTop, p.spTop, 'spacers', 0.85, 'bf-thick') +
-      line(p.spTop, p.steerTop, 'stem', 0.9) +
-      line(p.stemC, p.bar, 'stem', 0.95, 'bf-thick') +
-      cockpit() +
-      line(p.stTop, p.clamp, 'seatpost', 0.9, G.susp ? 'bf-thick' : '') +
-      path(saddle(), 'saddle', 1.05) +
-      '<circle cx="0" cy="0" r="' + (G.susp ? 70 : 100) + '"' + dr(0.5).replace('class="p dr"', 'class="p dr bf-ring"') + '/>' +
-      '<g class="bf-crank" data-part="crank"><line class="p" data-part="crank" x1="0" y1="0" x2="0" y2="0"/><line class="p bf-pedal" data-part="crank" x1="0" y1="0" x2="0" y2="0"/></g>' +
-      '<circle class="bf-bbdot" cx="0" cy="0" r="12"/>';
+    var bike = G.studio ? indoor() : outdoor();
 
     var dimsHtml = d0.map(function (d, i) { return '<g class="bf-dim" data-i="' + i + '">' + dimSvg(d) + '</g>'; }).join('');
     var marks = d0.map(function (d, i) {
@@ -505,8 +576,8 @@
         '<filter id="bf-glow" filterUnits="userSpaceOnUse" x="-3000" y="-3000" width="6000" height="6000"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
       '</defs>' +
       '<rect class="bf-grid" x="-3000" y="-3000" width="6000" height="6000" fill="url(#bf-grid)"/>' +
-      '<line class="bf-ground" x1="-1400" y1="' + (G.wheel - G.bbDrop) + '" x2="1700" y2="' + (G.wheel - G.bbDrop) + '"/>' +
-      rider(true) + '<g class="bf-ghost" aria-hidden="true"></g><g class="bf-bike">' + bike + '</g>' + rider(false) +
+      '<line class="bf-ground" x1="-1400" y1="' + (-p.floor) + '" x2="1700" y2="' + (-p.floor) + '"/>' +
+      rider(true) + '<g class="bf-bike">' + bike + '</g><g class="bf-ghost" aria-hidden="true"></g>' + rider(false) +
       '<g class="bf-dims">' + dimsHtml + '</g><g class="bf-marks">' + marks + '</g></svg>';
 
     svg = stage.querySelector('svg');
@@ -520,8 +591,9 @@
       g.querySelectorAll('[data-r]').forEach(function (el) { o[el.dataset.r] = el; });
       riderEls[k] = o;
     });
-    crankEls.arm = svg.querySelector('.bf-crank .p:not(.bf-pedal)');
-    crankEls.pedal = svg.querySelector('.bf-pedal');
+    crankEls.turn = [].slice.call(svg.querySelectorAll('.bf-turn'));
+    crankEls.pedals = [].slice.call(svg.querySelectorAll('.bf-pedal')); // the far one first
+    spins = [].slice.call(svg.querySelectorAll('.bf-spin'));
     crankEls.dim = dimEls[CRANK];
     mkPos = d0.map(function (d) { return d.mk; });
     vb = null;
@@ -533,9 +605,8 @@
   function seg(a, b) { return 'M' + P(a) + ' L' + P(b); }
   function setCrank(theta) {
     var pedal = [G.crank * Math.cos(theta), G.crank * Math.sin(theta)];
-    crankEls.arm.setAttribute('x2', pedal[0].toFixed(1)); crankEls.arm.setAttribute('y2', (-pedal[1]).toFixed(1));
-    crankEls.pedal.setAttribute('x1', (pedal[0] - 46).toFixed(1)); crankEls.pedal.setAttribute('y1', (-pedal[1]).toFixed(1));
-    crankEls.pedal.setAttribute('x2', (pedal[0] + 46).toFixed(1)); crankEls.pedal.setAttribute('y2', (-pedal[1]).toFixed(1));
+    crankEls.turn.forEach(function (g) { g.setAttribute('transform', 'rotate(' + (-theta / R).toFixed(2) + ')'); });
+    crankEls.pedals.forEach(function (g, i) { g.setAttribute('transform', 'translate(' + P(mul(pedal, i ? 1 : -1)) + ')'); });
     var d = dCrank(theta);
     crankEls.dim.innerHTML = dimSvg(d);
     mkPos[CRANK] = d.mk;
@@ -705,9 +776,7 @@
     pose(theta);
     // Wheels spin and the ground slides by
     var wa = (-theta * 2.6 / R) % 360;
-    svg.querySelectorAll('.bf-wheel').forEach(function (w) {
-      w.querySelector('.bf-rim').setAttribute('transform', 'rotate(' + wa.toFixed(1) + ' ' + w.dataset.cx + ' ' + w.dataset.cy + ')');
-    });
+    spins.forEach(function (w) { w.setAttribute('transform', 'rotate(' + wa.toFixed(1) + (w.dataset.at || '') + ')'); });
     if (!G.studio) svg.style.setProperty('--ground', ((-theta * 2.6 * G.wheel) % 120).toFixed(1)); // an indoor bike stays put
     loop = requestAnimationFrame(tick);
   }
@@ -724,7 +793,7 @@
       pose(theta);
     } else {
       theta = -1.0; setCrank(theta);
-      svg.querySelectorAll('.bf-rim').forEach(function (r) { r.removeAttribute('transform'); });
+      spins.forEach(function (w) { w.removeAttribute('transform'); });
     }
     camera();
     run();
